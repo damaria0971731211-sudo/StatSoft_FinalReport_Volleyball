@@ -20,6 +20,7 @@
 | `volley-sim/` | Python | 模擬資料產生器：單館野場 `volley_sim.py`、4 館平台 `platform_sim.py` |
 | `r-rating-model/` | R | 逐球 Bradley–Terry 實力評分模型、三層驗證、平台版報告 |
 | `python-team-split/` | Python | 報名、分隊、模擬比較、報名門檻與實驗設計（第 5、6 題）、瀏覽器分隊工具 `web/split.html` |
+| `self-report-bias/` | R | 第 2 題自報偏誤檢定：配對檢定、含測量誤差的序位 probit、檢定力分析 |
 | `ai-skill/` | Python | AI skill `balance-teams` 與 5 次執行紀錄 |
 | `ai-log/` | — | AI 協作時間軸與各工作線紀錄 |
 

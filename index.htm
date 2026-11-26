@@ -124,7 +124,7 @@
       <thead><tr><th>#</th><th>平台功能</th><th>統計問題</th><th>方法</th><th>範圍</th><th>結果在</th></tr></thead>
       <tbody>
         <tr><td>1</td><td>顯示我的程度</td><td>實力是多少？有多不確定？</td><td>每分為二項的邏輯斯模型、貝氏估計與 95% 區間</td><td>必做</td><td><a href="#methods">方法</a></td></tr>
-        <tr class="hl"><td>2</td><td>校正自報程度</td><td>自報是否系統性高估或低估？哪些人誤差大？</td><td>配對比較、Bland–Altman 圖、誤差迴歸</td><td>必做 · 主問題</td><td><a href="#results">主結果</a></td></tr>
+        <tr class="hl"><td>2</td><td>校正自報程度</td><td>自報是否系統性高估或低估？哪些人誤差大？</td><td>配對檢定（Wilcoxon）、含測量誤差的序位 probit、加權 kappa</td><td>必做 · 主問題</td><td><a href="#results">主結果</a> · <a href="#support">支持分析</a></td></tr>
         <tr><td>3</td><td>跨館同一把尺</td><td>各館的「中級」一樣嗎？要多少人跨館才比得起來？</td><td>階層模型，球館為隨機效果；模擬不同跨館比例</td><td>必做</td><td><a href="#support">支持分析</a></td></tr>
         <tr><td>4</td><td>新手檔案</td><td>要打幾局評分才可信？</td><td>後驗區間寬度對局數的收斂；每晚更新 vs 批次估計</td><td>必做</td><td><a href="#support">支持分析</a></td></tr>
         <tr><td>5</td><td>報名門檻</td><td>擋錯人、放錯人的機率各多少？</td><td>分類問題：誤放、誤擋、ROC 選門檻</td><td>必做</td><td><a href="#support">支持分析</a></td></tr>
@@ -286,16 +286,50 @@
 <section class="panel" id="p-support" aria-labelledby="h-support">
   <div class="panel-head">
     <p class="eyebrow">05 · 支持分析</p>
-    <h2 id="h-support">跨館、新人、門檻與實驗設計</h2>
+    <h2 id="h-support">自報偏誤、跨館、新人、門檻與實驗設計</h2>
     <p>這些分析解釋主結果為何成立或不成立，不另外宣稱「通過」。全部是模擬結果。</p>
     <div class="rubric"><span>對應評分：統計方法 20</span></div>
+  </div>
+
+  <h3>功能 2：自報程度準不準？</h3>
+  <div class="grid g2">
+    <figure class="card">
+      <img src="self-report-bias/figures/fig1_crosstab.png" alt="熱圖：自報級對比賽估出的官方級，對角線以上（自報較高）占 51%，以下占 16%。" loading="lazy">
+      <figcaption>圖 2　自報級 × 由比分估出的官方級（4 館平台模擬，150 人、772 局）。</figcaption>
+    </figure>
+    <div class="card">
+      <h4>重點</h4>
+      <ul class="small muted">
+        <li><b>自報系統性偏高</b>：平均比官方級高 0.57 級（95% bootstrap 區間 0.40～0.75）；51% 的人報高、16% 報低，Wilcoxon 符號等級檢定 p ≈ 7×10⁻⁹。</li>
+        <li>結論穩定：重新產生 50 份資料都偵測得到；在「沒有偏誤」的 50 份資料中一次都沒誤報。</li>
+        <li>自報與官方級完全同級只有 37%，加權 kappa 0.36（普通）。</li>
+        <li>為避免循環論證，這裡的實力<b>只用比分估</b>，不用自報當先驗。</li>
+        <li>「官方級」是常模參照的假設：切在全體實力約第 12、34、66、88 百分位。換定義時高估的數字會變，檢定流程不變。<span class="todo">級距切點待確認</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <figure class="card">
+      <img src="self-report-bias/figures/fig3_p_overstate.png" alt="散布圖：每位球員自報高於官方級的後驗機率對累積局數，56 人超過 80%。" loading="lazy">
+      <figcaption>圖 3　每位球員「自報高於官方級」的後驗機率，可做成平台提醒。</figcaption>
+    </figure>
+    <div class="card">
+      <h4>誰在高估？</h4>
+      <ul class="small muted">
+        <li>56 人被判「很可能報高」（機率 &gt; 80%），用真值核對 82% 確實報高。</li>
+        <li>性別、球齡、主場的效果在 150 人時都不顯著，是<b>檢定力不足</b>：男性效果要約 600 人、球齡約 500 人才有 80% 檢定力。打更多局幫助不大，要的是更多人。</li>
+        <li>陷阱一：「越弱越愛高估」不能直接用估計實力檢定。沒有偏誤時這個做法 96% 會誤報（迴歸到平均數），所以不採信。</li>
+        <li>陷阱二：各館高估程度受報名門檻的選樣影響，只能描述，不能下因果結論。</li>
+      </ul>
+      <p class="small"><a href="self-report-bias/README.md">自報偏誤檢定完整說明</a></p>
+    </div>
   </div>
 
   <h3>功能 3：跨館同一把尺</h3>
   <div class="grid g2">
     <figure class="card">
       <img src="r-rating-model/figures/platform-bridge-plot-1.png" alt="兩張折線圖：跑館比例從 0% 到 20% 時，三種模型的跨館排名相關與 95% 區間涵蓋率。階層模型在 5% 以上明顯較好。" loading="lazy">
-      <figcaption>圖 2　各館自己分級時，跑館比例與跨館排名準確度（R 模擬，各 100 次）。</figcaption>
+      <figcaption>圖 4　各館自己分級時，跑館比例與跨館排名準確度（R 模擬，各 100 次）。</figcaption>
     </figure>
     <div class="card">
       <h4>重點</h4>
@@ -312,7 +346,7 @@
   <div class="grid g2">
     <figure class="card">
       <img src="r-rating-model/figures/platform-cold-width-1.png" alt="折線圖：新人 95% 區間半寬隨上場局數縮小，自報準確與不填自報兩條線。" loading="lazy">
-      <figcaption>圖 3　新人 95% 區間半寬隨上場局數縮小（400 位模擬新人）。</figcaption>
+      <figcaption>圖 5　新人 95% 區間半寬隨上場局數縮小（400 位模擬新人）。</figcaption>
     </figure>
     <div class="card">
       <h4>重點</h4>
@@ -329,7 +363,7 @@
   <div class="grid g2">
     <figure class="card">
       <img src="python-team-split/figures/q5_tradeoff.png" alt="誤放率與正確放行率的取捨圖，標出自報 4 級以上放行、Youden、誤放率 5% 等門檻位置。" loading="lazy">
-      <figcaption>圖 4　不同門檻下誤放與正確放行的取捨。</figcaption>
+      <figcaption>圖 6　不同門檻下誤放與正確放行的取捨。</figcaption>
     </figure>
     <div class="card">
       <h4>重點</h4>
@@ -347,7 +381,7 @@
   <div class="grid g2">
     <figure class="card">
       <img src="python-team-split/figures/q6_power.png" alt="檢定力曲線：每組晚數增加時，評分分隊對隨機與對自報蛇形的檢定力。" loading="lazy">
-      <figcaption>圖 5　以「晚」為單位隨機分派的檢定力（α = 0.05）。</figcaption>
+      <figcaption>圖 7　以「晚」為單位隨機分派的檢定力（α = 0.05）。</figcaption>
     </figure>
     <div class="card">
       <h4>重點</h4>
@@ -359,11 +393,6 @@
     </div>
   </div>
 
-  <h3>功能 2：誰容易高估自己？</h3>
-  <div class="card">
-    <p class="small muted">用不含自報先驗的估計實力，推算每個人「應有的級數」。個人的高估或低估抓得到（與真值相關 0.88），可以當作平台提醒；但性別、球齡、主場等群體效果在 150 人時大多不顯著，是檢定力不足。完整的自報偏誤檢定<span class="todo">進行中</span>。</p>
-    <p class="small"><a href="r-rating-model/platform_report.html">平台版 R 報告第 6.1 節</a></p>
-  </div>
 </section>
 
 <!-- ========== 球員分析 ========== -->
@@ -397,7 +426,7 @@
   <div class="grid g2">
     <div class="card">
       <div class="chart" id="chart-position"></div>
-      <figcaption>圖 2　各位置的攻擊得分率（得分 ÷ 攻擊次數）與 95% Wilson 區間。自由球員不攻擊，未列入。</figcaption>
+      <figcaption>圖 8　各位置的攻擊得分率（得分 ÷ 攻擊次數）與 95% Wilson 區間。自由球員不攻擊，未列入。</figcaption>
     </div>
     <div class="card">
       <h4>怎麼讀這張圖</h4>
