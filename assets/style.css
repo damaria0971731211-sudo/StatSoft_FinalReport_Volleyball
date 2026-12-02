@@ -241,7 +241,7 @@ figcaption { font-size: 13px; color: var(--text-2); margin-top: 10px; line-heigh
 .sub > h3 { font-size: 21px; margin-top: 0; }
 .sub h4 { margin-top: 24px; }
 @media (max-width: 860px) {
-  .with-toc { grid-template-columns: 1fr; gap: 12px; }
+  .with-toc { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .toc { position: static; }
   .toc ol { display: flex; flex-wrap: wrap; gap: 6px; border-left: 0; }
   .toc li a { border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; margin: 0; background: var(--surface); }

@@ -10,6 +10,8 @@
 source("R/self_report_model.R"); library(parallel)
 REPS <- as.integer(Sys.getenv("REPS", "300")); CORES <- as.integer(Sys.getenv("CORES", "4"))
 EFF <- c(intercept = 0.30, male = 0.20, years_c = -0.06, b_skill = -0.34)
+# 官方切點：德甲級寬 / 預設平台資料的母體 SD（約 0.57 SD 一級），中心 0
+CUTS <- (level_width_bundesliga() / readRDS("results/platform.rds")$pop_sd) * c(-1.5, -0.5, 0.5, 1.5)
 SIGMA <- 0.6; A_ERR <- 0.32; B_ERR <- 5.9
 
 sim_once <- function(N, g, a) {
@@ -17,16 +19,16 @@ sim_once <- function(N, g, a) {
   th <- 0.12 * (pmin(years, 10) - 4) + rnorm(N, 0, 0.85); z <- (th - mean(th)) / sd(th)
   rep_ <- (1 + EFF["b_skill"]) * z + EFF["intercept"] + EFF["male"] * male +
           EFF["years_c"] * (years - 3) + rnorm(N, 0, SIGMA)
-  y <- official_level(rep_)
+  y <- official_level(rep_, CUTS)
   ev <- a + B_ERR / g                                  # 估計誤差變異
   raw <- z + rnorm(N, 0, sqrt(ev))
   X <- cbind(intercept = 1, male = male, years_c = years - 3)
   rc <- eb_recalibrate(raw, rep(ev, N), X)            # 先驗平均含性別、球齡（迴歸校準）
   zhat <- rc$z; se <- rc$se_z
-  m <- fit_oprobit_me(y, zhat, se, X)$coef
+  m <- fit_oprobit_me(y, zhat, se, X, CUTS)$coef
   m <- m[m$term %in% names(EFF), ]
   c(setNames(m$p, paste0("p_", m$term)), setNames(m$estimate, paste0("est_", m$term)),
-    p_wilcoxon = wilcox.test(y, official_level(zhat), paired = TRUE, alternative = "greater", exact = FALSE)$p.value)
+    p_wilcoxon = wilcox.test(y, official_level(zhat, CUTS), paired = TRUE, alternative = "greater", exact = FALSE)$p.value)
 }
 grid <- expand.grid(N = c(100, 150, 300, 600, 1000, 2000, 4000), g = c(10, 25, 50, 100), a = c(A_ERR, 0))
 RNGkind("L'Ecuyer-CMRG"); set.seed(20261126)
@@ -45,6 +47,6 @@ out <- mclapply(seq_len(nrow(grid)), function(i) {
              bias = c(bias, NA), row.names = NULL)
 }, mc.cores = CORES)
 pow <- do.call(rbind, out)
-saveRDS(list(power = pow, eff = EFF, sigma = SIGMA, a = A_ERR, b = B_ERR, reps = REPS), "results/power_grid.rds")
+saveRDS(list(power = pow, cuts = CUTS, eff = EFF, sigma = SIGMA, a = A_ERR, b = B_ERR, reps = REPS), "results/power_grid.rds")
 cat("用時", format(Sys.time() - t0), "\n")
 print(reshape(pow[pow$a == A_ERR, c("N", "g", "term", "power")], idvar = c("N", "g"), timevar = "term", direction = "wide"), digits = 2)

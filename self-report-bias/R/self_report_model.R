@@ -1,9 +1,12 @@
 # =============================================================================
 # 自報程度偏誤：檢定與序位迴歸
 #
-# 官方級距（平台定義，常模參照）：
-#   z_i = 球員實力相對全體活躍球員的標準分數；級距切點 c = (-1.2, -0.4, 0.4, 1.2)
-#   → 1 級約後 12%、5 級約前 12%。
+# 官方級距（平台定義，有依據的切法，見 README「官方級距怎麼切」）：
+#   級寬 W（逐球 logit 尺度）＝ 德甲排球 12 個「聯賽×球季」中，同一級聯賽內隊伍實力 SD 的平均 × 2
+#        ＝ 2 × 0.124 ＝ 0.249。意義：差一級的隊伍打 25 分局約 81% 會贏（15 分局 76%），
+#        正好是一個職業聯賽「前段班 vs 後段班」（±1 SD）的差距。
+#   中心：3 級的中心＝平台全體球員實力的中位數（五級量表對稱）。
+#   切點（z 尺度）＝ 中位數 + (W / 母體 SD) × (−1.5, −0.5, 0.5, 1.5)
 #
 # 主模型：含測量誤差的序位 probit（切點固定 = 官方切點，所以整體高估可識別）
 #   自認實力 r_i = λ z_i + x_i'b + ε_i,  ε_i ~ N(0, σ²)，自報級 = r_i 落在哪兩個切點之間
@@ -13,7 +16,21 @@
 #   P(Y_i ≥ k) = Φ((λ ẑ_i + x_i'b − c_{k-1}) / sqrt(σ² + λ² s_i²))
 # =============================================================================
 
-OFFICIAL_CUTS <- c(-1.2, -0.4, 0.4, 1.2)
+OFFICIAL_CUTS <- c(-1.2, -0.4, 0.4, 1.2)   # 舊版（百分位假設），只留作敏感度分析對照
+
+# 由德甲公開資料算級寬（r-rating-model/results/bundesliga.rds 的 sigma 表）
+level_width_bundesliga <- function(rr = Sys.getenv("RATING_MODEL_DIR", "../r-rating-model")) {
+  f <- file.path(rr, "results", "bundesliga.rds")
+  if (file.exists(f)) 2 * mean(readRDS(f)$sigma$sigma) else 0.2487   # 檔案不在時用已算好的值
+}
+make_cuts <- function(z, pop_sd, W = level_width_bundesliga(), center = median(z)) {
+  center + (W / pop_sd) * c(-1.5, -0.5, 0.5, 1.5)
+}
+# 差距 d（逐球 logit）的隊伍打到 T 分（需贏 2 分）的勝率
+set_win_prob <- function(d, T = 25) {
+  p <- plogis(d)
+  sum(dbinom(T - 1, T - 1 + 0:(T - 2), p) * p) + dbinom(T - 1, 2 * T - 2, p) * p^2 / (p^2 + (1 - p)^2)
+}
 
 # 把實力估計換成官方 z 尺度：母體 SD ≈ sqrt(var(後驗平均) + mean(後驗變異))
 to_official <- function(theta, se) {
@@ -123,4 +140,23 @@ eb_recalibrate <- function(raw, v, X) {
   g <- opt$par[-length(opt$par)]; t2 <- exp(2 * opt$par[length(opt$par)])
   m <- as.numeric(X %*% g); w <- t2 / (t2 + v)
   list(z = m + w * (raw - m), se_z = sqrt(w * v), gamma = g, tau = sqrt(t2))
+}
+
+# 切點自由的序位 probit：P(Y ≥ k+1) = Φ((λz − τ_k)/√(1 + λ²s²))（σ 固定 1 以識別）
+# 球員「心中的切點」 z*_k = τ_k / λ：實力到 z*_k 時，自報 k 級與 k+1 級的機率各半。
+# 和官方切點比：z*_k 比官方低 → 還沒到官方門檻就自稱高一級（高估）。
+fit_oprobit_freecuts <- function(y, z, se_z) {
+  K <- 5
+  unpack <- function(par) list(lam = exp(par[1]), tau = cumsum(c(par[2], exp(par[3:K]))))
+  nll <- function(par) {
+    u <- unpack(par); s <- sqrt(1 + u$lam^2 * se_z^2); cc <- c(-Inf, u$tau, Inf)
+    pr <- pnorm((u$lam * z - cc[y]) / s) - pnorm((u$lam * z - cc[y + 1]) / s)
+    -sum(log(pmax(pr, 1e-300)))
+  }
+  opt <- optim(c(0, -1.5, log(c(.8, .8, .8))), nll, method = "BFGS", hessian = TRUE)
+  V <- solve(opt$hessian); par <- opt$par
+  g <- function(par) { u <- unpack(par); u$tau / u$lam }
+  est <- g(par); eps <- 1e-5
+  J <- sapply(seq_along(par), function(j) { d <- rep(0, length(par)); d[j] <- eps; (g(par + d) - g(par - d)) / (2 * eps) })
+  list(cuts = est, se = sqrt(diag(J %*% V %*% t(J))), lambda = exp(par[1]))
 }

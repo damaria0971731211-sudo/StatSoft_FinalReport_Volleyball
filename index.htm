@@ -371,17 +371,39 @@ python -m volleysplit split data/sample_signups.csv \
       <h4>自報程度準不準？</h4>
       <div class="grid g2">
         <figure class="card">
-          <img src="self-report-bias/figures/fig1_crosstab.png" alt="熱圖：自報級對比賽估出的官方級，對角線以上（自報較高）的人比較多。" loading="lazy">
+          <img src="self-report-bias/figures/fig1_crosstab.png" alt="熱圖：自報級對比賽估出的官方級，對角線以上（自報較高）占 53%，以下占 25%。" loading="lazy">
           <figcaption>大部分人的自報比比賽估出的級別高。4 館模擬，150 人、772 局。</figcaption>
         </figure>
         <div class="card">
           <ul class="small">
-            <li>自報平均比比賽估出的級別高 0.57 級（95% 區間 0.40～0.75）。</li>
-            <li>重新產生 50 份資料都抓得到；在「沒有偏誤」的 50 份資料裡一次都沒誤報。</li>
+            <li>自報平均比比賽估出的級別高 0.55 級（95% 區間 0.35～0.76）。53% 的人報高，25% 報低。</li>
+            <li>比賽估出 3 級的人，有 54% 自稱 4 級以上。</li>
+            <li>重新產生 50 份資料都抓得到；在「沒有偏誤」的資料裡誤報 4%，接近名目的 5%。</li>
+            <li>平台可以提醒個人：判「很可能報高」的 50 人裡，78% 確實報高。</li>
             <li>性別、球齡的效果在 150 人時看不出來，要約 500 到 600 人才有 80% 檢定力。</li>
           </ul>
           <details class="stat-detail"><summary>統計細節</summary>
-            <p>Wilcoxon 符號等級檢定、加權 kappa 0.36。實力只用比分估，不用自報當先驗，避免循環論證。「越弱越愛高估」不能直接拿估計實力來檢定：沒有偏誤時這樣做 96% 會誤報（迴歸到平均數）。級距切點正在改用德甲同級實力差為依據，數字會更新。<a href="self-report-bias/README.md">完整說明</a></p>
+            <p>Wilcoxon 符號等級檢定 p ≈ 3×10⁻⁷；完全同級 21%，加權 kappa 0.34。實力只用比分估，不用自報當先驗，避免循環論證。「越弱越愛高估」不能直接拿估計實力來檢定：沒有偏誤時這樣做也會大量誤報（迴歸到平均數）。各館的高估程度受報名門檻的選樣影響，只能描述，不能下因果結論。<a href="self-report-bias/README.md">完整說明</a></p>
+          </details>
+        </div>
+      </div>
+
+      <h4>「一級」要多寬？級距的依據</h4>
+      <div class="grid g2">
+        <figure class="card">
+          <img src="self-report-bias/figures/fig6_cut_sensitivity.png" alt="點圖：一級寬度從德甲最小到最大值，以及舊版百分位切點，自報平均高出的級數都在 0.5 到 0.6 之間。" loading="lazy">
+          <figcaption>一級的寬度換成德甲各季最窄到最寬的值，自報平均高出的級數幾乎不變。</figcaption>
+        </figure>
+        <div class="card">
+          <ul class="small">
+            <li>比分只能看出誰比誰強，要說「報高」得先定一把尺。</li>
+            <li><b>一級多寬</b>參考職業聯賽的分級：德甲同一聯賽內隊伍實力的標準差平均 0.124，相鄰兩級差 2 倍標準差，相當於同聯賽前段班對後段班。</li>
+            <li>換成比賽的意思：<b>差一級的隊伍，打 25 分局約 81% 會贏，15 分局約 76%。</b></li>
+            <li>3 級的中心是平台全體球員的中位數，五級上下對稱。</li>
+            <li>換成最窄到最寬的級寬，平均都高 0.53 到 0.59 級：結論不受切法影響。</li>
+          </ul>
+          <details class="stat-detail"><summary>統計細節</summary>
+            <p>德甲資料來自 R 套件 volleystat（CC0），男女各 6 季、共 6,330 局；12 個「聯賽×球季」的實力標準差介於 0.070 到 0.174（逐球得分的 logit 尺度）。一級寬 W = 0.249，切點 = 中位數 ＋ W ×（−1.5、−0.5、0.5、1.5）。德甲和平台模型都是同一種 Bradley–Terry 尺度，所以可以直接比。限制：德甲是職業隊之間的差距，業餘個人之間的一級可能更寬；平台上線後可以用自己累積的比賽重估 W。</p>
           </details>
         </div>
       </div>

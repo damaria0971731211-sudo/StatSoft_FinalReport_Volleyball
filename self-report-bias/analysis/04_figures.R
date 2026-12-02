@@ -39,12 +39,11 @@ cf$term <- factor(lab[cf$term], rev(lab)); tv$term <- factor(lab[tv$term], rev(l
 cf$來源 <- factor(cf$來源, unique(cf$來源))
 p2 <- ggplot(cf, aes(estimate, term, colour = 來源)) +
   geom_vline(xintercept = 0, colour = "#999999") +
-  geom_point(data = tv, aes(v, term), inherit.aes = FALSE, shape = 4, size = 4, stroke = 1.2, colour = "#191919") +
   geom_errorbarh(aes(xmin = lower, xmax = upper), height = 0, linewidth = 0.8,
                  position = position_dodge(width = 0.6)) +
   geom_point(size = 2.6, position = position_dodge(width = 0.6)) +
   scale_colour_manual(values = COL[1:3], name = NULL) +
-  labs(title = "序位 probit 係數與 95% 信賴區間（官方尺度）", subtitle = "× = 模擬設定的真值（150 人、單一資料集）",
+  labs(title = "序位 probit 係數與 95% 信賴區間（官方尺度）", subtitle = "綠色 = 用真實實力（模擬才知道）算出的參考值；150 人、單一資料集",
        x = "對自認實力的影響（單位：官方 SD）", y = NULL) + th +
   guides(colour = guide_legend(nrow = 2))
 save(p2, "fig2_coefficients.png", 7.5, 4.8)
@@ -106,3 +105,22 @@ if (file.exists("results/pipeline_replicates.rds")) {
   save(p6, "fig5_replicates.png", 8, 4.6)
 }
 cat("fig6 done\n")
+
+# 圖 6：切點敏感度 -------------------------------------------------------------
+if (file.exists("results/cut_sensitivity.rds")) {
+  cs <- readRDS("results/cut_sensitivity.rds")
+  cs$label <- ifelse(is.na(cs$W), "舊版百分位（對照）",
+                     sprintf("%s：W=%.2f（差一級勝率 %.0f%%）", cs$切法, cs$W, 100 * cs$差一級25分局勝率))
+  cs$label <- factor(cs$label, rev(cs$label))
+  d7 <- rbind(data.frame(label = cs$label, v = cs$平均差距, 來源 = "由比分估計"),
+              data.frame(label = cs$label, v = cs$真值平均差距, 來源 = "用真實實力（參考）"))
+  p7 <- ggplot(d7, aes(v, label, colour = 來源)) +
+    geom_vline(xintercept = 0, colour = "#999999") +
+    geom_point(size = 3.2, position = position_dodge(width = .45)) +
+    scale_colour_manual(values = c("由比分估計" = COL[1], "用真實實力（參考）" = COL[3]), name = NULL) +
+    scale_x_continuous(limits = c(0, .8)) +
+    labs(title = "換切法，自報平均高出的級數幾乎不變",
+         subtitle = "W = 一級的寬度，取自德甲 12 個聯賽×球季的實力分散（最小到最大）",
+         x = "自報級 − 官方級（平均）", y = NULL) + th
+  save(p7, "fig6_cut_sensitivity.png", 8, 4)
+}
