@@ -20,6 +20,11 @@ StatSoft 期末專題的 **R 實質任務**：從「每局兩隊名單＋比分�
 | `analysis/04_platform_venues.R` | 橋接球員比例 vs 跨館比較能力；線上 vs 批次 |
 | `analysis/05_cold_start.R` | 冷啟動：新人區間收斂、自報錯誤修正速度 |
 | `analysis/06_platform_python.R` | 套用 Python 跨球館資料；自報偏誤 Bland-Altman 與誤差迴歸 |
+| `R/baselines.R`、`analysis/08_baselines.R` | 基準比較：Elo（每局、每球）、Glicko-1 vs 本模型；德甲＋30 份重複模擬資料 |
+| `analysis/09_model_checks.R` | 依「晚」分組 5 折交叉驗證拆解模型元件；機率校準（可靠度圖、Brier 分解）、區間涵蓋 |
+| `analysis/10_mcmc_ppc.R` | base R 自寫 HMC 跑完整貝氏，對照 Laplace 近似；後驗預測檢查（模擬、德甲） |
+| `analysis/11_placement.R` | 新人定級場：三種排法的評分收斂速度（400 位模擬新人） |
+| `analysis/12_export_site.R` | 把 08–11 與分隊模擬結果匯出成網站用的 `../assets/results.js` |
 | `platform_report.Rmd` / `platform_report.html` | 平台版繁中報告 |
 | `figures/` | 報告用圖（PNG） |
 | `data/public/` | 公開資料（CC0，見下方） |
@@ -53,9 +58,16 @@ N_NEW=400 Rscript analysis/05_cold_start.R          # 約 20 秒
 # 06 需要 Python 跨館資料：python platform_sim.py --cross 0 / 0.3 --out ...，路徑用 PLAT_CROSS0 / PLAT_CROSS10 / PLAT_CROSS30 指定
 Rscript analysis/06_platform_python.R
 Rscript -e 'rmarkdown::render("platform_report.Rmd")'
+# 12/02 加深分析：先產生 30 份重複資料（種子 20261202001–030）
+for k in $(seq 1 30); do python ../volley-sim/platform_sim.py --seed $((20261202000+k)) --out /tmp/psim/rep$k; done
+PLAT_REPS=/tmp/psim Rscript analysis/08_baselines.R     # 約 6 分鐘
+PLAT_REPS=/tmp/psim Rscript analysis/09_model_checks.R  # 4 核心約 1 分鐘
+Rscript analysis/10_mcmc_ppc.R                          # 約 1 分鐘（設 OMP_NUM_THREADS=1 較快）
+Rscript analysis/11_placement.R                         # 約 5 分鐘
+Rscript analysis/12_export_site.R                       # 更新網站數字
 ```
 
-需要 R ≥ 4.1 與套件 `Matrix`、`ggplot2`、`rmarkdown`、`knitr`；圖中文字型為 WenQuanYi Zen Hei（其他系統可在 `report.Rmd` 開頭改 `FONT`）。`sessionInfo.txt` 記錄了開發時的版本。
+需要 R ≥ 4.1 與套件 `Matrix`、`jsonlite`（只有 12 需要）、`ggplot2`、`rmarkdown`、`knitr`；圖中文字型為 WenQuanYi Zen Hei（其他系統可在 `report.Rmd` 開頭改 `FONT`）。`sessionInfo.txt` 記錄了開發時的版本。
 
 ## 資料來源與授權
 

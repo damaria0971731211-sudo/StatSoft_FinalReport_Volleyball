@@ -15,396 +15,129 @@
 
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="#overview">
+    <a class="brand" href="#summary">
       <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 2c-3 6-3 14 0 28M3.5 10c6 1 13 6 15.5 20M28.5 10c-7-1-14 3-19 15" fill="none" stroke="#ff8a3d" stroke-width="2"/></svg>
       <span>跨球館排球實力評分平台<small>115-1 程式設計與統計軟體 · Gxx</small></span>
     </a>
     <nav class="header-links" aria-label="外部連結">
       <a href="https://github.com/damaria0971731211-sudo/StatSoft_FinalReport_Volleyball">GitHub repo</a>
-      <a href="r-rating-model/platform_report.html">R 平台報告</a>
+      <a href="platform/index.html">平台示範</a>
     </nav>
   </div>
 </header>
 
 <nav class="tabs" aria-label="章節">
   <ul>
-    <li><a href="#overview">總覽</a></li>
-    <li><a href="#platform">平台與問題</a></li>
-    <li><a href="#data">資料</a></li>
-    <li><a href="#methods">方法</a></li>
-    <li><a href="#results">主結果</a></li>
-    <li><a href="#support">支持分析</a></li>
-    <li><a href="#players">球員分析</a></li>
-    <li><a href="#demo">分隊工具</a></li>
-    <li><a href="#repro">程式與重現</a></li>
+    <li><a href="#summary">專題摘要</a></li>
+    <li><a href="#demo">作品展示</a></li>
+    <li><a href="#analysis">統計分析</a></li>
+    <li><a href="#code">程式與資料</a></li>
     <li><a href="#ai">AI 協作</a></li>
-    <li><a href="#process">歷程與分工</a></li>
-    <li><a href="#deliverables">報告與引用</a></li>
+    <li><a href="#team">分工與歷程</a></li>
+    <li><a href="#media">報告與引用</a></li>
   </ul>
 </nav>
 
 <main class="wrap">
 
-<!-- ========== 總覽 ========== -->
-<section class="panel" id="p-overview" aria-labelledby="h-overview">
+<!-- ================= 專題摘要 ================= -->
+<section class="panel" id="p-summary" aria-labelledby="h-summary">
   <div class="hero">
-    <p class="eyebrow">生活與研究工具路線（含模擬）</p>
-    <h1 id="h-overview">跨球館的比賽紀錄，能不能比「自報程度」更準地分級與分隊？</h1>
-    <p>打排球臨打時，分級多半靠自己報；每家球館各自分級，紀錄也不互通。本專題設計一個跨球館的實力評分平台：自報程度當起點，在多家球館累積的比賽結果越多，就越相信比賽。<span class="q">本學期交付的是平台的統計引擎，以及用 4 家模擬球館示範的網頁原型。</span></p>
+    <p class="eyebrow">Gxx · 生活與研究工具路線（含模擬）</p>
+    <h1 id="h-summary">用跨球館的比賽紀錄評程度，會比自己報的準嗎？</h1>
+    <div class="answer">
+      <p class="answer-label">目前的答案（預試，12/18 定案）</p>
+      <p><b>分級：會。</b>用比分算出來的評分，排順序明顯比自報準。<br>
+         <b>分隊：有幫助，但不多。</b>每局平均分差少了約 0.2 分，剛好卡在我事先訂的門檻上。</p>
+    </div>
     <div class="hero-meta">
-      <span>作者：Iris<span class="todo">確認公開署名</span></span>
-      <span>資料：公開比賽資料＋模擬資料，不含真實球員</span>
-      <span>最後更新：2026-11-26</span>
+      <span>作者：Iris</span>
+      <span>資料：德甲真實比分＋模擬球館，不含真實球員</span>
+      <span>最後更新：<span data-r="updated">2026-12-02</span></span>
     </div>
   </div>
 
-  <div class="callout" style="margin-top:20px">
-    <p><b>主問題（唯一一項）：</b>球員在多家球館累積比賽結果後算出的評分，是否比自報程度更準確地分級球員，並讓分隊更均衡？</p>
-    <p class="small"><b>事先鎖定的成功門檻</b>（2026-11-26 確認，不看結果再改）：① 評分與真實實力的 Spearman 相關，比自報至少高 0.05；② 依評分分隊的平均分差，比依自報蛇形分隊至少少 0.2 分。兩項都以 95% 信賴區間判定。</p>
-  </div>
-
-  <div class="grid g3 kpis">
-    <div class="card kpi">
-      <div class="label">① 分級準確度：與真實實力的 Spearman</div>
-      <div class="value">0.86 <span class="from">← 自報 0.68</span></div>
-      <div class="delta">＋0.18（門檻 ＋0.05）</div>
-      <div class="sub">預試，4 館模擬資料一份；確認性試驗待跑</div>
+  <div class="grid g2 summary-row">
+    <div class="card">
+      <h2 class="h-block">專題摘要</h2>
+      <p>我在政大野場和校外球館打球，分隊常常一面倒，因為程度靠自己報，各館又各自分級、紀錄不互通。</p>
+      <p>這個專題做跨球館評分平台的統計核心：每人一份檔案，以自報程度為起點，在任何球館打的比分都會更新評分，再用評分設報名門檻和分隊。</p>
+      <p>沒有真實野場紀錄，所以我用德甲 6,330 局比分驗證模型，再用 4 家模擬球館、150 位模擬球員回答主問題。預試結果：評分和真實實力的排序相關比自報高 <span data-r="sp_diff_reps_short">0.19</span>；用評分分隊，每局平均分差少 0.22 分，方向對，但還沒有穩穩超過 0.2 分的門檻。限制是球員資料都是模擬的，上線前要用試打資料重新校準。</p>
     </div>
-    <div class="card kpi">
-      <div class="label">② 分隊均衡度：平均分差</div>
-      <div class="value">−0.22 分</div>
-      <div class="delta" style="color:var(--text-2)">方向一致，但 95% CI −0.30～−0.14 未達 −0.2</div>
-      <div class="sub">預試，評分分隊 vs 自報蛇形，模擬 1,000 晚</div>
-    </div>
-    <div class="card kpi">
-      <div class="label">跨館比較需要多少人跨館？</div>
-      <div class="value">5%</div>
-      <div class="delta">每館約 2 人跨館，排名相關就從 0.69 升到 0.87</div>
-      <div class="sub">R 模擬研究，各館自己分級的情境</div>
-    </div>
-  </div>
-  <p class="note">以上都是開發期間的<b>預試結果，只列為探索</b>。正式判定使用事先記錄、未用過的種子（20261218000 + k，k = 1～1,000）重跑，結果出來後更新。所有球館與球員資料都是模擬的。</p>
-
-  <h3>從這裡開始看</h3>
-  <div class="grid g3 navcards">
-    <a class="card" href="#platform"><span class="num">01</span><h4>平台與問題</h4><p>三個痛點、平台的 8 個功能各自對應哪個統計問題。</p></a>
-    <a class="card" href="#results"><span class="num">02</span><h4>主結果</h4><p>兩項事先門檻的判定方式與目前的預試結果。</p></a>
-    <a class="card" href="#support"><span class="num">03</span><h4>支持分析</h4><p>跨館同一把尺、新人要打幾局、報名門檻錯誤率、實驗要幾晚。</p></a>
-    <a class="card" href="#methods"><span class="num">04</span><h4>方法</h4><p>R 跨館貝氏模型、Python 模擬與分隊，兩種語言怎麼銜接。</p></a>
-    <a class="card" href="platform/index.html"><span class="num">05</span><h4>平台示範（互動）</h4><p>選一位模擬球員，看跨館檔案、程度與可信度，試報名有門檻的球館。</p></a>
-    <a class="card" href="#ai"><span class="num">06</span><h4>AI 協作</h4><p>AI 的建議、我的判斷、skill 與測試紀錄。</p></a>
-  </div>
-</section>
-
-<!-- ========== 平台與問題 ========== -->
-<section class="panel" id="p-platform" aria-labelledby="h-platform">
-  <div class="panel-head">
-    <p class="eyebrow">01 · 平台與問題</p>
-    <h2 id="h-platform">平台的每個功能，背後都是一個統計問題</h2>
-    <p>使用者看到的是功能；拿掉實力估計，就只剩報名表單。所以統計是這個作品的主體。</p>
-    <div class="rubric"><span>對應評分：問題與構想 15</span><span>統計方法 20</span></div>
+    <figure class="card">
+      <h3 class="fig-title">兩項事先訂好的門檻，目前一項過、一項卡在邊緣</h3>
+      <div class="chart" id="chart-gate"></div>
+      <figcaption>點是預試估計，橫線是 95% 區間，虛線是 11/26 事先訂的門檻。整條橫線都在門檻的「達標」那一側才算過。① 用 30 份模擬資料；② 用 1,000 晚配對模擬。</figcaption>
+    </figure>
   </div>
 
-  <div class="callout" style="display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:8px">
-    <div><b>平台示範（互動）</b><br><span class="small muted">選一位模擬球員，看他的跨館個人檔案、估計程度與可信度，再試著報名有門檻的球館（放行／試打名額／擋下），最後看當晚自動分隊。</span></div>
-    <a href="platform/index.html" style="flex:none;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;border-radius:8px;padding:8px 16px">開啟平台示範 →</a>
+  <div class="callout">
+    <p><b>主問題：</b>球員在多家球館累積比賽結果後算出的評分，是否比自報程度更準確地分級，並讓分隊更均衡？</p>
+    <p class="small">門檻在看結果前就訂好（2026-11-26）：① 評分和真實實力的 <span class="term" tabindex="0" data-def="把兩組數字各自排名次，再看名次一不一致。1 代表名次完全相同，0 代表無關。">Spearman 相關</span>比自報至少高 0.05；② 用評分分隊，每局平均分差比用自報分隊至少少 0.2 分。正式判定用沒用過的新種子重跑 1,000 次（第 k 次種子 20261218000＋k）。</p>
   </div>
 
   <h3>三個痛點</h3>
   <div class="grid g3">
-    <div class="card"><h4>1 實力不均</h4><p class="muted small">在政大體育館晚餐場、消夜場（一晚約 4 至 6 隊、每隊 4 至 6 人）觀察到：分隊後強者集中，比賽一面倒。</p></div>
-    <div class="card"><h4>2 自報程度不準</h4><p class="muted small">校外球館報名多半自己選級別。有人高估、有人低估，同場的人體感都不好。</p></div>
-    <div class="card"><h4>3 紀錄不互通</h4><p class="muted small">每家球館各自分級。在 A 館打過的紀錄到 B 館不算數，各館的「中級」標準也不一樣。</p></div>
+    <div class="card tight"><h4>實力不均</h4><p class="small muted">政大野場一晚約 4 到 6 隊、每隊 4 到 6 人。強的人集中在同一隊，比賽就一面倒。</p></div>
+    <div class="card tight"><h4>自報不準</h4><p class="small muted">校外球館大多讓人自己選級別。有人報高、有人報低，同場的人都打得不舒服。</p></div>
+    <div class="card tight"><h4>紀錄不互通</h4><p class="small muted">在 A 館打過的紀錄到 B 館不算，而且各館說的「中級」也不一樣。</p></div>
   </div>
 
-  <h3>功能 ↔ 統計問題</h3>
-  <p class="muted small">第 2 列（分級）與第 6 列（分隊）回答主問題，其餘是支持分析，用來解釋主結果為何成立或不成立。</p>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>#</th><th>平台功能</th><th>統計問題</th><th>方法</th><th>範圍</th><th>結果在</th></tr></thead>
-      <tbody>
-        <tr><td>1</td><td>顯示我的程度</td><td>實力是多少？有多不確定？</td><td>每分為二項的邏輯斯模型、貝氏估計與 95% 區間</td><td>必做</td><td><a href="#methods">方法</a></td></tr>
-        <tr class="hl"><td>2</td><td>校正自報程度</td><td>自報是否系統性高估或低估？哪些人誤差大？</td><td>配對檢定（Wilcoxon）、含測量誤差的序位 probit、加權 kappa</td><td>必做 · 主問題</td><td><a href="#results">主結果</a> · <a href="#support">支持分析</a></td></tr>
-        <tr><td>3</td><td>跨館同一把尺</td><td>各館的「中級」一樣嗎？要多少人跨館才比得起來？</td><td>階層模型，球館為隨機效果；模擬不同跨館比例</td><td>必做</td><td><a href="#support">支持分析</a></td></tr>
-        <tr><td>4</td><td>新手檔案</td><td>要打幾局評分才可信？</td><td>後驗區間寬度對局數的收斂；每晚更新 vs 批次估計</td><td>必做</td><td><a href="#support">支持分析</a></td></tr>
-        <tr><td>5</td><td>報名門檻</td><td>擋錯人、放錯人的機率各多少？</td><td>分類問題：誤放、誤擋、ROC 選門檻</td><td>必做</td><td><a href="#support">支持分析</a></td></tr>
-        <tr class="hl"><td>6</td><td>自動分隊</td><td>哪種分法比賽最接近？</td><td>模擬實驗比較三種分法的分差與信賴區間</td><td>必做 · 主問題</td><td><a href="#results">主結果</a></td></tr>
-        <tr><td>7</td><td>分隊成效驗證</td><td>真實球館要試幾晚才看得出差異？</td><td>模擬型檢定力分析</td><td>選做</td><td><a href="#support">支持分析</a></td></tr>
-        <tr><td>8</td><td>推薦搭檔</td><td>哪些人一起打特別好？</td><td>兩人同隊交互項、強度收縮</td><td>選做</td><td><a href="#players">球員分析</a></td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h3>本學期做到哪裡</h3>
-  <div class="grid g3">
-    <div class="card"><h4>必做</h4><p class="small muted">多球館模擬產生器、R 跨館貝氏實力模型（球館校正、自報先驗）、Python 每晚更新＋門檻＋分隊、評分 vs 自報的模擬比較、本網頁。</p></div>
-    <div class="card"><h4>選做</h4><p class="small muted">搭檔默契、攻擊成功率示範、球員進步的情境。</p></div>
-    <div class="card"><h4>未來工作（本學期不做）</h4><p class="small muted">真實帳號與登入、後端資料庫、球館系統串接、金流、真實球員資料與現場記錄。</p></div>
+  <h3>怎麼看這個網站</h3>
+  <div class="grid g3 navcards">
+    <a class="card" href="#demo"><span class="num">3 分鐘</span><h4>直接玩</h4><p>打開平台示範，選一位模擬球員，看他的程度、可信度，再試著報名有門檻的球館。</p></a>
+    <a class="card" href="#analysis"><span class="num">10 分鐘</span><h4>看統計怎麼做</h4><p>模型、主結果、和 Elo 等現成方法的比較，以及我怎麼檢查模型有沒有問題。</p></a>
+    <a class="card" href="#code"><span class="num">要重跑</span><h4>程式與資料</h4><p>每個結果對應哪支程式、用哪個種子，照 README 可以重跑出一樣的數字。</p></a>
   </div>
 </section>
 
-<!-- ========== 資料 ========== -->
-<section class="panel" id="p-data" aria-labelledby="h-data">
+<!-- ================= 作品展示 ================= -->
+<section class="panel" id="p-demo" aria-labelledby="h-demo">
   <div class="panel-head">
-    <p class="eyebrow">02 · 資料</p>
-    <h2 id="h-data">公開資料是證據，模擬資料是示範</h2>
-    <p>不蒐集任何野場個人資料。兩份彼此獨立的公開資料用來設定參數與驗證模型；4 家模擬球館的資料用來回答主問題、示範平台。</p>
-    <div class="rubric"><span>對應評分：資料品質 15</span></div>
-  </div>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>編號</th><th>資料</th><th class="num">規模</th><th>來源與授權</th><th>用途</th></tr></thead>
-      <tbody>
-        <tr><td>D1</td><td>DataVolley 範例比賽（逐球紀錄）</td><td class="num">127 球</td><td>R 套件 <a href="https://github.com/openvolley/datavolley">datavolley</a>，MIT</td><td>校準模擬器的得分、攻擊、發球機率</td></tr>
-        <tr><td>D2</td><td>德國排球甲級聯賽每局比分 2013/14–2018/19</td><td class="num">6,330 局</td><td>R 套件 <a href="https://github.com/bozhinvi/volleystat">volleystat</a>，CC0</td><td>樣本外驗證實力模型；與模擬器交叉驗證</td></tr>
-        <tr><td>D3</td><td>4 家模擬球館</td><td class="num">150 人、8 週、772 局</td><td>本專題 <code>volley-sim/platform_sim.py</code>，種子 20261126</td><td>回答主問題與支持分析；示範平台</td></tr>
-      </tbody>
-    </table>
+    <h2 id="h-demo">作品展示</h2>
+    <p>兩個可以操作的原型：平台示範（個人檔案、報名、分隊）和瀏覽器分隊工具。資料全部是模擬的。</p>
   </div>
 
-  <h3>4 家模擬球館</h3>
-  <p class="muted small">V01 以政大體育館野場的時段與賽制為藍本，其餘三館是虛構的。各館水準與「自評文化」都是假設值，只寫在 <code>truth/</code>，模型看不到。</p>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>館</th><th>時段與賽制</th><th>報名門檻</th><th class="num">主場人數</th></tr></thead>
-      <tbody>
-        <tr><td>V01 政大體育館野場（模擬）</td><td>週一～四晚餐場、消夜場；15 或 20 分</td><td>無</td><td class="num">62</td></tr>
-        <tr><td>V02 虛構球館 B（市區付費臨打）</td><td>週二、四、六晚上；25 分</td><td>無</td><td class="num">46</td></tr>
-        <tr><td>V03 虛構球館 C（進階場）</td><td>週三、六晚上；25 分</td><td>自報 ≥ 4 級</td><td class="num">22</td></tr>
-        <tr><td>V04 虛構球館 D（新手友善）</td><td>週一、五、日晚上；15 分</td><td>自報 ≤ 3 級</td><td class="num">20</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="note">自報程度 = 真實實力 ＋ 主場的自評文化 ＋ 整體高估 ＋ 個人誤差，再切成 1～5 級。150 人中有 17 人在兩館以上出賽，各館之間要靠他們「串起來」。</p>
-
-  <h3>三步整合</h3>
-  <ol class="muted">
-    <li><b>校準</b>：用 D1 的逐球資料估「實力差 → 每分得分機率」，餵給 D3 模擬器。</li>
-    <li><b>驗證模型</b>：用 D2 德甲資料，以上半季估實力、預測下半季每局勝負（命中率 69%）。</li>
-    <li><b>交叉驗證模擬器</b>：德甲與模擬都有 25 分局，比較兩者每局分差的分布。<span class="todo">進行中</span></li>
-  </ol>
-  <p class="note">生成規則與欄位：<a href="volley-sim/README.md">volley-sim/README.md</a>。職業選手實力遠高於臨打，只借「分布形狀與相對差距」，不直接當成臨打數值，這列為限制。</p>
-</section>
-
-<!-- ========== 方法 ========== -->
-<section class="panel" id="p-methods" aria-labelledby="h-methods">
-  <div class="panel-head">
-    <p class="eyebrow">03 · 方法</p>
-    <h2 id="h-methods">R 估實力，Python 模擬、門檻與分隊</h2>
-    <p>兩種語言各做一件實質的事，用 CSV 銜接；另以 R 批次估計當參考答案，獨立檢核 Python 的每晚更新。</p>
-    <div class="rubric"><span>對應評分：統計方法 20</span><span>程式與重現 15</span></div>
-  </div>
-
-  <div class="flow" role="list" aria-label="分析流程">
-    <div class="step" role="listitem"><span class="lang py">Python</span><h4>1 模擬 4 家球館</h4><p>依 D1 校準的參數，逐球模擬 8 週、150 人的跨館報名與比賽。</p><div class="io">輸出 players.csv、matches.csv</div></div>
-    <div class="step" role="listitem"><span class="lang r">R</span><h4>2 跨館實力評分</h4><p>階層貝氏模型：自報當先驗、球館為隨機效果，附 95% 區間。</p><div class="io">輸出 ratings_platform_demo.csv</div></div>
-    <div class="step" role="listitem"><span class="lang py">Python</span><h4>3 門檻與分隊</h4><p>後驗機率決定是否放行；依評分最佳化分隊。</p><div class="io">輸出放行與分隊結果</div></div>
-    <div class="step" role="listitem"><span class="lang py">Python</span><h4>4 模擬比較</h4><p>同一批夜晚用三種方法各分一次，比較分差。</p><div class="io">輸出 summary.json</div></div>
-  </div>
-
-  <h3>R：跨館貝氏實力模型</h3>
-  <div class="grid g2">
-    <div class="card">
-      <p>把一局的每一分當成一次伯努利試驗，A 隊得分機率由兩隊平均實力差決定。同一局兩隊在同一館，所以球館只出現在先驗。</p>
-      <pre><code>logit P(A 得分) = θ̄A − θ̄B + δ (nA − nB)
-θi ~ N(α主場 + β·(自報i − 3), σ²)
-αv ~ N(0, σv²)          各館平均實力</code></pre>
-      <p class="small muted">σ、σv 用經驗貝氏（Laplace 近似的邊際概似）估計。打得少的人貼近自報先驗，打得多的人由比賽決定；沒有人跨館時，球館差距只剩先驗，模型會給很寬的區間。只用 base R 與 Matrix。</p>
-    </div>
-    <div class="card">
-      <h4>驗證</h4>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>驗證</th><th>結果</th></tr></thead>
-          <tbody>
-            <tr><td>D2 德甲真實比分，預測下半季 3,105 局</td><td>命中率 69%，log loss 0.585（擲硬幣 0.693）</td></tr>
-            <tr><td>R 自己的跨館模擬，跑館 10%</td><td>排名相關 0.88，95% 區間涵蓋 94.7%</td></tr>
-            <tr><td>D3 Python 4 館模擬（機制不同）</td><td>排名相關 0.86，比自報的 0.68 高</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="small"><a href="r-rating-model/platform_report.html">平台版 R 報告</a> · <a href="r-rating-model/report.html">單館版 R 報告</a></p>
-    </div>
-  </div>
-
-  <h3>Python：三種分隊方法</h3>
-  <div class="grid g3">
-    <div class="card tight"><h4><span style="color:var(--series-1)">●</span> 隨機（基準）</h4><p class="small muted">把報名的人隨機分成 4 到 6 隊，模擬現場臨時湊隊。</p></div>
-    <div class="card tight"><h4><span style="color:var(--series-2)">●</span> 自報程度蛇形（主問題的比較對象）</h4><p class="small muted">依自報 1–5 級排序，用 1→N、N→1 的蛇形順序輪流分人。這是現場最常見的做法。</p></div>
-    <div class="card tight"><h4><span style="color:var(--series-3)">●</span> 評分最佳化</h4><p class="small muted">以實力評分做蛇形起點，再兩兩交換球員，縮小最強與最弱隊的差距，並盡量讓每隊有舉球員。</p></div>
-  </div>
-</section>
-
-<!-- ========== 主結果 ========== -->
-<section class="panel" id="p-results" aria-labelledby="h-results">
-  <div class="panel-head">
-    <p class="eyebrow">04 · 主結果</p>
-    <h2 id="h-results">兩項事先門檻：目前的預試結果</h2>
-    <p>判定規則事先寫死：95% 信賴區間整段達門檻算「成立」；區間含 0 算「不成立」；其餘算「方向一致但未達門檻」。三種結果都照實報告。</p>
-    <div class="rubric"><span>對應評分：統計方法 20</span><span>問題與構想 15</span></div>
-  </div>
-
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>指標</th><th>事先門檻</th><th>預試結果（探索）</th><th>預試判讀</th><th>確認性試驗</th></tr></thead>
-      <tbody>
-        <tr><td>① 分級準確度：Spearman（評分 − 自報）</td><td>≥ ＋0.05</td><td>4 館模擬：0.86 − 0.68 = ＋0.18<br><span class="small muted">單館模擬：0.86 − 0.77 = ＋0.09</span></td><td>方向一致，差距遠大於門檻；預試只有單一資料集，尚無區間</td><td><span class="todo">待跑</span></td></tr>
-        <tr><td>② 分隊均衡度：平均分差（評分分隊 − 自報蛇形）</td><td>≤ −0.2 分</td><td>−0.22 分（95% CI −0.30～−0.14），配對 1,000 晚<br><span class="small muted">換另一套模擬引擎：−0.24（−0.37～−0.10）</span></td><td>方向一致但未達門檻：區間靠近 0 的一端 −0.14 沒有超過 −0.2</td><td><span class="todo">待跑</span></td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="note">確認性試驗使用事先記錄的新種子 20261218000 + k（k = 1～1,000），結果出來前不再調整模型或門檻。</p>
-
-  <h3>指標 ②：三種分隊方法的比較（預試）</h3>
-  <div class="card">
-    <div class="legend" aria-hidden="true"><span><i style="background:var(--series-1)"></i>隨機</span><span><i style="background:var(--series-2)"></i>自報程度蛇形</span><span><i style="background:var(--series-3)"></i>評分最佳化</span></div>
-    <div class="grid g3" id="chart-methods"></div>
-    <figcaption>圖 1　三種分隊方法的比賽結果（單館模擬 1,000 晚，資料：<a href="python-team-split/results/summary.json">summary.json</a>）。點是平均，橫線是 95% 信賴區間；把滑鼠移到點上可看數值。</figcaption>
-  </div>
-
-  <div class="table-wrap" style="margin-top:16px">
-    <table>
-      <thead><tr><th>指標</th><th class="num">隨機</th><th class="num">自報程度蛇形</th><th class="num">評分最佳化</th><th>評分最佳化 − 蛇形（95% CI）</th></tr></thead>
-      <tbody>
-        <tr><td>平均分差（主指標）</td><td class="num">5.53</td><td class="num">5.05</td><td class="num"><b>4.83</b></td><td>−0.22 分（−0.30～−0.14）</td></tr>
-        <tr><td>接近比賽比例（分差 ≤ 3）</td><td class="num">33.6%</td><td class="num">38.1%</td><td class="num"><b>41.1%</b></td><td>＋2.9 個百分點（1.5～4.4）</td></tr>
-        <tr><td>懸殊比賽比例（分差 ≥ 10）</td><td class="num">12.7%</td><td class="num">8.6%</td><td class="num"><b>7.2%</b></td><td>−1.4 個百分點（−2.2～−0.6）</td></tr>
-        <tr><td>最強與最弱隊真實實力差</td><td class="num">1.00</td><td class="num">0.65</td><td class="num"><b>0.37</b></td><td>−0.28（−0.30～−0.27）</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h3>怎麼解讀</h3>
-  <ul class="muted">
-    <li>評分分隊讓最強與最弱隊的實力差縮小一半以上，但臨打只打 15 或 20 分、隨機性大，平均分差只少約 0.2 分，剛好落在門檻邊緣。</li>
-    <li>和隨機分隊比，差距明顯得多（平均分差 −0.70 分，接近比賽多 7.5 個百分點）；但主問題的比較對象是現場常用的自報蛇形。</li>
-    <li>敏感度分析：自報越不準，評分分隊的優勢越大；評分本身誤差越大，優勢越小。9 種情境下評分最佳化都最好。</li>
-  </ul>
-</section>
-
-<!-- ========== 支持分析 ========== -->
-<section class="panel" id="p-support" aria-labelledby="h-support">
-  <div class="panel-head">
-    <p class="eyebrow">05 · 支持分析</p>
-    <h2 id="h-support">自報偏誤、跨館、新人、門檻與實驗設計</h2>
-    <p>這些分析解釋主結果為何成立或不成立，不另外宣稱「通過」。全部是模擬結果。</p>
-    <div class="rubric"><span>對應評分：統計方法 20</span></div>
-  </div>
-
-  <h3>功能 2：自報程度準不準？</h3>
   <div class="grid g2">
     <figure class="card">
-      <img src="self-report-bias/figures/fig1_crosstab.png" alt="熱圖：自報級對比賽估出的官方級，對角線以上（自報較高）占 51%，以下占 16%。" loading="lazy">
-      <figcaption>圖 2　自報級 × 由比分估出的官方級（4 館平台模擬，150 人、772 局）。</figcaption>
+      <a href="platform/index.html"><img src="assets/img/platform_home.png" alt="平台示範首頁：上方選擇模擬球員，下方有報名與我的分析報告兩個入口。" loading="lazy"></a>
+      <figcaption>平台示範首頁。點圖片可開啟。</figcaption>
     </figure>
     <div class="card">
-      <h4>重點</h4>
-      <ul class="small muted">
-        <li><b>自報系統性偏高</b>：平均比官方級高 0.57 級（95% bootstrap 區間 0.40～0.75）；51% 的人報高、16% 報低，Wilcoxon 符號等級檢定 p ≈ 7×10⁻⁹。</li>
-        <li>結論穩定：重新產生 50 份資料都偵測得到；在「沒有偏誤」的 50 份資料中一次都沒誤報。</li>
-        <li>自報與官方級完全同級只有 37%，加權 kappa 0.36（普通）。</li>
-        <li>為避免循環論證，這裡的實力<b>只用比分估</b>，不用自報當先驗。</li>
-        <li>「官方級」是常模參照的假設：切在全體實力約第 12、34、66、88 百分位。換定義時高估的數字會變，檢定流程不變。<span class="todo">級距切點待確認</span></li>
-      </ul>
+      <h3 class="h-inline">平台示範</h3>
+      <ol class="small">
+        <li>右上角選一位模擬球員（例如 U0051：自報 5 級、打過 3 館）。</li>
+        <li>進「我的分析報告」，看平台估的程度、可信度，以及跟自報差多少。</li>
+        <li>進「報名」，選一家有門檻的球館。平台會依他的比賽紀錄給出放行、試打名額或擋下。</li>
+        <li>勾「顯示模擬真值」可以對答案，看平台判斷得對不對。</li>
+      </ol>
+      <p><a class="btn" href="platform/index.html">開啟平台示範</a></p>
+      <p class="small muted">背後的統計：程度與區間來自 R 的跨館階層模型；放行與否看「實力達門檻的後驗機率」，≥ 0.8 放行、0.2 到 0.8 給試打名額、≤ 0.2 擋下。</p>
     </div>
   </div>
+
   <div class="grid g2" style="margin-top:16px">
-    <figure class="card">
-      <img src="self-report-bias/figures/fig3_p_overstate.png" alt="散布圖：每位球員自報高於官方級的後驗機率對累積局數，56 人超過 80%。" loading="lazy">
-      <figcaption>圖 3　每位球員「自報高於官方級」的後驗機率，可做成平台提醒。</figcaption>
-    </figure>
     <div class="card">
-      <h4>誰在高估？</h4>
-      <ul class="small muted">
-        <li>56 人被判「很可能報高」（機率 &gt; 80%），用真值核對 82% 確實報高。</li>
-        <li>性別、球齡、主場的效果在 150 人時都不顯著，是<b>檢定力不足</b>：男性效果要約 600 人、球齡約 500 人才有 80% 檢定力。打更多局幫助不大，要的是更多人。</li>
-        <li>陷阱一：「越弱越愛高估」不能直接用估計實力檢定。沒有偏誤時這個做法 96% 會誤報（迴歸到平均數），所以不採信。</li>
-        <li>陷阱二：各館高估程度受報名門檻的選樣影響，只能描述，不能下因果結論。</li>
-      </ul>
-      <p class="small"><a href="self-report-bias/README.md">自報偏誤檢定完整說明</a></p>
+      <h3 class="h-inline">瀏覽器分隊工具</h3>
+      <p class="small muted">Python 分隊程式透過 Pyodide 在瀏覽器裡執行，第一次載入約 20 到 40 秒。</p>
+      <ol class="small">
+        <li>等上方狀態顯示載入完成。</li>
+        <li>貼上今晚的報名名單（代號、自評程度、位置），或用內建範例。</li>
+        <li>選分隊方法和隊數，按「分隊」，看各隊名單和預估實力差。</li>
+      </ol>
+      <p><a class="btn" href="python-team-split/web/split.html">開啟分隊工具</a></p>
+    </div>
+    <div class="card">
+      <h3 class="h-inline">打不開時</h3>
+      <p class="small muted">工具要從網路載入 Pyodide。離線時可以直接在電腦上跑同一份程式：</p>
+      <pre><code>cd python-team-split
+python -m volleysplit split data/sample_signups.csv \
+  --ratings data/sample_ratings.csv</code></pre>
+      <p class="small muted">固定示例的輸出在 <a href="python-team-split/results/demo_night.json">results/demo_night.json</a>。</p>
     </div>
   </div>
 
-  <h3>功能 3：跨館同一把尺</h3>
-  <div class="grid g2">
-    <figure class="card">
-      <img src="r-rating-model/figures/platform-bridge-plot-1.png" alt="兩張折線圖：跑館比例從 0% 到 20% 時，三種模型的跨館排名相關與 95% 區間涵蓋率。階層模型在 5% 以上明顯較好。" loading="lazy">
-      <figcaption>圖 4　各館自己分級時，跑館比例與跨館排名準確度（R 模擬，各 100 次）。</figcaption>
-    </figure>
-    <div class="card">
-      <h4>重點</h4>
-      <ul class="small muted">
-        <li>不加球館效果，跨館排名會錯，而且區間過窄：跑館 10% 時，單館模型的 Spearman 0.77、涵蓋率 84%。</li>
-        <li>階層模型在跑館 5%（每館約 2 人）時就升到 0.87，10% 時 0.88。</li>
-        <li>完全沒有人跨館時，模型無法比較各館，但會誠實地放寬區間（涵蓋率仍有 89%）。</li>
-        <li>在 Python 4 館資料上，階層模型<b>沒有</b>比單館模型好（兩者都是 0.86）。原因是那份資料的自報本來就用全台同一把尺，自報已經把各館連起來。這是不利結果，照實列出。</li>
-      </ul>
-    </div>
-  </div>
-
-  <h3>功能 4：新人要打幾局評分才可信？</h3>
-  <div class="grid g2">
-    <figure class="card">
-      <img src="r-rating-model/figures/platform-cold-width-1.png" alt="折線圖：新人 95% 區間半寬隨上場局數縮小，自報準確與不填自報兩條線。" loading="lazy">
-      <figcaption>圖 5　新人 95% 區間半寬隨上場局數縮小（400 位模擬新人）。</figcaption>
-    </figure>
-    <div class="card">
-      <h4>重點</h4>
-      <ul class="small muted">
-        <li>自報準確的新人要打約 53 局（約 11 晚）區間才縮到一個級距。一局只有一個比分，卻要分給 4～6 位隊友，個人資訊被稀釋。</li>
-        <li>不填自報要 69 局：一個大致誠實的自報，抵得上約 16 局比賽。</li>
-        <li>自報錯 2 級，約 29 局修正一半。</li>
-        <li>平台建議：等級旁顯示可信度；新人先打「定級場」；每局即時更新、每晚關館後用批次模型重估。</li>
-      </ul>
-    </div>
-  </div>
-
-  <h3>功能 5：報名門檻要設多嚴？</h3>
-  <div class="grid g2">
-    <figure class="card">
-      <img src="python-team-split/figures/q5_tradeoff.png" alt="誤放率與正確放行率的取捨圖，標出自報 4 級以上放行、Youden、誤放率 5% 等門檻位置。" loading="lazy">
-      <figcaption>圖 6　不同門檻下誤放與正確放行的取捨。</figcaption>
-    </figure>
-    <div class="card">
-      <h4>重點</h4>
-      <ul class="small muted">
-        <li>只看自報 ≥ 4 級就放行：放行的人約三分之一其實未達標。</li>
-        <li>改用「自報當先驗、比賽紀錄更新」的後驗機率，在差不多的正確放行率下，誤放率從約 24% 降到約 17%。</li>
-        <li>門檻多嚴是價值判斷；誤放成本是誤擋的 2 倍時，最佳門檻約 P ≥ 0.67。</li>
-        <li>約 150 局後八成的人能判定，單館累積太慢，這正是跨館的理由。</li>
-      </ul>
-      <p class="small"><a href="python-team-split/docs/Q5_Q6_結果說明.md">第 5、6 題完整說明</a><span class="todo">數字待依新資料重跑確認</span></p>
-    </div>
-  </div>
-
-  <h3>功能 7：真實球館要試幾晚？</h3>
-  <div class="grid g2">
-    <figure class="card">
-      <img src="python-team-split/figures/q6_power.png" alt="檢定力曲線：每組晚數增加時，評分分隊對隨機與對自報蛇形的檢定力。" loading="lazy">
-      <figcaption>圖 7　以「晚」為單位隨機分派的檢定力（α = 0.05）。</figcaption>
-    </figure>
-    <div class="card">
-      <h4>重點</h4>
-      <ul class="small muted">
-        <li>評分分隊 vs 隨機：效果中等（d = 0.52），每組約 64 晚，一個球館約 16 週。</li>
-        <li>評分分隊 vs 自報蛇形：效果小（d = 0.17），每組約 512 晚，單館要兩年多；串連 20 館約 6～7 週。<b>單館做不到的實驗，平台做得到。</b></li>
-        <li>實驗必須以「晚」為單位：把同一晚的局當獨立樣本，名目 5% 的檢定會有 7～8% 誤報。</li>
-      </ul>
-    </div>
-  </div>
-
-</section>
-
-<!-- ========== 球員分析 ========== -->
-<section class="panel" id="p-players" aria-labelledby="h-players">
-  <div class="panel-head">
-    <p class="eyebrow">06 · 球員分析</p>
-    <h2 id="h-players">實力、攻擊、位置與搭檔</h2>
-    <p>以單館模擬（政大野場藍本，6 週、229 局）示範平台能產出的球員統計，對應功能 1 與功能 8。所有球員都是模擬代號；實際使用時只給本人看自己的資料，不公開排名。</p>
-    <div class="rubric"><span>對應評分：統計方法 20</span><span>資料品質 15</span></div>
-  </div>
-
-  <h3>查一位球員</h3>
+  <h3>查一位球員（單館模擬）</h3>
   <div class="card">
     <div class="picker"><label for="player-select">球員</label><select id="player-select"></select><span class="small muted" id="player-sub"></span></div>
     <div class="stat-row" id="player-stats"></div>
@@ -412,91 +145,390 @@
       <div>
         <h4>實力在全體中的位置</h4>
         <div class="chart" id="chart-forest"></div>
-        <figcaption>80 位球員的估計實力（點）與 95% 區間（線），由高到低排列；橘色是目前選的球員。</figcaption>
+        <figcaption>80 位球員的估計實力（點）和 95% 區間（線），由高到低；橘色是目前選的球員。</figcaption>
       </div>
       <div>
         <h4>最常同隊的搭檔</h4>
-        <div class="table-wrap"><table id="partner-table"><thead><tr><th>搭檔</th><th class="num">同隊局數</th><th>默契估計（95% CI）</th></tr></thead><tbody></tbody></table></div>
-        <p class="small muted">默契 &gt; 0 表示兩人同隊時表現比各自實力加總更好。所有區間都跨過 0，見下方說明。</p>
+        <div class="table-wrap"><table id="partner-table"><thead><tr><th>搭檔</th><th class="num">同隊局數</th><th>默契估計（95% 區間）</th></tr></thead><tbody></tbody></table></div>
+        <p class="small muted">默契大於 0 表示兩人同隊時比各自實力加起來更好。目前每一對的區間都跨過 0，原因寫在<a href="#s-players">統計分析</a>。</p>
       </div>
     </div>
   </div>
 
-  <h3>攻擊成功率與位置</h3>
-  <div class="grid g2">
-    <div class="card">
-      <div class="chart" id="chart-position"></div>
-      <figcaption>圖 8　各位置的攻擊得分率（得分 ÷ 攻擊次數）與 95% Wilson 區間。自由球員不攻擊，未列入。</figcaption>
-    </div>
-    <div class="card">
-      <h4>怎麼讀這張圖</h4>
-      <p class="small muted">主攻的得分率約 30%，接應約 27%。差距不大，而且模擬器裡攻擊得分只跟球員實力有關、不看位置，所以這裡的差異反映的是「各位置剛好分到的球員實力」，不是位置本身的效果。</p>
-      <p class="small muted">區間假設每次攻擊獨立；同一位球員的多次攻擊其實相關，真正的區間會更寬。</p>
-      <div class="table-wrap"><table id="position-table"><thead><tr><th>位置</th><th class="num">人數</th><th class="num">攻擊次數</th><th class="num">得分率</th><th class="num">攻擊效率</th></tr></thead><tbody></tbody></table></div>
-      <p class="small muted">攻擊效率 =（得分 − 失誤 − 被攔）÷ 攻擊次數。</p>
-    </div>
+  <h3>測試摘要</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>測什麼</th><th>怎麼測</th><th>結果</th></tr></thead>
+      <tbody>
+        <tr><td>Python 報名、分隊、門檻</td><td>pytest 60 項，含人數不足、名單有缺值等情況</td><td>全部通過（11/26 乾淨環境）</td></tr>
+        <tr><td>分隊結果合不合理</td><td>AI skill <code>balance-teams</code> 跑 5 次，含 2 個邊界案例；8 人時和暴力解比對</td><td>找到 1 個人數統計錯誤並修正</td></tr>
+        <tr><td>模擬器可重現</td><td>同種子重跑兩次，比對 SHA-256</td><td>逐位元相同</td></tr>
+        <tr><td>R 模型估得準不準</td><td>已知真值的模擬資料重複 100 到 200 次；德甲真實比分樣本外預測</td><td>見<a href="#s-model">統計分析</a></td></tr>
+      </tbody>
+    </table>
   </div>
-
-  <h3>「跟誰很合」估得出來嗎？</h3>
-  <div class="callout">
-    <p><b>結論：搭檔次數可以算，但默契目前估不出來。</b> 6 週裡共出現 <span id="n-pairs">1,190</span> 種同隊組合，同隊 5 局以上的只有 <span id="n-pairs5">302</span> 對，最多的一對也只有 19 局。R 模型估出的每一對默契，95% 區間全部跨過 0。</p>
-    <p class="small">R 的模擬研究也一致：即使有 32 晚資料，估計默契與真實默契的相關只有 0.18。所以分隊只用個人實力，「默契」只當探索性指標，並附上區間。</p>
-  </div>
-  <h4 style="margin-top:20px">同隊次數最多的組合</h4>
-  <div class="table-wrap"><table id="toppairs-table"><thead><tr><th>組合</th><th class="num">同隊局數</th></tr></thead><tbody></tbody></table></div>
 </section>
 
-<!-- ========== 分隊工具 ========== -->
-<section class="panel" id="p-demo" aria-labelledby="h-demo">
+<!-- ================= 統計分析 ================= -->
+<section class="panel" id="p-analysis" aria-labelledby="h-analysis">
   <div class="panel-head">
-    <p class="eyebrow">07 · 分隊工具</p>
-    <h2 id="h-demo">在瀏覽器裡直接分隊</h2>
-    <p>Python 分隊程式透過 Pyodide 在瀏覽器裡執行，不用安裝任何東西。第一次載入約需 20 到 40 秒。</p>
-    <div class="rubric"><span>對應評分：程式與重現 15</span><span>表達 10</span></div>
+    <h2 id="h-analysis">統計分析</h2>
+    <p>每一節先用一兩句話講結論，統計細節收在「展開」裡。全部數字都是預試結果，12/18 用新種子重跑後更新。</p>
   </div>
 
-  <div class="callout" style="display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:8px">
-    <div><b>平台示範（互動）</b><br><span class="small muted">選一位模擬球員，看他的跨館個人檔案、估計程度與可信度，再試著報名有門檻的球館（放行／試打名額／擋下），最後看當晚自動分隊。</span></div>
-    <a href="platform/index.html" style="flex:none;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;border-radius:8px;padding:8px 16px">開啟平台示範 →</a>
-  </div>
-  <div class="grid g2">
-    <div class="card">
-      <h4>操作步驟</h4>
+  <div class="with-toc">
+    <nav class="toc" aria-label="本頁目錄">
       <ol>
-        <li>打開分隊工具，等上方狀態顯示載入完成。</li>
-        <li>貼上今晚的報名名單（代號、自評程度、位置），或用內建範例。</li>
-        <li>選分隊方法與隊數，按「分隊」。</li>
-        <li>查看各隊名單與預估實力差距。</li>
+        <li><a href="#s-map">平台功能和統計問題</a></li>
+        <li><a href="#s-data">資料</a></li>
+        <li><a href="#s-model">評分模型</a></li>
+        <li><a href="#s-main">主結果</a></li>
+        <li><a href="#s-baseline">和現成評分方法比</a></li>
+        <li><a href="#s-checks">模型檢查</a></li>
+        <li><a href="#s-support">支持分析</a></li>
+        <li><a href="#s-players">搭檔與位置</a></li>
+        <li><a href="#s-limits">限制</a></li>
+        <li><a href="#s-terms">名詞小辭典</a></li>
       </ol>
-      <p><a class="card tight" style="display:inline-block;text-decoration:none;font-weight:600" href="python-team-split/web/split.html">開啟分隊工具 →</a></p>
-    </div>
-    <div class="card">
-      <h4>如果工具打不開</h4>
-      <p class="small muted">工具需要從網路載入 Pyodide。離線時可以在電腦上直接執行同一份程式：</p>
-      <pre><code>cd python-team-split
-python -m volleysplit split data/sample_signups.csv \
-  --ratings data/sample_ratings.csv</code></pre>
-      <p class="small muted">固定示例的結果在 <a href="python-team-split/results/demo_night.json">results/demo_night.json</a>。<span class="todo">補工具截圖</span></p>
+    </nav>
+
+    <div class="toc-body">
+
+    <!-- 1 地圖 -->
+    <section class="sub" id="s-map">
+      <h3>1　平台的每個功能，背後都是一個統計問題</h3>
+      <p>橘底兩列回答主問題，其他是支持分析，用來解釋主結果為什麼成立或不成立。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>平台功能</th><th>統計問題</th><th>方法</th><th>結果在</th></tr></thead>
+          <tbody>
+            <tr><td>顯示我的程度</td><td>實力多少？多不確定？</td><td>每球二項邏輯斯模型、貝氏估計、95% 區間</td><td><a href="#s-model">3</a></td></tr>
+            <tr class="hl"><td>校正自報程度</td><td>評分比自報準多少？</td><td>Spearman 相關、30 份重複資料</td><td><a href="#s-main">4</a></td></tr>
+            <tr><td>跨館同一把尺</td><td>各館的「中級」一樣嗎？</td><td>階層模型，球館為隨機效果</td><td><a href="#s-support">7</a></td></tr>
+            <tr><td>新人檔案</td><td>要打幾局才可信？怎麼排比賽最快？</td><td>後驗區間收斂、定級場模擬</td><td><a href="#s-support">7</a></td></tr>
+            <tr><td>報名門檻</td><td>誤放、誤擋的機率各多少？</td><td>ROC、成本加權選門檻、機率校準</td><td><a href="#s-support">7</a></td></tr>
+            <tr class="hl"><td>自動分隊</td><td>哪種分法比賽最接近？</td><td>配對模擬實驗、信賴區間</td><td><a href="#s-main">4</a></td></tr>
+            <tr><td>分隊成效驗證</td><td>真實球館要試幾晚？</td><td>模擬型檢定力分析</td><td><a href="#s-support">7</a></td></tr>
+            <tr><td>推薦搭檔</td><td>誰跟誰特別合？</td><td>同隊交互項、收縮估計</td><td><a href="#s-players">8</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2 資料 -->
+    <section class="sub" id="s-data">
+      <h3>2　資料：德甲比分用來驗證，模擬球館用來回答主問題</h3>
+      <p>沒有蒐集任何野場個人資料。兩份公開資料用來設參數和驗證模型（來源與授權見<a href="#code">程式與資料</a>），4 家模擬球館用來回答主問題。V01 照政大野場的時段和賽制設計，其他三館是虛構的。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>館</th><th>時段與賽制</th><th>報名門檻</th><th class="num">主場人數</th></tr></thead>
+          <tbody>
+            <tr><td>V01 政大體育館野場（模擬）</td><td>週一到週四晚餐場、消夜場；15 或 20 分</td><td>無</td><td class="num">62</td></tr>
+            <tr><td>V02 虛構球館 B（市區付費臨打）</td><td>週二、四、六晚上；25 分</td><td>無</td><td class="num">46</td></tr>
+            <tr><td>V03 虛構球館 C（進階場）</td><td>週三、六晚上；25 分</td><td>自報 4 級以上</td><td class="num">22</td></tr>
+            <tr><td>V04 虛構球館 D（新手友善）</td><td>週一、五、日晚上；15 分</td><td>自報 3 級以下</td><td class="num">20</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="stat-detail"><summary>統計細節：模擬資料怎麼產生</summary>
+        <p>自報程度 = 真實實力 ＋ 主場的自評文化 ＋ 整體高估 ＋ 個人誤差，再切成 1 到 5 級。150 人裡有 17 人在兩館以上打過球，各館之間靠他們串起來。比賽逐球模擬，發球、攻擊、失誤機率用 DataVolley 範例檔（D1）校準。真實實力只寫在 <code>truth/</code>，模型讀不到。</p>
+        <p>主資料用種子 20261126。模型比較和基準比較另外產生 30 份重複資料（種子 20261202001 到 030），和 12/18 確認性試驗的種子不重疊。</p>
+      </details>
+    </section>
+
+    <!-- 3 模型 -->
+    <section class="sub" id="s-model">
+      <h3>3　評分模型：打得越多，越相信比賽</h3>
+      <p>每一球當成一次「誰得分」的試驗，兩隊實力差越大，強隊越容易得分。剛加入的人先相信自報，比賽打得越多，評分就越由比分決定。每家球館的平均水準可以不同，靠跨館打球的人來對齊。</p>
+      <details class="stat-detail"><summary>統計細節：模型式子與估計方法</summary>
+        <pre><code>logit P(A 隊得這一分) = θ̄A − θ̄B + δ (nA − nB)
+θi ~ N(α主場 + β·(自報i − 3), σ²)
+αv ~ N(0, σv²)          各館平均實力</code></pre>
+        <p>θ̄ 是隊員實力平均，δ 是人數多一人的效果。兩隊一定在同一館比賽，所以球館只出現在先驗。σ、σv 用經驗貝氏估計（Laplace 近似的邊際概似），後驗用常態近似。只用 base R 和 Matrix 套件。<a href="#s-checks">第 6 節</a>另外用完整貝氏（HMC）檢查這個近似。</p>
+      </details>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>驗證</th><th>結果</th></tr></thead>
+          <tbody>
+            <tr><td>德甲真實比分：上半季估實力，預測下半季 3,105 局</td><td>命中率 69%，log loss 0.585（亂猜是 0.693）</td></tr>
+            <tr><td>R 跨館模擬（已知真值），跑館 10%</td><td>排名相關 0.88，95% 區間涵蓋 94.7%</td></tr>
+            <tr><td>Python 4 館模擬（產生機制不同）</td><td>排名相關 <span data-r="sp_model">0.86</span>，自報只有 <span data-r="sp_self">0.68</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small"><a href="r-rating-model/platform_report.html">平台版 R 報告</a> · <a href="r-rating-model/report.html">單館版 R 報告</a></p>
+    </section>
+
+    <!-- 4 主結果 -->
+    <section class="sub" id="s-main">
+      <h3>4　主結果：分級明顯變準，分隊只改善一點</h3>
+      <p>判定規則事先寫好：95% 區間整段達門檻算「成立」，區間含 0 算「不成立」，其他算「方向一致但未達門檻」。三種結果都會照實寫。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>指標</th><th>門檻</th><th>預試結果</th><th>判讀</th></tr></thead>
+          <tbody>
+            <tr><td>① 分級準確度：Spearman（評分 − 自報）</td><td>≥ ＋0.05</td><td><span data-r="sp_diff_reps">＋0.19（0.17～0.20）</span><br><span class="small muted">30 份模擬資料；主資料單份 <span data-r="sp_diff_main">＋0.18</span></span></td><td>成立（預試）</td></tr>
+            <tr><td>② 分隊均衡度：平均分差（評分分隊 − 自報蛇形）</td><td>≤ −0.2 分</td><td>−0.22 分（−0.30～−0.14）<br><span class="small muted">配對 1,000 晚；另一套模擬引擎 −0.24（−0.37～−0.10）</span></td><td>方向一致但未達門檻</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="stat-detail"><summary>統計細節：為什麼兩項一起判定不用多重比較校正</summary>
+        <p>主問題要兩項<b>都</b>成立才算成立，寫成假設是 H0：① 未達標 或 ② 未達標。這種「交集-聯集檢定」（intersection-union test，Berger 1982）只要兩個單尾檢定各自在 α = 0.025 拒絕，整體型一錯誤就不會超過 0.025，不需要 Bonferroni 校正。每一項都是「優越性邊界」檢定：H0 是差距沒有超過門檻（例如 ① 的 H0：ρ評分 − ρ自報 ≤ 0.05），95% 區間整段落在門檻外，等於單尾 α = 0.025 拒絕 H0。</p>
+        <p>誤放對應型一錯誤（H0 為真卻宣稱成立），誤擋對應型二錯誤。</p>
+      </details>
+
+      <h4>指標 ②：三種分隊方法的比較</h4>
+      <div class="card">
+        <div class="legend" aria-hidden="true"><span><i style="background:var(--series-1)"></i>隨機</span><span><i style="background:var(--series-2)"></i>自報程度蛇形</span><span><i style="background:var(--series-3)"></i>評分最佳化</span></div>
+        <div class="grid g3" id="chart-methods"></div>
+        <figcaption>評分分隊讓最強和最弱隊的實力差少了一半以上，但每局平均分差只少約 0.2 分。單館模擬 1,000 晚，點是平均、橫線是 95% 區間，滑鼠移到點上看數值。資料：<a href="python-team-split/results/summary.json">summary.json</a>。</figcaption>
+      </div>
+      <div class="table-wrap" style="margin-top:16px">
+        <table>
+          <thead><tr><th>指標</th><th class="num">隨機</th><th class="num">自報蛇形</th><th class="num">評分最佳化</th><th>評分 − 蛇形（95% 區間）</th></tr></thead>
+          <tbody>
+            <tr><td>平均分差（主指標）</td><td class="num">5.53</td><td class="num">5.05</td><td class="num"><b>4.83</b></td><td>−0.22 分（−0.30～−0.14）</td></tr>
+            <tr><td>接近比賽（分差 ≤ 3）</td><td class="num">33.6%</td><td class="num">38.1%</td><td class="num"><b>41.1%</b></td><td>＋2.9 個百分點（1.5～4.4）</td></tr>
+            <tr><td>懸殊比賽（分差 ≥ 10）</td><td class="num">12.7%</td><td class="num">8.6%</td><td class="num"><b>7.2%</b></td><td>−1.4 個百分點（−2.2～−0.6）</td></tr>
+            <tr><td>最強與最弱隊的真實實力差</td><td class="num">1.00</td><td class="num">0.65</td><td class="num"><b>0.37</b></td><td>−0.28（−0.30～−0.27）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>為什麼實力差縮一半、分差卻只少一點？臨打只打 15 或 20 分，一局球數少，運氣成分大。<a href="#s-checks">第 6 節</a>的後驗預測檢查也看到同一件事：比分本來就很接近，留給分隊改善的空間不大。和隨機分隊比，評分分隊每局少 0.70 分，差距就清楚很多，但主問題比的是現場常用的自報蛇形。</p>
+    </section>
+
+    <!-- 5 基準 -->
+    <section class="sub" id="s-baseline">
+      <h3>5　和現成評分方法比：Elo、Glicko 都比不上</h3>
+      <p>如果直接拿西洋棋、電競在用的 Elo 或 Glicko 就好，何必自己做模型？我在 30 份模擬資料上比較排序準確度，本專題的模型平均排得最準。最接近的是「Elo 每球版＋自報當起點」，平均還差 <span data-r="b3_best_gap">0.06</span>；在 <span data-r="b3_wins">28／30</span> 份資料裡，本專題都排得比它準。</p>
+      <figure class="card">
+        <h4 class="fig-title">排序準確度（和真實實力的 Spearman 相關）</h4>
+        <div class="chart" id="chart-baseline"></div>
+        <figcaption>30 份模擬資料的平均和 95% 區間。橘色是本專題的兩個版本，灰色是只看自報。沒有用自報當起點的 Elo、Glicko 甚至比只看自報還差：8 週的比賽量，不夠讓它們從零學出每個人的程度。</figcaption>
+      </figure>
+      <p>在德甲真實比分上（每季上半季估、預測下半季），本專題模型的 log loss 也比三種基準都低：比 Glicko 低 <span data-r="b3_bl_glicko">0.009（0.001～0.019）</span>，比 Elo 低 <span data-r="b3_bl_elo">0.018（0.005～0.032）</span>。</p>
+      <details class="stat-detail"><summary>統計細節：基準方法和比較方式</summary>
+        <ul>
+          <li><b>Elo（每局版）</b>：贏一局 S = 1，輸 S = 0；隊伍評分 = 隊員平均，每人更新 K(S − E)。</li>
+          <li><b>Elo（每球版）</b>：S = 得分比例，期望值是每球得分機率，和本專題模型用同一種資訊。</li>
+          <li><b>Glicko-1</b>（Glickman 1999）：每人多一個評分偏差 RD，打越多更新越小，每晚開始時 RD 回升。</li>
+          <li>超參數（K、RD 起點、每晚回升量、自報起點的級距）只用訓練資料選：逐局先預測再更新，取 log loss 最小的一組。</li>
+          <li>模擬資料：前 6 週訓練、後 2 週預測；排序準確度用全部 8 週。德甲：沿用原本的切法，以「聯賽 × 季」為群集做 2,000 次 bootstrap。</li>
+          <li>預測時評分固定在訓練結束的值，和批次模型公平比較。</li>
+        </ul>
+        <div class="table-wrap"><table id="table-bundes"><thead><tr><th>方法（德甲）</th><th class="num">log loss</th><th class="num">Brier</th><th class="num">命中率</th></tr></thead><tbody></tbody></table></div>
+        <p class="small muted">德甲上有一個不利結果：完全不收縮的版本（σ 很大）log loss 比經驗貝氏版還低 0.005。德甲每隊一季打上百局，資料夠多時收縮幫不上忙；臨打的人局數少，收縮才重要。程式：<code>r-rating-model/analysis/08_baselines.R</code>。</p>
+      </details>
+    </section>
+
+    <!-- 6 模型檢查 -->
+    <section class="sub" id="s-checks">
+      <h3>6　模型檢查：哪些部分有用、機率準不準、假設對不對</h3>
+
+      <h4>6.1　每個部分各帶來多少預測力</h4>
+      <p>把模型拆成四個版本，用沒看過的晚上來比預測。比分是最主要的資訊來源；自報當起點再幫一點；球館效果在這份模擬資料裡沒有額外幫助。</p>
+      <figure class="card">
+        <div class="chart" id="chart-ablation"></div>
+        <figcaption>和完整模型相比，每 1,000 球多出的預測誤差（log loss × 1,000），越往右越差。31 份模擬資料，依「晚」分組 5 折交叉驗證，橫線是 95% 區間。</figcaption>
+      </figure>
+      <details class="stat-detail"><summary>統計細節：交叉驗證設計與球館效果的不利結果</summary>
+        <p>同一晚的局一起留出，避免同晚資訊外洩。指標用每一球的 log loss（不是每局勝負），資訊量比較多。M1 只看自報、M2 只看比賽（收縮的 Bradley-Terry）、M3 加自報先驗、M4 再加主場球館隨機效果。</p>
+        <p>M3 和 M4 幾乎一樣（差 <span data-r="b4_m3">0.03（−0.02～0.07）</span>），和第 7 節「跨館」的結果一致：這份模擬資料的自報本來就用全台同一把尺，自報已經替各館對齊。R 自己的模擬（各館各自分級）裡，球館效果就很重要。這是不利結果，照實列出。程式：<code>analysis/09_model_checks.R</code>。</p>
+      </details>
+
+      <h4>6.2　機率準不準（校準）</h4>
+      <p>報名門檻靠的是「這個人達標的機率」，所以機率本身要準。模型說 80% 的事，實際上也要發生大約 80%。檢查結果是準的：模型說「實力高於平均的機率 ≥ 0.8」的人，實際上有 <span data-r="b2_hit">94%</span> 真的高於平均（模型平均給 <span data-r="b2_mean">94%</span>）。</p>
+      <figure class="card">
+        <div class="chart" id="chart-calib"></div>
+        <figcaption>預測「A 隊贏這局」的機率（橫軸，分 10 組）和實際贏的比例（縱軸）。點越靠近對角線越準。31 份模擬資料的留出局，直線是 95% 區間。</figcaption>
+      </figure>
+      <details class="stat-detail"><summary>統計細節：Brier 分數分解與區間涵蓋率</summary>
+        <p>Brier 分數 <span data-r="b2_brier">0.215</span> 依 Murphy（1973）拆成：可靠度 <span data-r="b2_rel">0.001</span>（越小越好，代表機率準）、解析度 <span data-r="b2_res">0.036</span>（越大越好，代表分得出強弱）、不確定度 <span data-r="b2_unc">0.250</span>（資料本身的難度）。可靠度很小，代表誤差主要來自比賽本身的隨機，不是機率給錯。</p>
+        <p>95% 區間涵蓋真實實力的比例是 <span data-r="b2_cov">98%</span>，比 95% 稍高，偏保守。原因見下面的後驗預測檢查。</p>
+      </details>
+
+      <h4>6.3　近似算法可靠嗎（完整貝氏 HMC）</h4>
+      <p>平台模型為了算得快，用了近似方法。我另外用 R 自己寫 Hamiltonian Monte Carlo，跑完整貝氏當對照。兩者的實力估計相關 <span data-r="b5_cor">0.998</span>，區間寬度差不到 <span data-r="b5_sd">3%</span>，所以近似方法夠用。唯一差比較多的是「各館平均實力的差異」σv：只有 4 家球館，資料很少，完整貝氏的區間是 <span data-r="b5_sv">0.19～1.34</span>，近似方法只給一個點估計 0.35，低估了這個不確定性。</p>
+      <details class="stat-detail"><summary>統計細節：HMC 設定與診斷</summary>
+        <p>σ、σv 也當未知數抽樣，先驗是半常態(0, 1)。leapfrog 每次 10 到 20 步，質量矩陣用 Laplace 後驗變異數，暖身期用對偶平均把接受率調到 0.8。4 條鏈各 1,000 次暖身、4,000 次抽樣。梯度先用數值微分驗證過。</p>
+        <p>診斷：<span data-r="b5_diag">最大 split R-hat 與最小有效樣本數待更新</span>。程式：<code>analysis/10_mcmc_ppc.R</code>。</p>
+      </details>
+
+      <h4>6.4　「每一球獨立」這個假設對嗎（後驗預測檢查）</h4>
+      <p>用模型重新「打一次」每一局，看生出來的比分像不像真的。德甲真實資料給出一個清楚的結果：<b>真實比賽比模型以為的更接近</b>。模型預期平均分差 <span data-r="b5_bl_rep">6.36</span> 分，實際只有 <span data-r="b5_bl_obs">5.77</span> 分；懸殊局（差 10 分以上）模型預期 <span data-r="b5_bl_blow_rep">21%</span>，實際 <span data-r="b5_bl_blow_obs">15%</span>。</p>
+      <div class="table-wrap"><table id="table-ppc"><thead><tr><th>統計量</th><th class="num">德甲實際</th><th>模型重打（95% 範圍）</th><th class="num">4 館模擬實際</th><th>模型重打（95% 範圍）</th></tr></thead><tbody></tbody></table></div>
+      <details class="stat-detail"><summary>統計細節：為什麼比分會比較接近，對結論有什麼影響</summary>
+        <p>排球是「接發球方比較容易得分」的運動，得分權會一直換手，所以每一球並不獨立，比分會被拉近。模型假設每球獨立，就會高估分差的變異。</p>
+        <p>影響有兩個。第一，模型對每一局比分的資訊量估得偏保守，所以區間涵蓋率 98% 比 95% 高，評分本身不受影響。第二，主問題 ② 的門檻是 0.2 分，真實比賽的分差本來就比較小，分隊能改善的絕對分數也會更小。這是限制，寫進報告。之後可以把發球方加進模型（每球得分機率依誰發球而不同）。</p>
+      </details>
+    </section>
+
+    <!-- 7 支持分析 -->
+    <section class="sub" id="s-support">
+      <h3>7　支持分析</h3>
+      <p>這些分析用來解釋主結果，不另外宣稱「通過」。全部是模擬結果。</p>
+
+      <h4>自報程度準不準？</h4>
+      <div class="grid g2">
+        <figure class="card">
+          <img src="self-report-bias/figures/fig1_crosstab.png" alt="熱圖：自報級對比賽估出的官方級，對角線以上（自報較高）的人比較多。" loading="lazy">
+          <figcaption>大部分人的自報比比賽估出的級別高。4 館模擬，150 人、772 局。</figcaption>
+        </figure>
+        <div class="card">
+          <ul class="small">
+            <li>自報平均比比賽估出的級別高 0.57 級（95% 區間 0.40～0.75）。</li>
+            <li>重新產生 50 份資料都抓得到；在「沒有偏誤」的 50 份資料裡一次都沒誤報。</li>
+            <li>性別、球齡的效果在 150 人時看不出來，要約 500 到 600 人才有 80% 檢定力。</li>
+          </ul>
+          <details class="stat-detail"><summary>統計細節</summary>
+            <p>Wilcoxon 符號等級檢定、加權 kappa 0.36。實力只用比分估，不用自報當先驗，避免循環論證。「越弱越愛高估」不能直接拿估計實力來檢定：沒有偏誤時這樣做 96% 會誤報（迴歸到平均數）。級距切點正在改用德甲同級實力差為依據，數字會更新。<a href="self-report-bias/README.md">完整說明</a></p>
+          </details>
+        </div>
+      </div>
+
+      <h4>跨館能不能用同一把尺？</h4>
+      <div class="grid g2">
+        <figure class="card">
+          <img src="r-rating-model/figures/platform-bridge-plot-1.png" alt="折線圖：跑館比例從 0% 到 20% 時，三種模型的跨館排名相關與 95% 區間涵蓋率。" loading="lazy">
+          <figcaption>每館只要約 2 個人也去別館打，就能把各館放上同一把尺。R 模擬，各 100 次。</figcaption>
+        </figure>
+        <div class="card">
+          <ul class="small">
+            <li>不考慮球館差異時，跨館排名會錯，而且區間太窄（跑館 10% 時涵蓋率只有 84%）。</li>
+            <li>階層模型在跑館 5% 時排名相關就到 0.87。</li>
+            <li>完全沒人跨館時，模型會把區間放寬，誠實反映「比不出來」。</li>
+          </ul>
+        </div>
+      </div>
+
+      <h4>新人要打幾局才可信？怎麼排比賽最快？</h4>
+      <div class="grid g2">
+        <figure class="card">
+          <div class="chart" id="chart-placement"></div>
+          <figcaption>新人評分的誤差（RMSE）隨局數下降。三種排法用同一批 400 位模擬新人。</figcaption>
+        </figure>
+        <div class="card">
+          <ul class="small">
+            <li>隨機排隊時，自報準確的新人約要 53 局（約 11 晚），區間才縮到一個級距。一局只有一個比分，卻要分給 4 到 6 位隊友。</li>
+            <li data-r-html="b6_text">定級場的結果待更新。</li>
+          </ul>
+          <details class="stat-detail"><summary>統計細節：三種排法</summary>
+            <p>S1 隨機：新人分進 5 人隊。S2 小隊＋老手：新人分進 4 人隊，隊友從當晚評分最穩的 8 位老手裡隨機挑 3 位。S3 定級場：同 S2，再從 300 組候選對手裡挑「打完後新人評分變異最小」的一組，等於讓比賽最接近五五波。</p>
+            <p>試跑時有兩個發現。第一，每次都固定挑最穩的那 3 位當隊友，他們的估計誤差會一直轉嫁給新人，所以改成隨機挑。第二，平台每局即時更新的評分對常打的人過度自信，所以老手的評分改用每晚關館後的批次模型。程式：<code>analysis/11_placement.R</code>。</p>
+          </details>
+        </div>
+      </div>
+
+      <h4>報名門檻要設多嚴？</h4>
+      <div class="grid g2">
+        <figure class="card">
+          <img src="python-team-split/figures/q5_tradeoff.png" alt="誤放率與正確放行率的取捨圖，標出幾個門檻位置。" loading="lazy">
+          <figcaption>用後驗機率當門檻，在差不多的放行率下誤放比較少。</figcaption>
+        </figure>
+        <div class="card">
+          <ul class="small">
+            <li>只看自報 4 級以上就放行：放行的人約三分之一其實沒達標。</li>
+            <li>改用「自報當起點、比賽紀錄更新」的後驗機率，誤放率從約 24% 降到約 17%。</li>
+            <li>門檻多嚴是價值判斷。如果放錯人的代價是擋錯人的 2 倍，最佳門檻約 P ≥ 0.67。</li>
+          </ul>
+          <p class="small"><a href="python-team-split/docs/Q5_Q6_結果說明.md">第 5、6 題完整說明</a></p>
+        </div>
+      </div>
+
+      <h4>真實球館要試幾晚才看得出差異？</h4>
+      <div class="grid g2">
+        <figure class="card">
+          <img src="python-team-split/figures/q6_power.png" alt="檢定力曲線：每組晚數增加時，評分分隊對隨機與對自報蛇形的檢定力。" loading="lazy">
+          <figcaption>以「晚」為單位隨機分派的檢定力（α = 0.05）。</figcaption>
+        </figure>
+        <div class="card">
+          <ul class="small">
+            <li>評分分隊對隨機：每組約 64 晚，一個球館約 16 週。</li>
+            <li>評分分隊對自報蛇形：效果小，每組約 512 晚，單館要兩年多；串連 20 館約 6 到 7 週。這是平台才做得到的實驗。</li>
+            <li>一定要以「晚」為單位分派。把同一晚的局當成獨立樣本，名目 5% 的檢定實際會有 7% 到 8% 誤報。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 搭檔與位置 -->
+    <section class="sub" id="s-players">
+      <h3>8　搭檔與位置：搭檔次數算得出來，默契估不出來</h3>
+      <p>6 週裡共出現 <span id="n-pairs">1,190</span> 種同隊組合，同隊 5 局以上的只有 <span id="n-pairs5">302</span> 對，最多的一對也只有 19 局。R 模型估出的每一對默契，95% 區間全部跨過 0。即使有 32 晚資料，估計默契和真實默契的相關也只有 0.18，所以分隊只用個人實力。</p>
+      <div class="grid g2">
+        <div class="card">
+          <div class="chart" id="chart-position"></div>
+          <figcaption>各位置的攻擊得分率和 95% Wilson 區間。自由球員不攻擊，沒有列。</figcaption>
+        </div>
+        <div class="card">
+          <p class="small">主攻得分率約 30%，接應約 27%，差距不大。模擬器裡攻擊得分只跟球員實力有關、不看位置，所以這裡的差異是「各位置剛好分到的人」造成的，不是位置本身的效果。</p>
+          <div class="table-wrap"><table id="position-table"><thead><tr><th>位置</th><th class="num">人數</th><th class="num">攻擊次數</th><th class="num">得分率</th><th class="num">攻擊效率</th></tr></thead><tbody></tbody></table></div>
+          <p class="small muted">攻擊效率 =（得分 − 失誤 − 被攔）÷ 攻擊次數。區間假設每次攻擊獨立，同一人的攻擊其實相關，真正的區間會更寬。</p>
+        </div>
+      </div>
+      <h4>同隊次數最多的組合</h4>
+      <div class="table-wrap"><table id="toppairs-table"><thead><tr><th>組合</th><th class="num">同隊局數</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <!-- 9 限制 -->
+    <section class="sub" id="s-limits">
+      <h3>9　限制</h3>
+      <ul>
+        <li>球員和球館都是模擬的。德甲是職業比賽，只借分布形狀和相對差距，不直接當成臨打的數值。</li>
+        <li>模型假設每一球獨立，真實比賽的比分比模型以為的更接近（6.4 節）。</li>
+        <li>只有 4 家球館，各館平均實力差異的估計很不確定（6.3 節）。</li>
+        <li>自報程度換成實力尺度時，用了模擬真值的斜率；真實平台需要試打資料校準。</li>
+        <li>模擬器裡沒有「進步」，真實球員的實力會隨時間變。</li>
+      </ul>
+    </section>
+
+    <!-- 10 名詞 -->
+    <section class="sub" id="s-terms">
+      <h3>10　名詞小辭典</h3>
+      <dl class="terms">
+        <dt>Spearman 相關</dt><dd>把兩組數字各自排名次，看名次一不一致。1 是完全一致，0 是無關。</dd>
+        <dt>95% 區間</dt><dd>估計值可能的範圍。同樣的方法重複做很多次，大約 95% 的區間會包住真值。</dd>
+        <dt>後驗機率</dt><dd>看過比賽資料之後，「這件事成立」的機率。例如「實力達 4 級的機率是 0.85」。</dd>
+        <dt>蛇形分隊</dt><dd>依程度排好，第一輪 1、2、3、4 隊，第二輪反過來 4、3、2、1 隊，這樣輪流分。</dd>
+        <dt>log loss</dt><dd>評估機率預測的分數。預測越有把握又猜對，分數越低；很有把握卻猜錯會被重罰。</dd>
+        <dt>誤放、誤擋</dt><dd>誤放是沒達標卻放行（型一錯誤），誤擋是有達標卻被擋（型二錯誤）。</dd>
+        <dt>收縮</dt><dd>資料少的人，估計值往平均（或自報）拉近一些，避免打幾局就被評得太極端。</dd>
+      </dl>
+    </section>
+
     </div>
   </div>
 </section>
 
-<!-- ========== 程式與重現 ========== -->
-<section class="panel" id="p-repro" aria-labelledby="h-repro">
+<!-- ================= 程式與資料 ================= -->
+<section class="panel" id="p-code" aria-labelledby="h-code">
   <div class="panel-head">
-    <p class="eyebrow">08 · 程式與重現</p>
-    <h2 id="h-repro">每個結果都可以從原始碼重跑</h2>
-    <p>所有隨機過程都有固定種子。2026-11-26 在乾淨環境實測：60 項測試通過，兩個模擬器重跑的輸出逐位元相同。</p>
-    <div class="rubric"><span>對應評分：程式與重現 15</span></div>
+    <h2 id="h-code">程式與資料</h2>
+    <p>所有隨機過程都有固定種子。11/26 在乾淨環境實測：60 項測試通過，兩個模擬器重跑的輸出逐位元相同。</p>
   </div>
+  <h3>資料來源與授權</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>編號</th><th>資料</th><th class="num">規模</th><th>來源與授權</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>D1</td><td>DataVolley 範例比賽（逐球紀錄）</td><td class="num">127 球</td><td>R 套件 <a href="https://github.com/openvolley/datavolley">datavolley</a>，MIT</td><td>校準模擬器的得分、攻擊、發球機率</td></tr>
+        <tr><td>D2</td><td>德國排球甲級聯賽每局比分 2013/14–2018/19</td><td class="num">6,330 局</td><td>R 套件 <a href="https://github.com/bozhinvi/volleystat">volleystat</a>，CC0</td><td>樣本外驗證、基準比較、後驗預測檢查</td></tr>
+        <tr><td>D3</td><td>4 家模擬球館</td><td class="num">150 人、8 週、772 局</td><td>本專題 <code>volley-sim/platform_sim.py</code></td><td>回答主問題、示範平台</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">欄位說明（資料字典）：<a href="volley-sim/README.md">volley-sim/README.md</a></p>
+
+  <h3>程式</h3>
   <div class="table-wrap">
     <table>
       <thead><tr><th>資料夾</th><th>語言</th><th>做什麼</th><th>測試與環境</th></tr></thead>
       <tbody>
         <tr><td><a href="volley-sim/README.md">volley-sim/</a></td><td>Python</td><td>單館與 4 館模擬資料產生器</td><td>固定種子；<code>SHA256SUMS.txt</code> 可核對</td></tr>
-        <tr><td><a href="r-rating-model/README.md">r-rating-model/</a></td><td>R</td><td>實力評分模型、跨館階層模型、冷啟動、三層驗證</td><td>模擬研究 100～200 次重複；<code>renv.lock</code></td></tr>
+        <tr><td><a href="r-rating-model/README.md">r-rating-model/</a></td><td>R</td><td>評分模型、跨館階層模型、基準比較、交叉驗證、HMC、定級場</td><td>模擬研究 30 到 200 次重複；<code>renv.lock</code></td></tr>
         <tr><td><a href="python-team-split/README.md">python-team-split/</a></td><td>Python</td><td>報名、分隊、模擬比較、門檻與實驗設計、網頁工具</td><td>pytest 60 項；<code>requirements.txt</code></td></tr>
-        <tr><td><a href="ai-skill/README.md">ai-skill/</a></td><td>Python</td><td>分隊檢查 AI skill 與 5 次執行紀錄</td><td>含 2 個邊界案例與暴力解檢核</td></tr>
+        <tr><td><a href="self-report-bias/README.md">self-report-bias/</a></td><td>R</td><td>自報偏誤檢定</td><td>50 份重複資料</td></tr>
+        <tr><td><a href="ai-skill/README.md">ai-skill/</a></td><td>Python</td><td>分隊檢查 AI skill 與 5 次執行紀錄</td><td>含 2 個邊界案例與暴力解比對</td></tr>
       </tbody>
     </table>
   </div>
@@ -504,95 +536,108 @@ python -m volleysplit split data/sample_signups.csv \
   <pre><code>pip install -r requirements.txt
 cd volley-sim && python platform_sim.py && python volley_sim.py && cd ..
 cd python-team-split && python -m volleysplit simulate --reps 1000 && python -m pytest -q && cd ..
-cd r-rating-model && Rscript analysis/06_platform_python.R && cd ..</code></pre>
-  <p class="note">完整步驟與每步時間見 <a href="README.md">README</a>。GitHub repo：<a href="https://github.com/damaria0971731211-sudo/StatSoft_FinalReport_Volleyball">StatSoft_FinalReport_Volleyball</a>　交件版本 tag <code>final-v1.0</code><span class="todo">定稿時建立</span></p>
+cd r-rating-model && Rscript analysis/06_platform_python.R && Rscript analysis/08_baselines.R && cd ..</code></pre>
+  <p class="note">完整步驟與每步時間見 <a href="README.md">README</a>。GitHub repo：<a href="https://github.com/damaria0971731211-sudo/StatSoft_FinalReport_Volleyball">StatSoft_FinalReport_Volleyball</a>。交件版本 tag 是 <code>final-v1.0</code>（定稿時建立）。</p>
 </section>
 
-<!-- ========== AI 協作 ========== -->
+<!-- ================= AI 協作 ================= -->
 <section class="panel" id="p-ai" aria-labelledby="h-ai">
   <div class="panel-head">
-    <p class="eyebrow">09 · AI 協作</p>
-    <h2 id="h-ai">AI 提建議，我做判斷</h2>
-    <p>使用 Claude（claude.ai 專案，多條平行工作線）。每個重要決定都記下 AI 的建議、我採納或拒絕的理由，以及對應的檔案。</p>
-    <div class="rubric"><span>對應評分：AI 協作 15</span></div>
+    <h2 id="h-ai">AI 協作</h2>
+    <p>我用 Claude（claude.ai 專案，同時開好幾條工作線）。每個重要決定都記下 AI 的建議、我採用或不採用的理由，以及對應的檔案。</p>
   </div>
-  <ul class="ai-flow" aria-label="Agent 工作流程">
-    <li><b>1</b>Define</li><li><b>2</b>Plan</li><li><b>3</b>Review</li><li><b>4</b>Code</li><li><b>5</b>Test</li><li><b>6</b>Reflect</li>
-  </ul>
-
+  <h3>工具與流程</h3>
+  <div class="grid g2">
+    <figure class="card">
+      <img src="ai-log/figures/ai_workflow.png" alt="AI 協作流程圖：Define、Plan、Review、Code、Test、Reflect 六步。" loading="lazy">
+      <figcaption>Define 到 Reflect 六個步驟，以及每一步由我還是 AI 主導。</figcaption>
+    </figure>
+    <div class="card">
+      <ul class="small">
+        <li>Claude：討論題目、寫程式草稿、整理紀錄。</li>
+        <li>R、Python：所有數字都由程式算出，AI 寫的程式我會看過並跑測試。</li>
+        <li>GitHub：版本紀錄，網站從這裡發布。</li>
+      </ul>
+    </div>
+  </div>
   <h3>關鍵決策</h3>
   <div class="table-wrap">
     <table>
       <thead><tr><th>AI 的建議</th><th>我的判斷</th><th>影響</th></tr></thead>
       <tbody>
-        <tr><td>報名＋分隊單獨做會被看成只有表單，建議以實力估計當統計核心</td><td>接受；題目與場地規模由我提出</td><td>確立研究方向</td></tr>
-        <tr><td>這週開始在現場記錄野場比分</td><td><b>拒絕</b>：沒辦法在現場收集</td><td>改為公開資料＋模擬資料</td></tr>
-        <tr><td>成果可以做 Streamlit 或 LINE 流程</td><td>改為 GitHub Pages 網頁</td><td>決定成果形式</td></tr>
-        <tr><td>—</td><td>我加入校外球館的經驗：自報不準、紀錄不互通</td><td>題目擴大成跨球館平台</td></tr>
-        <tr><td>主問題有 6 題並列</td><td>收斂成 1 個主問題，並事先鎖定兩項門檻</td><td>避免看結果再挑指標</td></tr>
+        <tr><td>報名＋分隊單獨做會被看成只有表單，建議以實力估計當統計核心</td><td>採用；題目和場地規模由我提出</td><td>確立研究方向</td></tr>
+        <tr><td>這週開始在現場記錄野場比分</td><td>不採用：我沒辦法在現場收集</td><td>改用公開資料＋模擬資料</td></tr>
+        <tr><td>成果可以做 Streamlit 或 LINE 流程</td><td>改成 GitHub Pages 網頁</td><td>決定成果形式</td></tr>
+        <tr><td>（我提出）</td><td>加入校外球館的經驗：自報不準、紀錄不互通</td><td>題目擴大成跨球館平台</td></tr>
+        <tr><td>主問題有 6 題並列</td><td>收斂成 1 個主問題，事先鎖定兩項門檻</td><td>避免看結果再挑指標</td></tr>
+        <tr><td>網站分頁收成 6 個</td><td>改成照老師指引的首頁區塊分頁</td><td>本版網站</td></tr>
       </tbody>
     </table>
   </div>
-
   <h3>證據檔</h3>
   <div class="grid g3">
-    <a class="card tight" href="ai-skill/skills/balance-teams/SKILL.md"><h4>AI skill：balance-teams</h4><p class="small muted">分隊平衡檢核；跑 5 次，含髒資料與人數不足兩個邊界案例。</p></a>
-    <a class="card tight" href="ai-skill/docs/skill-run-log.md"><h4>Skill 執行與錯誤修正</h4><p class="small muted">測試中發現報告人數與檔案列數不一致（D01）並修正。</p></a>
-    <a class="card tight" href="ai-log/00_階段大綱.md"><h4>AI 協作階段大綱</h4><p class="small muted">每個階段在做什麼、完成什麼、下一步，以及我做的關鍵決定。</p></a>
-    <a class="card tight" href="ai-skill/docs/agent-workflow-template.md"><h4>Agent 工作流程</h4><p class="small muted">Define 到 Reflect 六步驟的實例。<span class="todo">Review、Reflect 待填</span></p></a>
-    <a class="card tight" href="ai-skill/docs/vibe-coding-log-template.md"><h4>Vibe coding 紀錄</h4><p class="small muted">網站改版：需求原文、生成版本、人工修改與前後差異。<span class="todo">待填</span></p></a>
+    <a class="card tight" href="ai-skill/skills/balance-teams/SKILL.md"><h4>AI skill：balance-teams</h4><p class="small muted">分隊平衡檢核；跑 5 次，含髒資料和人數不足兩個邊界案例。</p></a>
+    <a class="card tight" href="ai-skill/docs/skill-run-log.md"><h4>Skill 執行與錯誤修正</h4><p class="small muted">測試中發現報告人數和檔案列數不一致，已修正。</p></a>
+    <a class="card tight" href="ai-log/00_階段大綱.md"><h4>AI 協作階段大綱</h4><p class="small muted">每個階段做什麼、完成什麼、下一步，以及我做的決定。</p></a>
+    <a class="card tight" href="ai-skill/docs/agent-workflow-template.md"><h4>Agent 工作流程</h4><p class="small muted">Define 到 Reflect 六步驟的實例。</p></a>
+    <a class="card tight" href="ai-skill/docs/vibe-coding-log-template.md"><h4>Vibe coding 紀錄</h4><p class="small muted">網站改版：需求原文、生成版本、人工修改和前後差異。</p></a>
   </div>
 </section>
 
-<!-- ========== 歷程與分工 ========== -->
-<section class="panel" id="p-process" aria-labelledby="h-process">
+<!-- ================= 分工與歷程 ================= -->
+<section class="panel" id="p-team" aria-labelledby="h-team">
   <div class="panel-head">
-    <p class="eyebrow">10 · 歷程與分工</p>
-    <h2 id="h-process">一人一組，用外部試跑補交叉檢查</h2>
-    <div class="rubric"><span>對應評分：團隊合作 10</span></div>
+    <h2 id="h-team">成員與分工</h2>
+    <p>一人一組，交叉檢查由外部同學試跑補足。</p>
   </div>
   <div class="table-wrap">
     <table>
       <thead><tr><th>成員</th><th>負責項目</th><th>對應成果</th><th>審查人</th></tr></thead>
-      <tbody><tr><td>Iris</td><td>題目、主問題與門檻、方法選擇、全部成果的審查與整合</td><td>本網站所有內容</td><td>外部試跑同學<span class="todo">待補</span></td></tr></tbody>
+      <tbody><tr><td>Iris</td><td>題目、主問題與門檻、方法選擇、全部成果的審查與整合</td><td>本網站所有內容</td><td>外部試跑同學（12/17 前）</td></tr></tbody>
     </table>
   </div>
-  <h3>里程碑</h3>
+
+  <h2 class="h-block" style="margin-top:32px">合作歷程</h2>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>日期</th><th>里程碑</th><th>狀態</th></tr></thead>
+      <thead><tr><th>日期</th><th>做了什麼</th><th>狀態</th></tr></thead>
       <tbody>
-        <tr><td>2026-11-26</td><td>題目擴大為跨球館平台；主問題與門檻鎖定；模擬器、R 模型、Python 原型、AI skill、網站完成初版</td><td>完成</td></tr>
-        <tr><td>2026-11-28</td><td>提案定稿交老師</td><td>進行中</td></tr>
-        <tr><td>2026-12-03</td><td>AI 流程圖、基準比較、德甲 × 模擬交叉驗證</td><td>—</td></tr>
-        <tr><td>2026-12-11</td><td>Skill 與測試回報</td><td>—</td></tr>
-        <tr><td>2026-12-17</td><td>完整測試版、外部同學試跑與重跑</td><td>—</td></tr>
-        <tr><td>2026-12-18</td><td>確認性試驗、定稿交件（23:59）</td><td>—</td></tr>
+        <tr><td>2026-11-26</td><td>題目擴大為跨球館平台；主問題與門檻鎖定；模擬器、R 模型、Python 原型、AI skill、網站初版</td><td>完成</td></tr>
+        <tr><td>2026-12-02</td><td>網站改版（照老師指引的區塊）；加入基準比較、交叉驗證、校準、HMC、後驗預測檢查、定級場</td><td>完成</td></tr>
+        <tr><td>2026-12-03</td><td>AI 流程圖、基準方法、第一個驗證案例</td><td>進行中</td></tr>
+        <tr><td>2026-12-11</td><td>Skill 與測試回報</td><td>未開始</td></tr>
+        <tr><td>2026-12-17</td><td>完整測試版、外部同學試跑與重跑</td><td>未開始</td></tr>
+        <tr><td>2026-12-18</td><td>確認性試驗、定稿交件（23:59）</td><td>未開始</td></tr>
       </tbody>
     </table>
   </div>
+  <h3>還沒完成的事</h3>
+  <ul class="small">
+    <li>確認性試驗（新種子重跑 1,000 次），12/18。</li>
+    <li>書面報告、簡報、影片與字幕。</li>
+    <li>外部同學試跑與獨立重跑紀錄。</li>
+    <li>組別代號、教師網頁樣版、公開署名確認。</li>
+    <li>老師對「模擬＋公開資料」的回覆。</li>
+  </ul>
   <p class="note">各階段紀錄：<a href="ai-log/00_階段大綱.md">ai-log/00_階段大綱.md</a></p>
 </section>
 
-<!-- ========== 報告與引用 ========== -->
-<section class="panel" id="p-deliverables" aria-labelledby="h-deliverables">
+<!-- ================= 報告與引用 ================= -->
+<section class="panel" id="p-media" aria-labelledby="h-media">
   <div class="panel-head">
-    <p class="eyebrow">11 · 報告與引用</p>
-    <h2 id="h-deliverables">交件檔案、引用與授權</h2>
-    <div class="rubric"><span>對應評分：表達 10</span></div>
+    <h2 id="h-media">報告與媒體</h2>
   </div>
+  <ul class="links card">
+    <li><span>書面報告</span><span><a href="report/Gxx_Report.pdf">PDF</a> · <a href="report/Gxx_Report.docx">Word</a>（12/18 定稿）</span></li>
+    <li><span>簡報</span><span><a href="slides/Gxx_Slides.pdf">PDF</a> · <a href="slides/Gxx_Slides.pptx">PPTX</a>（12/18 定稿）</span></li>
+    <li><span>專題影片（5 到 7 分鐘）</span><span>雲端觀看連結（12/18 定稿）</span></li>
+    <li><span>字幕與文字稿</span><span>（12/18 定稿）</span></li>
+    <li><span>R 平台版報告</span><span><a href="r-rating-model/platform_report.html">HTML</a></span></li>
+    <li><span>R 單館版報告</span><span><a href="r-rating-model/report.html">HTML</a></span></li>
+  </ul>
+
+  <h2 class="h-block" style="margin-top:32px">公開與引用</h2>
   <div class="grid g2">
-    <div class="card">
-      <h4>報告與媒體</h4>
-      <ul class="links">
-        <li><span>書面報告</span><span><a href="report/Gxx_Report.pdf">PDF</a> · <a href="report/Gxx_Report.docx">Word</a><span class="todo">待補</span></span></li>
-        <li><span>簡報</span><span><a href="slides/Gxx_Slides.pdf">PDF</a> · <a href="slides/Gxx_Slides.pptx">PPTX</a><span class="todo">待補</span></span></li>
-        <li><span>專題影片（5–7 分鐘）</span><span>雲端觀看連結<span class="todo">待補</span></span></li>
-        <li><span>字幕與文字稿</span><span><span class="todo">待補</span></span></li>
-        <li><span>R 平台版報告</span><span><a href="r-rating-model/platform_report.html">HTML</a></span></li>
-        <li><span>R 單館版報告</span><span><a href="r-rating-model/report.html">HTML</a></span></li>
-      </ul>
-    </div>
     <div class="card">
       <h4>引用與授權</h4>
       <ul class="links">
@@ -603,24 +648,34 @@ cd r-rating-model && Rscript analysis/06_platform_python.R && cd ..</code></pre>
         <li><span>檔案清單</span><span><a href="Gxx_manifest.csv">Gxx_manifest.csv</a></span></li>
       </ul>
     </div>
+    <div class="card">
+      <h4>方法文獻</h4>
+      <ul class="small">
+        <li>Berger, R. L. (1982). Multiparameter hypothesis testing and acceptance sampling. <i>Technometrics</i>.</li>
+        <li>Glickman, M. E. (1999). Parameter estimation in large dynamic paired comparison experiments. <i>JRSS C</i>.</li>
+        <li>Hoffman, M. D. &amp; Gelman, A. (2014). The No-U-Turn Sampler. <i>JMLR</i>.（對偶平均調步長）</li>
+        <li>Murphy, A. H. (1973). A new vector partition of the probability score. <i>J. Applied Meteorology</i>.</li>
+      </ul>
+    </div>
   </div>
   <h3>公開範圍與已知問題</h3>
-  <ul class="muted">
-    <li>網站、程式與模擬資料全部公開；不含任何真實球員個資。模擬球員一律用代號。</li>
-    <li>真實平台的個資設計列在報告：跨館累積紀錄需球員同意、評分不公開排名、只對球館顯示「是否達門檻」。</li>
-    <li>組別代號、教師網頁樣版尚未公布，暫以 Gxx 表示。</li>
-    <li>「模擬＋公開資料」已向老師詢問，待回覆。</li>
+  <ul>
+    <li>網站、程式與模擬資料全部公開，不含任何真實球員個資。模擬球員一律用代號。</li>
+    <li>真實平台的個資設計寫在報告：跨館累積紀錄要球員同意、評分不公開排名、只對球館顯示「是否達門檻」。</li>
+    <li>組別代號和教師網頁樣版還沒公布，暫時用 Gxx。</li>
+    <li>「模擬＋公開資料」已經問過老師，還在等回覆。</li>
   </ul>
 </section>
 
 </main>
 
 <footer>
-  <div class="wrap">115-1 程式設計與統計軟體 期末專題 · 國立政治大學統計學系 · 全部資料為公開資料與模擬資料 · 最後更新 2026-11-26</div>
+  <div class="wrap">115-1 程式設計與統計軟體 期末專題 · 國立政治大學統計學系 · 全部資料為公開資料與模擬資料 · 最後更新 <span data-r="updated">2026-12-02</span></div>
 </footer>
 
 <div class="tooltip" id="tooltip" role="tooltip"></div>
 <script src="assets/data.js"></script>
+<script src="assets/results.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
