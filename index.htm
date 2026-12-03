@@ -156,6 +156,12 @@ python -m volleysplit split data/sample_signups.csv \
     </div>
   </div>
 
+  <h3>報名到分隊，資料怎麼流動</h3>
+  <figure class="card" style="margin-bottom:24px">
+    <a href="docs/diagrams/04_signup_sequence.png"><img src="docs/diagrams/04_signup_sequence.png" alt="時序圖：球員報名後，平台向 R 評分模型查實力與區間，Python 算達標機率 P；P 至少 0.8 放行、介於 0.2 和 0.8 給試打名額、至多 0.2 擋下。開場前名單送去分隊，比分回傳後評分每局更新、每晚批次重估。" loading="lazy"></a>
+    <figcaption>平台示範背後的步驟。放行、試打、擋下的界線（0.8、0.2）和網頁裡用的一樣。原始碼：<a href="docs/diagrams/04_signup_sequence.mmd">04_signup_sequence.mmd</a>。</figcaption>
+  </figure>
+
   <h3>查一位球員（單館模擬）</h3>
   <div class="card">
     <div class="picker"><label for="player-select">球員</label><select id="player-select"></select><span class="small muted" id="player-sub"></span></div>
@@ -238,6 +244,10 @@ python -m volleysplit split data/sample_signups.csv \
     <section class="sub" id="s-data">
       <h3>2　資料：德甲比分用來驗證，模擬球館用來回答主問題</h3>
       <p>沒有蒐集任何野場個人資料。兩份公開資料用來設參數和驗證模型（來源與授權見<a href="#code">程式與資料</a>），4 家模擬球館用來回答主問題。V01 照政大野場的時段和賽制設計，其他三館是虛構的。</p>
+      <figure class="card" style="margin:16px 0">
+        <a href="docs/diagrams/02_analysis_flow.png"><img src="docs/diagrams/02_analysis_flow.png" alt="資料與分析流程圖：公開資料 D1、D2 進到 Python 模擬器，可見資料送進 R 階層模型，模型輸出 ratings.csv 給 Python 報名門檻和分隊，分隊結果放上網頁；真值只用來驗證。" loading="lazy"></a>
+        <figcaption>資料從哪裡來、R 和 Python 之間傳哪些檔案。原始碼：<a href="docs/diagrams/02_analysis_flow.mmd">02_analysis_flow.mmd</a>。</figcaption>
+      </figure>
       <div class="table-wrap">
         <table>
           <thead><tr><th>館</th><th>時段與賽制</th><th>報名門檻</th><th class="num">主場人數</th></tr></thead>
@@ -588,11 +598,11 @@ cd r-rating-model && Rscript analysis/06_platform_python.R && Rscript analysis/0
     <p>我用 Claude（claude.ai 專案，同時開好幾條工作線）。每個重要決定都記下 AI 的建議、我採用或不採用的理由，以及對應的檔案。</p>
   </div>
   <h3>工具與流程</h3>
-  <div class="grid g2">
-    <figure class="card">
-      <img src="ai-log/figures/ai_workflow.png" alt="AI 協作流程圖：Define、Plan、Review、Code、Test、Reflect 六步。" loading="lazy">
-      <figcaption>Define 到 Reflect 六個步驟，以及每一步由我還是 AI 主導。</figcaption>
-    </figure>
+  <figure class="card">
+    <a href="docs/diagrams/01_ai_workflow.png"><img src="docs/diagrams/01_ai_workflow.png" alt="AI 協作流程圖：Define、Plan、Review、Code、Test、Reflect 六個階段，每階段有 AI 的產出、決策點、我的決定和產出物；Test 階段有三次測試失敗後回到實作修正。" loading="lazy"></a>
+    <figcaption>六個階段裡 AI 做什麼、我在哪裡做決定、每階段留下什麼。菱形是真的發生過的分岔，橘色虛線框是測試沒過、回頭修正的三次紀錄。用 Mermaid 畫，原始碼：<a href="docs/diagrams/01_ai_workflow.mmd">01_ai_workflow.mmd</a>。點圖可放大。</figcaption>
+  </figure>
+  <div class="grid g2" style="margin-top:16px">
     <div class="card">
       <ul class="small">
         <li>Claude：討論題目、寫程式草稿、整理紀錄。</li>
@@ -621,7 +631,9 @@ cd r-rating-model && Rscript analysis/06_platform_python.R && Rscript analysis/0
     <a class="card tight" href="ai-skill/docs/skill-run-log.md"><h4>Skill 執行與錯誤修正</h4><p class="small muted">測試中發現報告人數和檔案列數不一致，已修正。</p></a>
     <a class="card tight" href="ai-log/00_階段大綱.md"><h4>AI 協作階段大綱</h4><p class="small muted">每個階段做什麼、完成什麼、下一步，以及我做的決定。</p></a>
     <a class="card tight" href="ai-skill/docs/agent-workflow-template.md"><h4>Agent 工作流程</h4><p class="small muted">Define 到 Reflect 六步驟的實例。</p></a>
-    <a class="card tight" href="ai-skill/docs/vibe-coding-log-template.md"><h4>Vibe coding 紀錄</h4><p class="small muted">網站改版：需求原文、生成版本、人工修改和前後差異。</p></a>
+    <a class="card tight" href="ai-log/vibe-coding-flowchart.md"><h4>Vibe coding 紀錄</h4><p class="small muted">流程圖改了 4 輪：需求原文、每一版、我看到的問題和前後對照。</p></a>
+    <a class="card tight" href="ai-log/prompt-quality-review.md"><h4>Prompt 前後評分</h4><p class="small muted">附錄 B 的五個面向，比較第一句提示和改寫後的版本。</p></a>
+    <a class="card tight" href="ai-log/weekly-progress.md"><h4>每週進度紀錄</h4><p class="small muted">一人組的合作紀錄：每週的選項比較、決議、負責人和期限。</p></a>
   </div>
 </section>
 
@@ -639,13 +651,17 @@ cd r-rating-model && Rscript analysis/06_platform_python.R && Rscript analysis/0
   </div>
 
   <h2 class="h-block" style="margin-top:32px">合作歷程</h2>
+  <figure class="card" style="margin-bottom:16px">
+    <a href="docs/diagrams/06_schedule_gantt.png"><img src="docs/diagrams/06_schedule_gantt.png" alt="時程甘特圖：上排是課程期限（11/19 提案到 12/27 個人反思），中間是已完成的工作，下排是進行中與待做的工作。" loading="lazy"></a>
+    <figcaption>時程：課程期限、已完成和還要做的事（12/03 更新）。原始碼：<a href="docs/diagrams/06_schedule_gantt.mmd">06_schedule_gantt.mmd</a>。</figcaption>
+  </figure>
   <div class="table-wrap">
     <table>
       <thead><tr><th>日期</th><th>做了什麼</th><th>狀態</th></tr></thead>
       <tbody>
         <tr><td>2026-11-26</td><td>題目擴大為跨球館平台；主問題與門檻鎖定；模擬器、R 模型、Python 原型、AI skill、網站初版</td><td>完成</td></tr>
         <tr><td>2026-12-02</td><td>網站改版（照老師指引的區塊）；加入基準比較、交叉驗證、校準、HMC、後驗預測檢查、定級場</td><td>完成</td></tr>
-        <tr><td>2026-12-03</td><td>AI 流程圖、基準方法、第一個驗證案例</td><td>進行中</td></tr>
+        <tr><td>2026-12-03</td><td>AI 流程圖改用 Mermaid 並加深（決策點、產出物、修正迴圈）；新增報名時序圖與時程圖；確認性重跑與德甲×模擬交叉驗證</td><td>進行中</td></tr>
         <tr><td>2026-12-11</td><td>Skill 與測試回報</td><td>未開始</td></tr>
         <tr><td>2026-12-17</td><td>完整測試版、外部同學試跑與重跑</td><td>未開始</td></tr>
         <tr><td>2026-12-18</td><td>確認性試驗、定稿交件（23:59）</td><td>未開始</td></tr>

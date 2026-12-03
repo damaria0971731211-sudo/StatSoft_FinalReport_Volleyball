@@ -1,0 +1,68 @@
+---
+title: AI 協作流程與人工決策點
+---
+%%{init: {"flowchart": {"curve": "basis", "nodeSpacing": 26, "rankSpacing": 40, "padding": 14, "useMaxWidth": false}}}%%
+flowchart LR
+    classDef ai fill:#ffffff,stroke:#c3cad4,stroke-width:1px,color:#16191d
+    classDef me fill:#fff0e6,stroke:#e8590c,stroke-width:1.6px,color:#16191d
+    classDef q fill:#ffffff,stroke:#0f2a47,stroke-width:1.2px,color:#0f2a47
+    classDef out fill:#eef3f8,stroke:#0f2a47,stroke-width:1px,color:#0f2a47
+    classDef loop fill:#ffffff,stroke:#e8590c,stroke-width:1px,stroke-dasharray:4 3,color:#b54708
+
+    subgraph S1["01　Define　定義題目　"]
+        direction TB
+        A1("<b>AI</b><br/>整理課程指引<br/>寫第一版提案"):::ai
+        Q1{"統計<br/>夠紮實？"}:::q
+        M1("<b>我的決定</b><br/>指出統計關聯太薄弱<br/>擴大成跨球館平台"):::me
+        O1[["產出：提案、1 個主問題"]]:::out
+        A1 --> Q1 -- "否" --> M1 --> O1
+    end
+    subgraph S2["02　Plan　規劃　"]
+        direction TB
+        A2("<b>AI</b><br/>查公開資料<br/>拆成 R／Python／網站"):::ai
+        M2("<b>我的決定</b><br/>成果做 GitHub Pages<br/>公開＝證據，模擬＝示範"):::me
+        O2[["產出：資料表 D1–D3、分工"]]:::out
+        A2 --> M2 --> O2
+    end
+    subgraph S3["03　Review　審查　"]
+        direction TB
+        A3("<b>AI</b><br/>建議現場記錄、NCAA<br/>提出成功門檻"):::ai
+        Q3a{"能到現場<br/>記錄嗎？"}:::q
+        Q3b{"NCAA 條款<br/>允許公開？"}:::q
+        M3("<b>我的決定</b><br/>改用公開＋模擬資料<br/>改用德甲、鎖定門檻"):::me
+        O3[["產出：事先鎖定的門檻"]]:::out
+        A3 --> Q3a -- "否" --> Q3b -- "否" --> M3 --> O3
+    end
+    subgraph S4["04　Code　實作　"]
+        direction TB
+        A4("<b>AI</b><br/>模擬器、R 評分模型<br/>Python 分隊與門檻"):::ai
+        Q4{"讀完差異<br/>要採用？"}:::q
+        M4("<b>我的決定</b><br/>整合進專案<br/>否則退回重寫"):::me
+        O4[["產出：程式、網站、skill"]]:::out
+        A4 --> Q4 -- "是" --> M4 --> O4
+    end
+    subgraph S5["05　Test　測試　"]
+        direction TB
+        A5("<b>AI</b><br/>60 項自動測試<br/>skill 跑 5 次含邊界"):::ai
+        Q5{"測試<br/>通過？"}:::q
+        M5("<b>我的決定</b><br/>手算 8 人名單<br/>確認測試判定"):::me
+        F1("skill 報告人數錯<br/>→ 修正後重測"):::loop
+        F2("各館水準被拉平<br/>→ 改階層先驗"):::loop
+        F3("A/A 測試假陽性 7–8%<br/>→ 如實報告"):::loop
+        A5 --> Q5 -- "是" --> M5
+        Q5 -. "否：回 04" .-> F1
+        Q5 -.-> F2
+        Q5 -.-> F3
+    end
+    subgraph S6["06　Reflect　修正與反思　"]
+        direction TB
+        A6("<b>AI</b><br/>確認性重跑<br/>整理不利結果"):::ai
+        M6("<b>我的決定</b><br/>寫限制<br/>與個人反思"):::me
+        O6[["產出：報告、影片、反思"]]:::out
+        A6 --> M6 --> O6
+    end
+
+    S1 ==> S2 ==> S3 ==> S4 ==> S5 ==> S6
+
+    class S1,S2,S3,S4,S5,S6 stage
+    classDef stage fill:#f5f6f8,stroke:#0f2a47,stroke-width:1.2px,color:#0f2a47

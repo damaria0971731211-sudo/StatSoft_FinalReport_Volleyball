@@ -1,0 +1,32 @@
+---
+title: 期末專題時程（2026）
+---
+%%{init: {"gantt": {"barHeight": 22, "barGap": 6, "topPadding": 56, "leftPadding": 150, "fontSize": 13, "sectionFontSize": 14, "useMaxWidth": false}}}%%
+gantt
+    dateFormat YYYY-MM-DD
+    axisFormat %m/%d
+    tickInterval 1week
+
+    section 課程期限
+    提案                         :milestone, m1, 2026-11-19, 0d
+    原型                         :milestone, m2, 2026-11-26, 0d
+    AI 流程與基準                :milestone, m3, 2026-12-03, 0d
+    skill 與測試                 :milestone, m4, 2026-12-11, 0d
+    完整測試版                   :milestone, m5, 2026-12-17, 0d
+    定稿（當晚 12 點前）        :crit, milestone, m6, 2026-12-18, 0d
+    個人反思                     :milestone, m7, 2026-12-27, 0d
+
+    section 已完成
+    題目、資料、門檻鎖定         :done, 2026-11-19, 2026-11-26
+    模型、模擬、分隊、skill 初版 :done, 2026-11-26, 2026-12-02
+    網站改版與進階統計 B1–B6     :done, 2026-12-02, 2026-12-03
+
+    section 進行中與待做
+    確認性重跑、德甲交叉驗證     :active, c1, 2026-12-03, 2026-12-05
+    流程圖加深                   :active, 2026-12-03, 2026-12-07
+    同學試用與獨立重跑           :c3, 2026-12-08, 2026-12-12
+    報告、簡報改寫               :2026-12-08, 2026-12-17
+    影片錄製與字幕               :2026-12-13, 2026-12-17
+    tag、ZIP、manifest           :crit, 2026-12-17, 2026-12-18
+    互評                         :2026-12-19, 2026-12-22
+    個人反思寫作                 :2026-12-20, 2026-12-27

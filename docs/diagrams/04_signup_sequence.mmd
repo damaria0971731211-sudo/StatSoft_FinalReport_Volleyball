@@ -1,0 +1,31 @@
+---
+title: 報名到分隊：一晚的資料怎麼流動
+---
+%%{init: {"sequence": {"mirrorActors": false, "actorMargin": 60, "messageMargin": 28, "boxMargin": 8, "noteMargin": 10, "useMaxWidth": false}}}%%
+sequenceDiagram
+    autonumber
+    actor P as 球員
+    participant W as 平台網頁
+    participant R as R 評分模型
+    participant Y as Python 門檻與分隊
+    participant V as 球館
+
+    P->>W: 報名某館某時段（館方設程度限制）
+    W->>R: 查這位球員的 θ 與 95% 區間
+    R-->>W: θ、標準誤（自報先驗＋各館比賽結果）
+    W->>Y: 算 P(θ ≥ 該級切點)
+    alt P ≥ 0.8
+        Y-->>W: 放行
+    else 0.2 < P < 0.8
+        Y-->>W: 給試打名額（讓資料來決定）
+    else P ≤ 0.2
+        Y-->>W: 擋下，建議其他時段
+    end
+    W-->>P: 報名結果與理由
+    Note over W,Y: 開場前：當晚名單送去分隊
+    W->>Y: 當晚名單（評分、局數、位置）
+    Y-->>V: 評分最佳化分隊（兼顧舉球員）
+    V->>W: 每局比分回傳
+    W->>R: 每局線上更新（即時顯示）
+    Note over R: 每晚收館後批次重估，覆蓋線上結果
+    R-->>P: 個人檔案更新：θ、區間、可信度

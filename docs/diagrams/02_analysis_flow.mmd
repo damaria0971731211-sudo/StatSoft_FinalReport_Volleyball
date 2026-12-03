@@ -1,0 +1,47 @@
+---
+title: 資料與分析流程
+---
+%%{init: {"flowchart": {"curve": "basis", "nodeSpacing": 30, "rankSpacing": 56, "padding": 14, "useMaxWidth": false}}}%%
+flowchart LR
+    classDef pub fill:#e8f1fc,stroke:#257de0,stroke-width:1.2px,color:#16191d
+    classDef py fill:#fff0e6,stroke:#f47230,stroke-width:1.2px,color:#16191d
+    classDef r fill:#e6f7f2,stroke:#00b894,stroke-width:1.2px,color:#16191d
+    classDef file fill:#ffffff,stroke:#a7b0bb,stroke-width:1px,color:#16191d
+    classDef truth fill:#f0f2f5,stroke:#a7b0bb,stroke-width:1px,stroke-dasharray:4 3,color:#4d5662
+
+    subgraph SRC["公開資料"]
+        direction TB
+        D1("<b>D1 DataVolley</b><br/>逐球範例檔・MIT"):::pub
+        D2("<b>D2 德甲每局比分</b><br/>6,330 局・CC0"):::pub
+    end
+    subgraph SIMG["模擬（Python）"]
+        direction TB
+        SIM("<b>模擬器</b><br/>platform_sim.py<br/>4 館・150 人・8 週"):::py
+        DATA("<b>可見資料</b><br/>比賽、上場名單<br/>球員自報程度"):::file
+        TRUTH("<b>真值</b><br/>只用於驗證"):::truth
+        SIM --> DATA
+        SIM --> TRUTH
+    end
+    subgraph RG["評分模型（R）"]
+        direction TB
+        BT("<b>階層 Bradley–Terry</b><br/>自報先驗＋球館效果"):::r
+        BL("<b>樣本外驗證</b><br/>德甲真實比分"):::r
+    end
+    subgraph APP["平台應用（Python）"]
+        direction TB
+        TH("<b>報名門檻</b><br/>P(θ ≥ c)"):::py
+        TM("<b>分隊</b><br/>評分最佳化"):::py
+        WEB("<b>網頁</b><br/>split.html<br/>Pyodide"):::py
+        TM --> WEB
+    end
+
+    D1 -- "校準參數" --> SIM
+    D2 -. "分差分布交叉驗證（待做）" .-> SIM
+    DATA -- " matches.csv<br/>players.csv " --> BT
+    TRUTH -. "比對準確度與涵蓋率" .-> BT
+    D2 -- "同一模型" --> BL
+    BT -- " ratings.csv<br/>player, theta, se<br/>level, sets, n_venues " --> TH
+    BT -- " 同一份 ratings.csv " --> TM
+
+    class SRC,SIMG,RG,APP grp
+    classDef grp fill:#f5f6f8,stroke:#e1e4e8,stroke-width:1px,color:#4d5662
