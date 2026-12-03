@@ -917,6 +917,13 @@
         text-align: center;
       }
     }
+    /* 回成果網站的連結（放進主網站時加上） */
+    .topbar-inner { position: relative; }
+    .site-back { color: rgba(255,255,255,0.78); font-size: 0.84rem; text-decoration: none; white-space: nowrap; margin-left: auto; }
+    .site-back:hover { color: #ffffff; text-decoration: underline; }
+    @media (max-width: 768px) {
+      .site-back { position: absolute; top: 14px; right: 14px; }
+    }
   </style>
 </head>
 <body>
@@ -940,6 +947,8 @@
           <div class="brand-sub">跨館程度估計與自動分隊</div>
         </div>
       </div>
+
+      <a class="site-back" href="../../index.htm#demo">← 回成果網站</a>
 
       <nav class="nav-tabs" aria-label="主分頁導覽">
         <button class="nav-tab active" data-tab="home">首頁</button>

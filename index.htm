@@ -22,7 +22,6 @@
     </a>
     <nav class="header-links" aria-label="外部連結">
       <a href="https://github.com/damaria0971731211-sudo/StatSoft_FinalReport_Volleyball">GitHub repo</a>
-      <a href="platform/index.html">平台示範</a>
       <a href="platform/gemini/index.html">報名平台</a>
     </nav>
   </div>
@@ -87,7 +86,7 @@
 
   <h3>怎麼看這個網站</h3>
   <div class="grid g3 navcards">
-    <a class="card" href="#demo"><span class="num">3 分鐘</span><h4>直接玩</h4><p>打開平台示範，選一位模擬球員，看他的程度、可信度，再試著報名有門檻的球館。</p></a>
+    <a class="card" href="#demo"><span class="num">3 分鐘</span><h4>直接玩</h4><p>打開報名平台，切換示範球員，看他的估計程度和區間，再試著報名有門檻的宵夜場。</p></a>
     <a class="card" href="#analysis"><span class="num">10 分鐘</span><h4>看統計怎麼做</h4><p>模型、主結果、和 Elo 等現成方法的比較，以及我怎麼檢查模型有沒有問題。</p></a>
     <a class="card" href="#code"><span class="num">要重跑</span><h4>程式與資料</h4><p>每個結果對應哪支程式、用哪個種子，照 README 可以重跑出一樣的數字。</p></a>
   </div>
@@ -97,26 +96,27 @@
 <section class="panel" id="p-demo" aria-labelledby="h-demo">
   <div class="panel-head">
     <h2 id="h-demo">作品展示</h2>
-    <p>三個可以操作的原型：平台示範（個人檔案、報名、分隊）、瀏覽器分隊工具，以及用 Gemini Canvas 做的報名平台。資料全部是模擬的。</p>
+    <p>兩個可以操作的原型：報名平台（我的檔案、報名門檻、自動分隊）和瀏覽器分隊工具。資料全部是模擬的。</p>
   </div>
 
   <div class="grid g2">
     <figure class="card">
-      <a href="platform/index.html"><img src="assets/img/platform_home.png" alt="平台示範首頁：上方選擇模擬球員，下方有報名與我的分析報告兩個入口。" loading="lazy"></a>
-      <figcaption>平台示範首頁。點圖片可開啟。</figcaption>
+      <a href="platform/gemini/index.html"><img src="assets/img/platform_gemini.png" alt="Gemini Canvas 版報名平台的分隊結果頁：12 人依估計程度分成 3 隊，下方對照只用自報程度分隊的差距。" loading="lazy"></a>
+      <figcaption>報名平台的分隊結果頁。點圖片可開啟。</figcaption>
     </figure>
     <div class="card">
-      <h3 id="d-platform" class="h-inline">平台示範</h3>
+      <h3 id="d-gemini" class="h-inline">報名平台</h3>
+      <p class="small muted">球友實際會用到的報名畫面：首頁、我的檔案、報名、分隊結果、球館五個分頁。數據與公式沿用本專題的模擬結果，版面由 Google Gemini 的 Canvas 依我寫的需求產生。</p>
       <ol class="small">
-        <li>右上角選一位模擬球員（例如 U0051：自報 5 級、打過 3 館）。</li>
-        <li>進「我的分析報告」，看平台估的程度、可信度，以及跟自報差多少。</li>
-        <li>進「報名」，選一家有門檻的球館。平台會依他的比賽紀錄給出放行、試打名額或擋下。</li>
-        <li>勾「顯示模擬真值」可以對答案，看平台判斷得對不對。</li>
+        <li>「我的檔案」切到 P05：一局都沒打，估計只能先用自報程度，區間很寬。</li>
+        <li>「報名」選宵夜場（門檻 0.4）：P05 達標機率約 15%，系統建議改報晚餐場。</li>
+        <li>「分隊結果」：依估計分隊，三隊平均最多差 0.106；只看自報分隊則差 0.252。</li>
       </ol>
-      <p><a class="btn" href="platform/index.html">開啟平台示範</a></p>
-      <p class="small muted">背後的統計：程度與區間來自 R 的跨館階層模型；放行與否看「實力達門檻的後驗機率」，≥ 0.8 放行、0.2 到 0.8 給試打名額、≤ 0.2 擋下。</p>
+      <p><a class="btn" href="platform/gemini/index.html">開啟報名平台</a></p>
+      <p class="small muted">提示詞與產出過程記錄在 <a href="ai-log/2026-12-03_gemini_canvas.md">ai-log/2026-12-03_gemini_canvas.md</a>。</p>
     </div>
   </div>
+
 
   <div class="grid g2" style="margin-top:16px">
     <div class="card">
@@ -139,28 +139,10 @@ python -m volleysplit split data/sample_signups.csv \
     </div>
   </div>
 
-  <div class="grid g2" style="margin-top:16px">
-    <figure class="card">
-      <a href="platform/gemini/index.html"><img src="assets/img/platform_gemini.png" alt="Gemini Canvas 版報名平台的分隊結果頁：12 人依估計程度分成 3 隊，下方對照只用自報程度分隊的差距。" loading="lazy"></a>
-      <figcaption>Gemini Canvas 版的分隊結果頁。點圖片可開啟。</figcaption>
-    </figure>
-    <div class="card">
-      <h3 id="d-gemini" class="h-inline">報名平台（Gemini Canvas 版）</h3>
-      <p class="small muted">同一套想法換成一般球友會看到的報名畫面：首頁、我的檔案、報名、分隊結果、球館五個分頁。版面由 Google Gemini 的 Canvas 依我寫的需求產生，數據沿用本專題的模擬結果。</p>
-      <ol class="small">
-        <li>「我的檔案」切到 P05：一局都沒打，估計只能先用自報程度，區間很寬。</li>
-        <li>「報名」選宵夜場（門檻 0.4）：P05 達標機率約 15%，系統建議改報晚餐場。</li>
-        <li>「分隊結果」：依估計分隊，三隊平均最多差 0.106；只看自報分隊則差 0.252。</li>
-      </ol>
-      <p><a class="btn" href="platform/gemini/index.html">開啟報名平台</a></p>
-      <p class="small muted">提示詞與產出過程記錄在 <a href="ai-log/2026-12-03_gemini_canvas.md">ai-log/2026-12-03_gemini_canvas.md</a>。</p>
-    </div>
-  </div>
-
   <h3 id="d-flow">報名到分隊，資料怎麼流動</h3>
   <figure class="card" style="margin-bottom:24px">
     <a href="docs/diagrams/04_signup_sequence.png"><img src="docs/diagrams/04_signup_sequence.png" alt="時序圖：球員報名後，平台向 R 評分模型查實力與區間，Python 算達標機率 P；P 至少 0.8 放行、介於 0.2 和 0.8 給試打名額、至多 0.2 擋下。開場前名單送去分隊，比分回傳後評分每局更新、每晚批次重估。" loading="lazy"></a>
-    <figcaption>平台示範背後的步驟。放行、試打、擋下的界線（0.8、0.2）和網頁裡用的一樣。原始碼：<a href="docs/diagrams/04_signup_sequence.mmd">04_signup_sequence.mmd</a>。</figcaption>
+    <figcaption>報名背後的完整流程設計，放行、試打、擋下的界線是 0.8、0.2；報名平台的畫面先示範其中「算達標機率」這一步。原始碼：<a href="docs/diagrams/04_signup_sequence.mmd">04_signup_sequence.mmd</a>。</figcaption>
   </figure>
 
   <h3 id="d-player">查一位球員（單館模擬）</h3>

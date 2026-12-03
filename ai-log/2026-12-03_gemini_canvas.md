@@ -15,3 +15,8 @@ Iris 想試試用 Gemini 的 Canvas 功能做報名平台系統的網頁。做�
 
 ## 下一步
 - 決定是否放進網站（推 GitHub 前先給 Iris 確認）。
+
+## 放進網站（12/03）
+- Iris 要求：在成果網站「作品展示」裡，用報名平台取代原本的「平台示範」，按按鈕就連過去。
+- Claude 做法：作品展示第一張卡片換成報名平台（截圖、三步操作、開啟按鈕），頁首連結改成「報名平台」；平台頁右上加「← 回成果網站」。舊的 platform/index.html 檔案保留，但不再從網站連結。
+- 網址：https://damaria0971731211-sudo.github.io/StatSoft_FinalReport_Volleyball/platform/gemini/index.html
