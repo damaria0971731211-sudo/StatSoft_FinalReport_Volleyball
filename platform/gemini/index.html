@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>排球野場報名平台｜政大體育館</title>
+  <title>排球報名平台｜跨球館程度估計與自動分隊</title>
   <!-- 載入 Noto Sans TC 字體 -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -795,6 +795,10 @@
     /* =========================================================
        分頁 5：球館
        ========================================================= */
+    .select-row { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+    .venue-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .player-row.is-new { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+
     .venue-table {
       width: 100%;
       border-collapse: collapse;
@@ -943,7 +947,7 @@
           </svg>
         </div>
         <div>
-          <div class="brand-title">政大排球野場</div>
+          <div class="brand-title">排球報名平台</div>
           <div class="brand-sub">跨館程度估計與自動分隊</div>
         </div>
       </div>
@@ -953,8 +957,7 @@
       <nav class="nav-tabs" aria-label="主分頁導覽">
         <button class="nav-tab active" data-tab="home">首頁</button>
         <button class="nav-tab" data-tab="profile">我的檔案</button>
-        <button class="nav-tab" data-tab="register">報名</button>
-        <button class="nav-tab" data-tab="teams">分隊結果</button>
+        <button class="nav-tab" data-tab="register">報名與分組</button>
         <button class="nav-tab" data-tab="venues">球館</button>
       </nav>
     </div>
@@ -966,23 +969,26 @@
          ======================================================= -->
     <section id="tab-home" class="tab-panel active">
       <div class="hero-card">
-        <span class="hero-tag">政大體育館・野場報名系統</span>
-        <h1 class="hero-title">用打球紀錄估出實際程度，讓每一場野場分隊更平均</h1>
+        <span class="hero-tag">全台球館通用・排球報名平台</span>
+        <h1 class="hero-title">用打球紀錄估出實際程度，讓每一場分隊更平均</h1>
         <p class="hero-sub">
-          累積各球館出賽紀錄，以統計模型估計個人程度與信賴區間；開團可依門檻審核，報名截止後自動分隊。
+          同一份球員檔案，在哪一館打都會累積；各館可以自己設程度門檻，報名截止後系統自動分隊。政大體育館野場只是其中一個例子。
         </p>
         <div class="hero-actions">
-          <button class="btn btn-primary" data-goto="register">報名今晚的場</button>
+          <button class="btn btn-primary" data-goto="register">報名場次</button>
           <button class="btn btn-hero-secondary" data-goto="profile">看我的程度</button>
         </div>
       </div>
 
       <div class="section-header">
         <div>
-          <h2 class="section-title">今晚場次（政大體育館）</h2>
-          <p class="section-desc">每晚 4～6 隊，每隊 4～6 人，依隊伍數量打 15 分或 20 分制。</p>
+          <h2 class="section-title" id="homeVenueTitle">開放報名的場次</h2>
+          <p class="section-desc" id="homeVenueDesc"></p>
         </div>
-        <span class="badge badge-navy">今日開放報名中</span>
+        <div class="select-inline">
+          <label for="homeVenueSelect">選擇球館：</label>
+          <select id="homeVenueSelect" class="venue-select"></select>
+        </div>
       </div>
 
       <div class="grid-2" id="homeSessionsGrid">
@@ -1035,6 +1041,7 @@
       <div class="profile-stats" id="profileStats">
         <!-- 由 JS 渲染 -->
       </div>
+      <div class="card" id="profileVenues" style="margin-bottom: 18px; padding: 14px 18px;"></div>
 
       <!-- 程度估計與 95% 區間圖 -->
       <div class="card">
@@ -1067,12 +1074,18 @@
     <section id="tab-register" class="tab-panel">
       <div class="section-header">
         <div>
-          <h2 class="section-title">場次報名</h2>
-          <p class="section-desc">選擇今晚場次，系統會依你的估計程度與區間計算達標機率。</p>
+          <h2 class="section-title">報名與分組</h2>
+          <p class="section-desc">選球館和場次，系統依你的估計程度與區間計算達標機率；送出後下方直接看到本場分組。</p>
         </div>
-        <div class="select-inline">
-          <label for="regPlayerSelect">目前檢視球員：</label>
-          <select id="regPlayerSelect"></select>
+        <div class="select-row">
+          <div class="select-inline">
+            <label for="regVenueSelect">球館：</label>
+            <select id="regVenueSelect" class="venue-select"></select>
+          </div>
+          <div class="select-inline">
+            <label for="regPlayerSelect">球員：</label>
+            <select id="regPlayerSelect"></select>
+          </div>
         </div>
       </div>
 
@@ -1114,16 +1127,12 @@
 
         <div id="regSuccessArea" style="margin-top: 16px; display: none;"></div>
       </div>
-    </section>
 
-    <!-- =======================================================
-         分頁 4：分隊結果
-         ======================================================= -->
-    <section id="tab-teams" class="tab-panel">
-      <div class="section-header">
+      <!-- 分組：併在報名頁，送出後直接更新 -->
+      <div class="section-header" style="margin-top: 30px;" id="teamsAnchor">
         <div>
-          <h2 class="section-title">自動分隊結果（12 人分 3 隊）</h2>
-          <p class="section-desc">依系統估計程度蛇形分配，並確保每隊至少一位舉球。</p>
+          <h2 class="section-title" id="teamsTitle">目前名單分組</h2>
+          <p class="section-desc" id="teamsDesc"></p>
         </div>
         <div style="display: flex; align-items: center; gap: 10px;">
           <span class="badge badge-muted tabular" id="draftRoundBadge">第 1 次分隊</span>
@@ -1131,15 +1140,8 @@
         </div>
       </div>
 
-      <!-- 三隊名單 -->
-      <div class="grid-3" id="teamsGrid">
-        <!-- 由 JS 渲染 A / B / C 隊 -->
-      </div>
-
-      <!-- 並排比較：系統估計分隊 vs 只用自報程度分隊 -->
-      <div class="compare-grid" id="compareGrid">
-        <!-- 由 JS 渲染比較卡片 -->
-      </div>
+      <div class="grid-3" id="teamsGrid"></div>
+      <div class="compare-grid" id="compareGrid"></div>
     </section>
 
     <!-- =======================================================
@@ -1170,7 +1172,7 @@
             <thead>
               <tr>
                 <th>球館代號</th>
-                <th>場館名稱（示範）</th>
+                <th>球館（示範）</th>
                 <th>館別效果估計</th>
                 <th>95% 信賴區間</th>
                 <th>校正說明</th>
@@ -1216,40 +1218,52 @@
       { id: 'P12', selfLevel: 2, position: '不限', est:  0.619, games: 15, venuesVisited: 3 }
     ];
 
-    // 今晚政大體育館兩個場次
-    const SESSIONS = [
-      {
-        id: 'dinner',
-        name: '晚餐場',
-        time: '18:00–19:30',
-        venue: '政大體育館 2F',
-        registered: 14,
-        capacity: 24,
-        levelRule: '不限程度（新手友善）',
-        threshold: null,
-        format: '預計 4 隊・20 分制'
-      },
-      {
-        id: 'latenight',
-        name: '宵夜場',
-        time: '22:00–23:30',
-        venue: '政大體育館 2F',
-        registered: 12,
-        capacity: 18,
-        levelRule: '中高階以上（估計 ≥ 0.4）',
-        threshold: 0.4,
-        format: '預計 3～4 隊・15 或 20 分制'
-      }
+    // 各球館的場次（示範資料）。門檻依專案的程度先驗：
+    //   中階以上 -0.50（2、3 級先驗平均的中點）、中高階以上 0.40（第 5 題 ROC 用的切點）、校隊級以上 0.75（4、5 級中點）
+    const VENUES = [
+      { id: 'V1', name: '政大體育館（野場）', effect:  0.143, low: -0.022, high: 0.309, note: '整體強度略高於跨館平均',
+        desc: '學生自發的野場，一晚 4～6 隊、每隊 4～6 人，依隊伍數量打 15 或 20 分。',
+        sessions: [
+          { id: 'V1-dinner', name: '晚餐場', time: '18:00–19:30', registered: 14, capacity: 24, threshold: null, levelRule: '不限程度（新手友善）', format: '預計 4 隊・20 分制' },
+          { id: 'V1-late', name: '宵夜場', time: '22:00–23:30', registered: 12, capacity: 18, threshold: 0.4, levelRule: '中高階以上（估計 ≥ 0.40）', format: '預計 3～4 隊・15 或 20 分制' }
+        ] },
+      { id: 'V2', name: '示範球館 B（假日場）', effect: -0.159, low: -0.320, high: 0.002, note: '整體強度略低於跨館平均',
+        desc: '假日開放的公共球館，午場給初學者，晚場有程度限制。',
+        sessions: [
+          { id: 'V2-noon', name: '週六午場', time: '13:00–16:00', registered: 18, capacity: 30, threshold: null, levelRule: '不限程度', format: '預計 5 隊・25 分制' },
+          { id: 'V2-eve', name: '週六晚場', time: '19:00–22:00', registered: 15, capacity: 24, threshold: -0.5, levelRule: '中階以上（估計 ≥ -0.50）', format: '預計 4 隊・25 分制' }
+        ] },
+      { id: 'V3', name: '示範球館 C（平日夜場）', effect:  0.082, low: -0.078, high: 0.242, note: '略高於平均，區間涵蓋 0',
+        desc: '下班後的平日夜場，只開一場中高階。',
+        sessions: [
+          { id: 'V3-wed', name: '週三夜場', time: '19:30–22:00', registered: 16, capacity: 20, threshold: 0.4, levelRule: '中高階以上（估計 ≥ 0.40）', format: '預計 4 隊・25 分制' }
+        ] },
+      { id: 'V4', name: '示範球館 D（社區場）', effect: -0.010, low: -0.166, high: 0.145, note: '接近跨館基準線',
+        desc: '社區球館的週日早場，不限程度。',
+        sessions: [
+          { id: 'V4-sun', name: '週日早場', time: '08:00–11:00', registered: 9, capacity: 24, threshold: null, levelRule: '不限程度', format: '預計 3～4 隊・21 分制' }
+        ] },
+      { id: 'V5', name: '示範球館 E（進階場）', effect: -0.056, low: -0.228, high: 0.116, note: '接近基準，微幅偏低',
+        desc: '進階球友固定的週五場，門檻最高。',
+        sessions: [
+          { id: 'V5-fri', name: '週五夜場', time: '20:00–23:00', registered: 10, capacity: 18, threshold: 0.75, levelRule: '校隊級以上（估計 ≥ 0.75）', format: '預計 3 隊・25 分制' }
+        ] }
     ];
 
-    // 題目指定之五個球館館別效果資料
-    const VENUES = [
-      { id: 'V1', name: '政大體育館', effect:  0.143, low: -0.022, high: 0.309, note: '整體強度略高於跨館平均' },
-      { id: 'V2', name: '文山運動中心', effect: -0.159, low: -0.320, high: 0.002, note: '整體強度略低於跨館平均' },
-      { id: 'V3', name: '大安運動中心', effect:  0.082, low: -0.078, high: 0.242, note: '略高於平均，區間涵蓋 0' },
-      { id: 'V4', name: '信義運動中心', effect: -0.010, low: -0.166, high: 0.145, note: '接近跨館基準線' },
-      { id: 'V5', name: '景美排球館', effect: -0.056, low: -0.228, high: 0.116, note: '接近基準，微幅偏低' }
-    ];
+    // 每位球員去過的球館（示範）
+    const VISITED = {
+      P01: ['V1', 'V3', 'V5', 'V2'], P02: ['V1', 'V3'], P03: ['V1', 'V5', 'V3'], P04: ['V1', 'V2', 'V4'],
+      P05: [], P06: ['V1', 'V2', 'V4', 'V3'], P07: ['V1', 'V3', 'V2'], P08: ['V1', 'V3', 'V5', 'V2', 'V4'],
+      P09: ['V1', 'V2', 'V3', 'V4'], P10: ['V1', 'V4', 'V2', 'V3'], P11: ['V1', 'V4'], P12: ['V1', 'V2', 'V3']
+    };
+
+    function getVenue(id) { return VENUES.find(v => v.id === id) || VENUES[0]; }
+    function currentVenue() { return getVenue(state.venueId); }
+    function currentSessions() { return currentVenue().sessions; }
+    function findSession(id) {
+      for (const v of VENUES) { const x = v.sessions.find(y => y.id === id); if (x) return x; }
+      return null;
+    }
 
     /* =========================================================
        2. 統計計算函式
@@ -1310,11 +1324,16 @@
     const state = {
       activeTab: 'home',
       selectedPlayerId: 'P05',
-      selectedSessionId: 'latenight',
+      venueId: 'V1',
+      selectedSessionId: 'V1-late',
       draftRound: 1,
+      roster: null,          // 本場名單；null 表示用 12 位示範球員
+      lastRegistrant: null,  // 剛報名的人（在分組中標出）
       lastSystemTeams: [],
       lastSelfTeams: []
     };
+
+    PLAYERS.forEach(p => { p.visited = VISITED[p.id] || []; });
 
     function getPlayer(id) {
       return PLAYERS.find(p => p.id === id) || PLAYERS[0];
@@ -1347,8 +1366,12 @@
        5. 分頁 1：首頁渲染
        ========================================================= */
     function renderHome() {
+      const venue = currentVenue();
+      document.getElementById('homeVenueSelect').value = venue.id;
+      document.getElementById('homeVenueTitle').textContent = `開放報名的場次（${venue.name}）`;
+      document.getElementById('homeVenueDesc').textContent = venue.desc;
       const container = document.getElementById('homeSessionsGrid');
-      container.innerHTML = SESSIONS.map(s => {
+      container.innerHTML = venue.sessions.map(s => {
         const remaining = Math.max(0, s.capacity - s.registered);
         const pct = Math.min(100, Math.round((s.registered / s.capacity) * 100));
         const isLimited = s.threshold !== null;
@@ -1358,7 +1381,7 @@
               <div class="session-top">
                 <div>
                   <div class="session-name">${s.name}</div>
-                  <div class="session-time">${s.time}・${s.venue}</div>
+                  <div class="session-time">${s.time}</div>
                 </div>
                 <span class="badge ${isLimited ? 'badge-accent' : 'badge-success'}">
                   ${isLimited ? '程度門檻' : '不限程度'}
@@ -1401,7 +1424,9 @@
       container.querySelectorAll('[data-quick-session]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.selectedSessionId = btn.dataset.quickSession;
+          state.roster = null; state.lastRegistrant = null;
           renderRegister();
+          runDraft(false);
           switchTab('register');
         });
       });
@@ -1440,12 +1465,16 @@
         </div>
         <div class="stat-box">
           <div class="stat-label">去過球館</div>
-          <div class="stat-val tabular">${p.venuesVisited} 館</div>
-          <div class="stat-sub">跨館紀錄已合併</div>
+          <div class="stat-val tabular">${(p.visited || []).length} 館</div>
+          <div class="stat-sub">${(p.visited || []).length ? '跨館紀錄已合併' : '還沒去過任何球館'}</div>
         </div>
       `;
 
       document.getElementById('profilePositionBadge').textContent = `${p.id}・位置：${p.position}`;
+      const visitedNames = (p.visited || []).map(id => `<span class="badge badge-navy">${id} ${getVenue(id).name}</span>`).join('');
+      document.getElementById('profileVenues').innerHTML = visitedNames
+        ? `<span style="font-size: 0.84rem; color: var(--text-muted);">去過的球館：</span><div class="venue-list">${visitedNames}</div>`
+        : `<span style="font-size: 0.84rem; color: var(--text-muted);">去過的球館：還沒去過任何球館。</span>`;
       document.getElementById('profileIntervalDesc').textContent =
         `估計值 ${fmtNum(p.est)}，95% 信賴區間 [${fmtNum(ci.low)}, ${fmtNum(ci.high)}]，區間寬度 ${(ci.high - ci.low).toFixed(2)}。`;
 
@@ -1481,9 +1510,9 @@
         <line x1="${xZero}" y1="22" x2="${xZero}" y2="84" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4" />
         <text x="${xZero}" y="15" text-anchor="middle" font-size="11" fill="#64748b">平均 0.0</text>
 
-        <!-- 宵夜場門檻 0.4 參考線 -->
+        <!-- 門檻範例 0.4 參考線 -->
         <line x1="${xThresh}" y1="22" x2="${xThresh}" y2="84" stroke="#e8590c" stroke-width="1.5" stroke-dasharray="4 3" />
-        <text x="${xThresh + 4}" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#e8590c">宵夜門檻 0.4</text>
+        <text x="${xThresh + 4}" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#e8590c">門檻範例 0.4</text>
 
         <!-- 95% 信賴區間橫條 -->
         <line x1="${xLow}" y1="54" x2="${xHigh}" y2="54" stroke="#0f2a47" stroke-width="6" stroke-linecap="round" opacity="0.25" />
@@ -1531,13 +1560,16 @@
        ========================================================= */
     function renderRegister() {
       const p = getPlayer(state.selectedPlayerId);
-      const session = SESSIONS.find(s => s.id === state.selectedSessionId) || SESSIONS[1];
+      const sessions = currentSessions();
+      const session = sessions.find(s => s.id === state.selectedSessionId) || sessions[sessions.length - 1];
+      state.selectedSessionId = session.id;
 
       document.getElementById('regPlayerSelect').value = p.id;
+      document.getElementById('regVenueSelect').value = state.venueId;
 
       // 渲染場次選擇卡片
       const grid = document.getElementById('regSessionsGrid');
-      grid.innerHTML = SESSIONS.map(s => {
+      grid.innerHTML = sessions.map(s => {
         const remaining = Math.max(0, s.capacity - s.registered);
         const isSelected = s.id === session.id;
         return `
@@ -1545,7 +1577,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
               <strong style="font-size: 1.05rem; color: var(--primary);">${s.name}（${s.time}）</strong>
               <span class="badge ${s.threshold !== null ? 'badge-accent' : 'badge-success'}">
-                ${s.threshold !== null ? '門檻 ≥ 0.4' : '不限程度'}
+                ${s.threshold !== null ? `門檻 ≥ ${s.threshold.toFixed(2)}` : '不限程度'}
               </span>
             </div>
             <div style="font-size: 0.86rem; color: var(--text-muted);">
@@ -1559,7 +1591,9 @@
         btn.addEventListener('click', () => {
           state.selectedSessionId = btn.dataset.selectSession;
           document.getElementById('regSuccessArea').style.display = 'none';
+          state.roster = null; state.lastRegistrant = null;
           renderRegister();
+          runDraft(false);
         });
       });
 
@@ -1573,12 +1607,12 @@
           <div class="prob-header">
             <div>
               <div style="font-size: 0.84rem; color: var(--text-muted);">資格檢核・${session.name}</div>
-              <div class="prob-big pass">不設門檻，可直接報名</div>
+              <div class="prob-big pass">此場不限程度</div>
             </div>
             <span class="badge badge-success">符合資格</span>
           </div>
           <p style="font-size: 0.9rem; color: var(--text-muted);">
-            ${p.id}（估計 ${fmtNum(p.est)}，已打 ${p.games} 局）可報名晚餐場；系統將於報名截止後自動平衡分隊。
+            ${p.id}（估計 ${fmtNum(p.est)}，已打 ${p.games} 局）可直接報名${session.name}；送出後下方會顯示本場分組。
           </p>
         `;
         submitBtn.disabled = false;
@@ -1589,15 +1623,20 @@
         const pct = Math.round(prob * 100);
         const canRegister = pct >= 50;
         const ci = calcCI(p.est, p.games);
+        // 同館有沒有門檻較低、而且這位球員過得了的場次可以建議
+        const alt = sessions
+          .filter(x => x.id !== session.id && (x.threshold === null || x.threshold < session.threshold))
+          .find(x => x.threshold === null || calcPassProb(p.est, p.games, x.threshold) >= 0.5);
+        const advice = alt ? `建議改報${alt.name}` : '建議先到不限程度的場次累積紀錄';
 
         probBox.innerHTML = `
           <div class="prob-header">
             <div>
-              <div style="font-size: 0.84rem; color: var(--text-muted);">宵夜場門檻檢核（系統估計 ≥ ${session.threshold}）</div>
+              <div style="font-size: 0.84rem; color: var(--text-muted);">${session.name}門檻檢核（系統估計 ≥ ${session.threshold.toFixed(2)}）</div>
               <div class="prob-big tabular ${canRegister ? 'pass' : 'warn'}">達標機率約 ${pct}%</div>
             </div>
             <span class="badge ${canRegister ? 'badge-success' : 'badge-warning'}">
-              ${canRegister ? '可報名' : '建議改報晚餐場'}
+              ${canRegister ? '可報名' : advice}
             </span>
           </div>
 
@@ -1609,17 +1648,19 @@
             <span>
               ${canRegister
                 ? `<strong>你達到門檻的機率約 ${pct}%，可報名。</strong>（目前估計 ${fmtNum(p.est)}，SE = ${ci.se.toFixed(3)}）`
-                : `<strong>目前約 ${pct}%，建議改報晚餐場。</strong>（目前估計 ${fmtNum(p.est)}，距離門檻 0.4 尚有差距）`
+                : `<strong>目前約 ${pct}%，${advice}。</strong>（目前估計 ${fmtNum(p.est)}，距離門檻 ${session.threshold.toFixed(2)} 尚有差距）`
               }
             </span>
-            ${!canRegister ? `<button type="button" class="btn btn-outline btn-sm" id="switchDinnerBtn">改選晚餐場</button>` : ''}
+            ${!canRegister && alt ? `<button type="button" class="btn btn-outline btn-sm" id="switchDinnerBtn">改選${alt.name}</button>` : ''}
           </div>
         `;
 
-        if (!canRegister) {
+        if (!canRegister && alt) {
           document.getElementById('switchDinnerBtn').addEventListener('click', () => {
-            state.selectedSessionId = 'dinner';
+            state.selectedSessionId = alt.id;
+            state.roster = null; state.lastRegistrant = null;
             renderRegister();
+            runDraft(false);
           });
         }
 
@@ -1627,7 +1668,7 @@
         submitBtn.textContent = canRegister ? `送出報名（${session.name}）` : `仍要送出候補登記（${session.name}）`;
         formHint.textContent = canRegister
           ? `已通過 ${session.name} 門檻檢核。`
-          : `未達建議機率（50%），送出後將列入審核／建議改報晚餐場。`;
+          : `未達建議機率（50%），送出後列入候補，由球館審核。`;
       }
 
       // 同步表單預設值
@@ -1648,10 +1689,10 @@
     function buildTeams(players, sortFn, enforceSetter = false) {
       const sorted = [...players].sort(sortFn);
       const teams = [[], [], []];
-      // 蛇形順序：0,1,2, 2,1,0, 0,1,2, 2,1,0
-      const snakeOrder = [0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0];
+      // 蛇形順序：0,1,2, 2,1,0, 0,1,2, ...（人數不限）
       sorted.forEach((p, idx) => {
-        teams[snakeOrder[idx]].push(p);
+        const round = Math.floor(idx / 3), k = idx % 3;
+        teams[round % 2 === 0 ? k : 2 - k].push(p);
       });
 
       if (enforceSetter) {
@@ -1701,25 +1742,26 @@
       }
 
       // 重新分隊時加入微小擾動（±0.16），在維持實力平均與舉球平衡下產生不同組合
+      const roster = state.roster || PLAYERS;
       const jitterMap = {};
-      PLAYERS.forEach(p => {
+      roster.forEach(p => {
         jitterMap[p.id] = isRedraft ? (Math.random() - 0.5) * 0.32 : 0;
       });
 
       // 1. 系統估計分隊（蛇形 + 每隊至少一位舉球）
       state.lastSystemTeams = buildTeams(
-        PLAYERS,
+        roster,
         (a, b) => (b.est + jitterMap[b.id]) - (a.est + jitterMap[a.id]),
         true
       );
 
       // 2. 只用自報程度分隊（依自報 1~5 排序蛇形分配，同級依隨機或編號）
       const selfTie = {};
-      PLAYERS.forEach((p, idx) => {
+      roster.forEach((p, idx) => {
         selfTie[p.id] = isRedraft ? Math.random() : idx * 0.01;
       });
       state.lastSelfTeams = buildTeams(
-        PLAYERS,
+        roster,
         (a, b) => (b.selfLevel - a.selfLevel) || (selfTie[a.id] - selfTie[b.id]),
         false
       );
@@ -1730,6 +1772,12 @@
     function renderTeams() {
       const teamLabels = ['A 隊', 'B 隊', 'C 隊'];
       document.getElementById('draftRoundBadge').textContent = `第 ${state.draftRound} 次分隊`;
+      const session = findSession(state.selectedSessionId);
+      const n = (state.roster || PLAYERS).length;
+      document.getElementById('teamsTitle').textContent = state.roster ? `本場分組（預覽）・${session.name}` : `目前名單分組・${session.name}`;
+      document.getElementById('teamsDesc').textContent = state.roster
+        ? `已把 ${state.lastRegistrant} 加進名單，共 ${n} 人分 3 隊。依系統估計蛇形分配，並盡量讓每隊至少一位舉球；正式名單在報名截止後公布。`
+        : `目前名單 ${n} 人分 3 隊（示範名單）。依系統估計蛇形分配，並盡量讓每隊至少一位舉球。`;
 
       // 渲染系統分隊三張卡片
       const teamsGrid = document.getElementById('teamsGrid');
@@ -1751,7 +1799,7 @@
 
             <div style="display: flex; flex-direction: column; gap: 8px;">
               ${team.map(p => `
-                <div class="player-row">
+                <div class="player-row ${p.id === state.lastRegistrant ? 'is-new' : ''}">
                   <div class="player-row-left">
                     <span class="player-id tabular">${p.id}</span>
                     <span class="badge ${p.position === '舉球' ? 'badge-accent' : 'badge-muted'}">${p.position}</span>
@@ -1843,7 +1891,7 @@
         const color = v.effect >= 0 ? '#0f2a47' : '#e8590c';
         return `
           <text x="12" y="${y + 4}" font-size="13" font-weight="700" fill="#0f2a47">${v.id}</text>
-          <text x="42" y="${y + 4}" font-size="12" fill="#64748b">${v.name}</text>
+          <text x="42" y="${y + 4}" font-size="12" fill="#64748b">${v.name.replace(/（.*）/, '')}</text>
 
           <!-- 95% 誤差線 -->
           <line x1="${xl}" y1="${y}" x2="${xh}" y2="${y}" stroke="${color}" stroke-width="2.5" />
@@ -1894,6 +1942,21 @@
         renderRegister();
       };
 
+      const venueOpts = VENUES.map(v => `<option value="${v.id}">${v.name}</option>`).join('');
+      document.querySelectorAll('.venue-select').forEach(sel => {
+        sel.innerHTML = venueOpts;
+        sel.addEventListener('change', e => {
+          state.venueId = e.target.value;
+          const ss = currentSessions();
+          state.selectedSessionId = ss[ss.length - 1].id;
+          state.roster = null; state.lastRegistrant = null;
+          document.getElementById('regSuccessArea').style.display = 'none';
+          renderHome();
+          renderRegister();
+          runDraft(false);
+        });
+      });
+
       profSel.addEventListener('change', e => onPlayerChange(e.target.value));
       regSel.addEventListener('change', e => onPlayerChange(e.target.value));
 
@@ -1930,8 +1993,16 @@
         e.preventDefault();
         const name = document.getElementById('regName').value.trim();
         const pos = document.getElementById('regPosition').value;
-        const session = SESSIONS.find(s => s.id === state.selectedSessionId);
+        const session = findSession(state.selectedSessionId);
         if (!name || !session) return;
+
+        // 把報名的人加進本場名單（已在示範名單內就不重複），分組直接更新
+        const me = getPlayer(state.selectedPlayerId);
+        const inRoster = PLAYERS.some(x => x.id === name);
+        state.roster = inRoster
+          ? PLAYERS.map(x => x.id === name ? Object.assign({}, x, { position: pos }) : x)
+          : PLAYERS.concat([Object.assign({}, me, { id: name, position: pos })]);
+        state.lastRegistrant = name;
 
         if (session.registered < session.capacity) {
           session.registered += 1;
@@ -1946,11 +2017,13 @@
             <div>
               <strong>報名成功（示範前端送出）：</strong>
               ${name}（位置：${pos}）已登記 <strong>${session.name}（${session.time}）</strong>。
-              報名截止後系統將依估計程度自動分隊，屆時可至「分隊結果」查看名單。
+              下方已更新本場分組（預覽），正式名單在報名截止後公布。
             </div>
           </div>
         `;
         showToast(`已成功報名 ${session.name}（${name}）`);
+        runDraft(false);
+        setTimeout(() => document.getElementById('teamsAnchor').scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
       });
 
       // 重新分隊按鈕
