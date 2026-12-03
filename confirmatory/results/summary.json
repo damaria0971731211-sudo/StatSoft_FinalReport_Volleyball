@@ -1,0 +1,33 @@
+{
+ "n_reps": 1000,
+ "seeds": "20261218000+k, k=1..1000",
+ "d_rho": {
+  "label": "分級準確度：評分 − 自報的 Spearman",
+  "mean": 0.1880725031469746,
+  "ci95": [
+   0.18543007945356205,
+   0.19077842154990987
+  ],
+  "threshold": 0.05,
+  "share_reps_above_threshold": 0.999,
+  "verdict": "成立"
+ },
+ "margin_gain": {
+  "label": "分隊均衡度：自報蛇形 − 評分分隊的平均分差（分）",
+  "mean": 0.2634083333333333,
+  "ci95": [
+   0.17971785714285712,
+   0.3453119047619047
+  ],
+  "threshold": 0.2,
+  "share_reps_above_threshold": 0.493,
+  "verdict": "方向一致但未達門檻"
+ },
+ "rho_rating_mean": 0.8567653006329817,
+ "rho_self_mean": 0.6686927974860072,
+ "margin_snake_mean": 5.221897619047619,
+ "margin_rating_mean": 4.958489285714286,
+ "spread_snake_mean": 0.7825153877571466,
+ "spread_rating_mean": 0.5302141636082182,
+ "main_question": "不成立（兩項需都成立）"
+}

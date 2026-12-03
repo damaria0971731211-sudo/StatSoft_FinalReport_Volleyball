@@ -1,0 +1,25 @@
+---
+title: 主問題怎麼判定（確認性重跑）
+---
+%%{init: {"flowchart": {"curve": "basis", "nodeSpacing": 28, "rankSpacing": 44, "padding": 14, "useMaxWidth": false}}}%%
+flowchart TB
+    classDef step fill:#ffffff,stroke:#0f2a47,stroke-width:1.2px,color:#16191d
+    classDef lock fill:#f0f2f5,stroke:#a7b0bb,stroke-width:1px,stroke-dasharray:4 3,color:#4d5662
+    classDef q fill:#fff0e6,stroke:#e8590c,stroke-width:1.4px,color:#16191d
+    classDef pass fill:#e6f7f2,stroke:#00b894,stroke-width:1.4px,color:#16191d
+    classDef warn fill:#fff7e0,stroke:#d9a400,stroke-width:1.4px,color:#16191d
+    classDef fail fill:#fdecec,stroke:#c92a2a,stroke-width:1.6px,color:#16191d
+
+    L("<b>11/26 先鎖定</b><br/>門檻：Spearman 至少高 0.05<br/>每局平均分差至少少 0.2 分<br/>誤放＝型一錯誤，要控制"):::lock
+    S("<b>新種子重跑 1,000 次</b><br/>種子 20261218001～20261219000<br/>探索時沒用過這些種子"):::step
+    L --> S
+    S --> A1("<b>第 1 項 分級準確度</b><br/>每次算 Spearman(評分) 減 Spearman(自報)"):::step
+    S --> A2("<b>第 2 項 分隊均衡度</b><br/>每晚比自報蛇形與評分分隊的每局分差"):::step
+    A1 --> Q1{"95% 區間下界<br/>≥ 0.05？"}:::q
+    A2 --> Q2{"95% 區間下界<br/>≥ 0.2？"}:::q
+    Q1 -- "0.188［0.185, 0.191］" --> R1("<b>成立</b><br/>評分 0.857 vs 自報 0.669"):::pass
+    Q2 -- "0.263［0.180, 0.345］" --> R2("<b>方向一致但未達門檻</b><br/>平均有超過，下界沒過"):::warn
+    R1 --> U{"兩項都成立？<br/>（交集聯集檢定）"}:::q
+    R2 --> U
+    U -- "否" --> F("<b>主問題：不成立</b><br/>照事先規則判，不事後放寬門檻"):::fail
+    F -.-> N("<b>可能原因</b><br/>模擬的實力差距比德甲大<br/>見德甲×模擬分差交叉驗證"):::lock

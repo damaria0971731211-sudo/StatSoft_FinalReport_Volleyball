@@ -36,7 +36,7 @@ flowchart LR
     end
 
     D1 -- "校準參數" --> SIM
-    D2 -. "分差分布交叉驗證（待做）" .-> SIM
+    D2 -. "分差分布交叉驗證：實力接近時 KS 0.03" .-> SIM
     DATA -- " matches.csv<br/>players.csv " --> BT
     TRUTH -. "比對準確度與涵蓋率" .-> BT
     D2 -- "同一模型" --> BL

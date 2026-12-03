@@ -47,9 +47,10 @@
     <p class="eyebrow">Gxx · 生活與研究工具路線（含模擬）</p>
     <h1 id="h-summary">用跨球館的比賽紀錄評程度，會比自己報的準嗎？</h1>
     <div class="answer">
-      <p class="answer-label">目前的答案（預試，12/18 定案）</p>
+      <p class="answer-label">確認性試驗的答案（12/03，新種子 1,000 次）</p>
       <p><b>分級：會。</b>用比分算出來的評分，排順序明顯比自報準。<br>
-         <b>分隊：有幫助，但不多。</b>每局平均分差少了約 0.2 分，剛好卡在我事先訂的門檻上。</p>
+         <b>分隊：有幫助，但不多。</b>每局平均分差少了 0.26 分，區間下界 0.18 沒過我事先訂的 0.2 分。<br>
+         兩項要都過，所以主問題照規則判<b>不成立</b>。</p>
     </div>
     <div class="hero-meta">
       <span>作者：Iris</span>
@@ -63,12 +64,12 @@
       <h2 class="h-block">專題摘要</h2>
       <p>我在政大野場和校外球館打球，分隊常常一面倒，因為程度靠自己報，各館又各自分級、紀錄不互通。</p>
       <p>這個專題做跨球館評分平台的統計核心：每人一份檔案，以自報程度為起點，在任何球館打的比分都會更新評分，再用評分設報名門檻和分隊。</p>
-      <p>沒有真實野場紀錄，所以我用德甲 6,330 局比分驗證模型，再用 4 家模擬球館、150 位模擬球員回答主問題。預試結果：評分和真實實力的排序相關比自報高 <span data-r="sp_diff_reps_short">0.19</span>；用評分分隊，每局平均分差少 0.22 分，方向對，但還沒有穩穩超過 0.2 分的門檻。限制是球員資料都是模擬的，上線前要用試打資料重新校準。</p>
+      <p>沒有真實野場紀錄，所以我用德甲 6,330 局比分驗證模型，再用 4 家模擬球館、150 位模擬球員回答主問題。用新種子重跑 1,000 次的確認性試驗：評分和真實實力的排序相關比自報高 0.19（0.185～0.191），過門檻；用評分分隊，每局平均分差少 0.26 分（0.18～0.35），方向對，但區間沒有整段超過 0.2 分，所以主問題不成立。限制是球員資料都是模擬的，上線前要用試打資料重新校準。</p>
     </div>
     <figure class="card">
       <h3 id="k-gate" class="fig-title">兩項事先訂好的門檻，目前一項過、一項卡在邊緣</h3>
       <div class="chart" id="chart-gate"></div>
-      <figcaption>點是預試估計，橫線是 95% 區間，虛線是 11/26 事先訂的門檻。整條橫線都在門檻的「達標」那一側才算過。① 用 30 份模擬資料；② 用 1,000 晚配對模擬。</figcaption>
+      <figcaption>點是預試估計，橫線是 95% 區間，虛線是 11/26 事先訂的門檻。整條橫線都在門檻的「達標」那一側才算過。① 用 30 份模擬資料；② 用 1,000 晚配對模擬。確認性試驗的結果一樣是一項過、一項沒過，見<a href="#s-main">統計分析第 4 節</a>。</figcaption>
     </figure>
   </div>
 
@@ -160,7 +161,7 @@
 <section class="panel" id="p-analysis" aria-labelledby="h-analysis">
   <div class="panel-head">
     <h2 id="h-analysis">統計分析</h2>
-    <p>每一節先用一兩句話講結論，統計細節收在「展開」裡。全部數字都是預試結果，12/18 用新種子重跑後更新。</p>
+    <p>每一節先用一兩句話講結論，統計細節收在「展開」裡。第 4 節的主問題已用新種子做完確認性試驗（12/03），其他節是預試或探索性結果。</p>
   </div>
 
   <div class="with-toc">
@@ -252,17 +253,31 @@
 
     <!-- 4 主結果 -->
     <section class="sub" id="s-main">
-      <h3>4　主結果：分級明顯變準，分隊只改善一點</h3>
+      <h3>4　主結果：分級明顯變準，分隊只改善一點，主問題照規則判不成立</h3>
       <p>判定規則事先寫好：95% 區間整段達門檻算「成立」，區間含 0 算「不成立」，其他算「方向一致但未達門檻」。三種結果都會照實寫。</p>
+      <p>12/03 用沒碰過的新種子（20261218001 到 20261219000）重跑 1,000 次做確認性試驗。分級準確度過門檻；分隊均衡度平均有超過 0.2 分，但區間下界只有 0.18，沒過。兩項都要成立主問題才算成立，所以照事先的規則，主問題不成立。我沒有在看完結果後改門檻。</p>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>指標</th><th>門檻</th><th>預試結果</th><th>判讀</th></tr></thead>
+          <thead><tr><th>指標</th><th>門檻</th><th>預試結果</th><th>確認性試驗（1,000 份新資料）</th><th>判讀</th></tr></thead>
           <tbody>
-            <tr><td>① 分級準確度：Spearman（評分 − 自報）</td><td>≥ ＋0.05</td><td><span data-r="sp_diff_reps">＋0.19（0.17～0.20）</span><br><span class="small muted">30 份模擬資料；主資料單份 <span data-r="sp_diff_main">＋0.18</span></span></td><td>成立（預試）</td></tr>
-            <tr><td>② 分隊均衡度：平均分差（評分分隊 − 自報蛇形）</td><td>≤ −0.2 分</td><td>−0.22 分（−0.30～−0.14）<br><span class="small muted">配對 1,000 晚；另一套模擬引擎 −0.24（−0.37～−0.10）</span></td><td>方向一致但未達門檻</td></tr>
+            <tr><td>① 分級準確度：Spearman（評分 − 自報）</td><td>≥ ＋0.05</td><td><span data-r="sp_diff_reps">＋0.19（0.17～0.20）</span><br><span class="small muted">30 份模擬資料；主資料單份 <span data-r="sp_diff_main">＋0.18</span></span></td><td>＋0.188（0.185～0.191）<br><span class="small muted">評分 0.857，自報 0.669</span></td><td>成立</td></tr>
+            <tr><td>② 分隊均衡度：平均分差（評分分隊 − 自報蛇形）</td><td>≤ −0.2 分</td><td>−0.22 分（−0.30～−0.14）<br><span class="small muted">配對 1,000 晚；另一套模擬引擎 −0.24（−0.37～−0.10）</span></td><td>−0.26 分（−0.35～−0.18）<br><span class="small muted">自報蛇形 5.22 分，評分分隊 4.96 分；49% 的資料超過門檻</span></td><td>方向一致但未達門檻</td></tr>
+            <tr><td colspan="4"><b>主問題（兩項都要成立）</b></td><td><b>不成立</b></td></tr>
           </tbody>
         </table>
       </div>
+        <figure class="card" style="margin:16px 0">
+          <a href="confirmatory/figures/confirmatory_result.png"><img src="confirmatory/figures/confirmatory_result.png" alt="確認性試驗結果：左圖分級準確度的差大多在 0.1 到 0.3，全部在門檻 0.05 右邊；右圖分隊均衡度的差分散在 −4 到 4，平均 0.263 在門檻 0.2 附近。" loading="lazy"></a>
+          <figcaption>1,000 份新資料各自的差。分隊每份只模擬一晚，所以個別值很分散，判定看的是平均的區間。程式與逐份結果：<a href="confirmatory/">confirmatory/</a>（<a href="confirmatory/results/summary.json">summary.json</a>）。</figcaption>
+        </figure>
+        <figure class="card" style="margin:16px auto;max-width:560px">
+          <a href="docs/diagrams/03_main_question.png"><img src="docs/diagrams/03_main_question.png" alt="主問題判定流程圖：事先鎖定門檻，新種子重跑 1,000 次，第 1 項區間下界 0.185 大於 0.05 成立，第 2 項下界 0.180 小於 0.2 方向一致但未達門檻，兩項都要成立，所以主問題不成立。" loading="lazy"></a>
+          <figcaption>判定流程。原始碼：<a href="docs/diagrams/03_main_question.mmd">03_main_question.mmd</a>。</figcaption>
+        </figure>
+      <details class="stat-detail"><summary>統計細節：確認性試驗怎麼做</summary>
+        <p>每個種子用 <code>platform_sim.py</code> 產生一份 4 館資料，交給 R 的階層模型（自報先驗＋球館效果）估評分，再算 ① 評分和自報各自與真實實力的 Spearman 差。② 從同一份資料抽一晚的報名名單，用 volleysplit 分別照自報蛇形和評分分隊，比較每局平均分差。區間是 1,000 份結果平均數的 95% 區間。順序：<code>01_make_data.sh</code> → <code>02_fit_ratings.R</code> → <code>03_judge.py</code> → <code>04_plot.py</code>。</p>
+        <p>② 沒過的可能原因：模擬球員的實力差距比德甲大（見 <a href="#k-crosscheck">6.5</a>），但臨打一局只打 15 到 25 分，運氣占比高，分隊再好也只能縮小一點分差。</p>
+      </details>
       <details class="stat-detail"><summary>統計細節：為什麼兩項一起判定不用多重比較校正</summary>
         <p>主問題要兩項<b>都</b>成立才算成立，寫成假設是 H0：① 未達標 或 ② 未達標。這種「交集-聯集檢定」（intersection-union test，Berger 1982）只要兩個單尾檢定各自在 α = 0.025 拒絕，整體型一錯誤就不會超過 0.025，不需要 Bonferroni 校正。每一項都是「優越性邊界」檢定：H0 是差距沒有超過門檻（例如 ① 的 H0：ρ評分 − ρ自報 ≤ 0.05），95% 區間整段落在門檻外，等於單尾 α = 0.025 拒絕 H0。</p>
         <p>誤放對應型一錯誤（H0 為真卻宣稱成立），誤擋對應型二錯誤。</p>
@@ -351,6 +366,28 @@
       <details class="stat-detail"><summary>統計細節：為什麼比分會比較接近，對結論有什麼影響</summary>
         <p>排球是「接發球方比較容易得分」的運動，得分權會一直換手，所以每一球並不獨立，比分會被拉近。模型假設每球獨立，就會高估分差的變異。</p>
         <p>影響有兩個。第一，模型對每一局比分的資訊量估得偏保守，所以區間涵蓋率 98% 比 95% 高，評分本身不受影響。第二，主問題 ② 的門檻是 0.2 分，真實比賽的分差本來就比較小，分隊能改善的絕對分數也會更小。這是限制，寫進報告。之後可以把發球方加進模型（每球得分機率依誰發球而不同）。</p>
+      </details>
+
+      <h4 id="k-crosscheck">6.5　模擬打出來的比分像真的嗎（德甲×模擬交叉驗證）</h4>
+      <p>主問題靠模擬資料回答，所以要檢查模擬出來的每局分差和真實比賽差多少。我把德甲 5,982 個 25 分局和確認性試驗裡模擬的 25 分局放在一起比。整體來看模擬偏大：平均分差 6.71 分，德甲 5.77 分；懸殊局（差 10 分以上）模擬 25%，德甲 15%。</p>
+      <p>差異主要來自實力差距。把模擬的局依兩隊真實實力差分成三等份，實力最接近的那三分之一，平均分差 5.62 分、懸殊局 15%，幾乎和德甲一樣（KS 距離 0.03）。職業聯賽的隊伍實力比較接近，野場隨機來的人差距比較大，所以整體分差大是合理的，不是模擬器打球的方式有問題。</p>
+      <figure class="card">
+        <a href="crosscheck-bundesliga/figures/margins_bundesliga_vs_sim.png"><img src="crosscheck-bundesliga/figures/margins_bundesliga_vs_sim.png" alt="每局分差分布比較：德甲 25 分局和模擬 25 分局，以及依實力差分三組的模擬局；實力最接近的一組和德甲幾乎重疊。" loading="lazy"></a>
+        <figcaption>每局分差分布，德甲和模擬。程式與結果：<a href="crosscheck-bundesliga/">crosscheck-bundesliga/</a>（<a href="crosscheck-bundesliga/results/summary.json">summary.json</a>）。</figcaption>
+      </figure>
+      <div class="table-wrap"><table>
+        <thead><tr><th>25 分局</th><th class="num">局數</th><th class="num">平均分差</th><th class="num">差 ≤ 3</th><th class="num">差 ≥ 10</th><th class="num">和德甲的 KS 距離</th></tr></thead>
+        <tbody>
+          <tr><td>德甲（真實）</td><td class="num">5,982</td><td class="num">5.77</td><td class="num">32.6%</td><td class="num">15.4%</td><td class="num">—</td></tr>
+          <tr><td>模擬，全部</td><td class="num">241,784</td><td class="num">6.71</td><td class="num">27.3%</td><td class="num">24.6%</td><td class="num">0.10</td></tr>
+          <tr><td>模擬，實力差最小 1/3</td><td class="num">80,594</td><td class="num">5.62</td><td class="num">34.5%</td><td class="num">14.7%</td><td class="num">0.03</td></tr>
+          <tr><td>模擬，中間 1/3</td><td class="num">80,594</td><td class="num">6.19</td><td class="num">30.1%</td><td class="num">19.7%</td><td class="num">0.05</td></tr>
+          <tr><td>模擬，實力差最大 1/3</td><td class="num">80,596</td><td class="num">8.32</td><td class="num">17.3%</td><td class="num">39.2%</td><td class="num">0.26</td></tr>
+        </tbody>
+      </table></div>
+      <details class="stat-detail"><summary>統計細節：比較方式與限制</summary>
+        <p>只比正常打完的局（贏家分數達到目標分），排除模擬裡時間到提前結束的局。整體差異用 Kolmogorov–Smirnov 距離，再把兩組標籤隨機打散 2,000 次做置換檢定（p ≈ 0.0005，樣本很大，小差異也會顯著，所以主要看距離大小）。</p>
+        <p>15 分局也做了：德甲 348 局平均 4.03 分，模擬 4.76 分，實力最接近的三分之一 4.30 分（KS 0.06）。德甲的 15 分局都是打到第五局的比賽，本來就是兩隊接近的場次，有選擇偏誤，只當參考。</p>
       </details>
     </section>
 
@@ -647,16 +684,15 @@ python -m volleysplit split data/sample_signups.csv \
       <tbody>
         <tr><td>2026-11-26</td><td>題目擴大為跨球館平台；主問題與門檻鎖定；模擬器、R 模型、Python 原型、AI skill、網站初版</td><td>完成</td></tr>
         <tr><td>2026-12-02</td><td>網站改版（照老師指引的區塊）；加入基準比較、交叉驗證、校準、HMC、後驗預測檢查、定級場</td><td>完成</td></tr>
-        <tr><td>2026-12-03</td><td>AI 流程圖改用 Mermaid 並加深（決策點、產出物、修正迴圈）；新增報名時序圖與時程圖；確認性重跑與德甲×模擬交叉驗證</td><td>進行中</td></tr>
+        <tr><td>2026-12-03</td><td>AI 流程圖改用 Mermaid 並加深（決策點、產出物、修正迴圈）；新增報名時序圖、時程圖、主問題判定圖；確認性重跑 1,000 次（主問題不成立，② 未達門檻）；德甲×模擬交叉驗證；GitHub Actions 乾淨環境重跑</td><td>完成</td></tr>
         <tr><td>2026-12-11</td><td>Skill 與測試回報</td><td>未開始</td></tr>
         <tr><td>2026-12-17</td><td>完整測試版、外部同學試跑與重跑</td><td>未開始</td></tr>
-        <tr><td>2026-12-18</td><td>確認性試驗、定稿交件（23:59）</td><td>未開始</td></tr>
+        <tr><td>2026-12-18</td><td>定稿交件（23:59）</td><td>未開始</td></tr>
       </tbody>
     </table>
   </div>
   <h3 id="t-todo">還沒完成的事</h3>
   <ul class="small">
-    <li>確認性試驗（新種子重跑 1,000 次），12/18。</li>
     <li>書面報告、簡報、影片與字幕。</li>
     <li>外部同學試跑與獨立重跑紀錄。</li>
     <li>組別代號、教師網頁樣版、公開署名確認。</li>
