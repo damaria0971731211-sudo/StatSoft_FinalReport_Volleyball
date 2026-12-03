@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/guide-bot.css">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -105,7 +106,7 @@
       <figcaption>平台示範首頁。點圖片可開啟。</figcaption>
     </figure>
     <div class="card">
-      <h3 class="h-inline">平台示範</h3>
+      <h3 id="d-platform" class="h-inline">平台示範</h3>
       <ol class="small">
         <li>右上角選一位模擬球員（例如 U0051：自報 5 級、打過 3 館）。</li>
         <li>進「我的分析報告」，看平台估的程度、可信度，以及跟自報差多少。</li>
@@ -119,7 +120,7 @@
 
   <div class="grid g2" style="margin-top:16px">
     <div class="card">
-      <h3 class="h-inline">瀏覽器分隊工具</h3>
+      <h3 id="d-split" class="h-inline">瀏覽器分隊工具</h3>
       <p class="small muted">Python 分隊程式透過 Pyodide 在瀏覽器裡執行，第一次載入約 20 到 40 秒。</p>
       <ol class="small">
         <li>等上方狀態顯示載入完成。</li>
@@ -129,7 +130,7 @@
       <p><a class="btn" href="python-team-split/web/split.html">開啟分隊工具</a></p>
     </div>
     <div class="card">
-      <h3 class="h-inline">打不開時</h3>
+      <h3 id="d-offline" class="h-inline">打不開時</h3>
       <p class="small muted">工具要從網路載入 Pyodide。離線時可以直接在電腦上跑同一份程式：</p>
       <pre><code>cd python-team-split
 python -m volleysplit split data/sample_signups.csv \
@@ -144,7 +145,7 @@ python -m volleysplit split data/sample_signups.csv \
       <figcaption>Gemini Canvas 版的分隊結果頁。點圖片可開啟。</figcaption>
     </figure>
     <div class="card">
-      <h3 class="h-inline">報名平台（Gemini Canvas 版）</h3>
+      <h3 id="d-gemini" class="h-inline">報名平台（Gemini Canvas 版）</h3>
       <p class="small muted">同一套想法換成一般球友會看到的報名畫面：首頁、我的檔案、報名、分隊結果、球館五個分頁。版面由 Google Gemini 的 Canvas 依我寫的需求產生，數據沿用本專題的模擬結果。</p>
       <ol class="small">
         <li>「我的檔案」切到 P05：一局都沒打，估計只能先用自報程度，區間很寬。</li>
@@ -156,13 +157,13 @@ python -m volleysplit split data/sample_signups.csv \
     </div>
   </div>
 
-  <h3>報名到分隊，資料怎麼流動</h3>
+  <h3 id="d-flow">報名到分隊，資料怎麼流動</h3>
   <figure class="card" style="margin-bottom:24px">
     <a href="docs/diagrams/04_signup_sequence.png"><img src="docs/diagrams/04_signup_sequence.png" alt="時序圖：球員報名後，平台向 R 評分模型查實力與區間，Python 算達標機率 P；P 至少 0.8 放行、介於 0.2 和 0.8 給試打名額、至多 0.2 擋下。開場前名單送去分隊，比分回傳後評分每局更新、每晚批次重估。" loading="lazy"></a>
     <figcaption>平台示範背後的步驟。放行、試打、擋下的界線（0.8、0.2）和網頁裡用的一樣。原始碼：<a href="docs/diagrams/04_signup_sequence.mmd">04_signup_sequence.mmd</a>。</figcaption>
   </figure>
 
-  <h3>查一位球員（單館模擬）</h3>
+  <h3 id="d-player">查一位球員（單館模擬）</h3>
   <div class="card">
     <div class="picker"><label for="player-select">球員</label><select id="player-select"></select><span class="small muted" id="player-sub"></span></div>
     <div class="stat-row" id="player-stats"></div>
@@ -180,7 +181,7 @@ python -m volleysplit split data/sample_signups.csv \
     </div>
   </div>
 
-  <h3>測試摘要</h3>
+  <h3 id="d-tests">測試摘要</h3>
   <div class="table-wrap">
     <table>
       <thead><tr><th>測什麼</th><th>怎麼測</th><th>結果</th></tr></thead>
@@ -397,7 +398,7 @@ python -m volleysplit split data/sample_signups.csv \
       <h3>7　支持分析</h3>
       <p>這些分析用來解釋主結果，不另外宣稱「通過」。全部是模擬結果。</p>
 
-      <h4>自報程度準不準？</h4>
+      <h4 id="q-selfreport">自報程度準不準？</h4>
       <div class="grid g2">
         <figure class="card">
           <img src="self-report-bias/figures/fig1_crosstab.png" alt="熱圖：自報級對比賽估出的官方級，對角線以上（自報較高）占 53%，以下占 25%。" loading="lazy">
@@ -417,7 +418,7 @@ python -m volleysplit split data/sample_signups.csv \
         </div>
       </div>
 
-      <h4>「一級」要多寬？級距的依據</h4>
+      <h4 id="q-levelwidth">「一級」要多寬？級距的依據</h4>
       <div class="grid g2">
         <figure class="card">
           <img src="self-report-bias/figures/fig6_cut_sensitivity.png" alt="點圖：一級寬度從德甲最小到最大值，以及舊版百分位切點，自報平均高出的級數都在 0.5 到 0.6 之間。" loading="lazy">
@@ -437,7 +438,7 @@ python -m volleysplit split data/sample_signups.csv \
         </div>
       </div>
 
-      <h4>跨館能不能用同一把尺？</h4>
+      <h4 id="q-crossvenue">跨館能不能用同一把尺？</h4>
       <div class="grid g2">
         <figure class="card">
           <img src="r-rating-model/figures/platform-bridge-plot-1.png" alt="折線圖：跑館比例從 0% 到 20% 時，三種模型的跨館排名相關與 95% 區間涵蓋率。" loading="lazy">
@@ -452,7 +453,7 @@ python -m volleysplit split data/sample_signups.csv \
         </div>
       </div>
 
-      <h4>新人要打幾局才可信？怎麼排比賽最快？</h4>
+      <h4 id="q-newcomer">新人要打幾局才可信？怎麼排比賽最快？</h4>
       <div class="grid g2">
         <figure class="card">
           <div class="chart" id="chart-placement"></div>
@@ -470,7 +471,7 @@ python -m volleysplit split data/sample_signups.csv \
         </div>
       </div>
 
-      <h4>報名門檻要設多嚴？</h4>
+      <h4 id="q-threshold">報名門檻要設多嚴？</h4>
       <div class="grid g2">
         <figure class="card">
           <img src="python-team-split/figures/q5_tradeoff.png" alt="誤放率與正確放行率的取捨圖，標出幾個門檻位置。" loading="lazy">
@@ -486,7 +487,7 @@ python -m volleysplit split data/sample_signups.csv \
         </div>
       </div>
 
-      <h4>真實球館要試幾晚才看得出差異？</h4>
+      <h4 id="q-power">真實球館要試幾晚才看得出差異？</h4>
       <div class="grid g2">
         <figure class="card">
           <img src="python-team-split/figures/q6_power.png" alt="檢定力曲線：每組晚數增加時，評分分隊對隨機與對自報蛇形的檢定力。" loading="lazy">
@@ -557,7 +558,7 @@ python -m volleysplit split data/sample_signups.csv \
     <h2 id="h-code">程式與資料</h2>
     <p>所有隨機過程都有固定種子。11/26 在乾淨環境實測：60 項測試通過，兩個模擬器重跑的輸出逐位元相同。</p>
   </div>
-  <h3>資料來源與授權</h3>
+  <h3 id="c-data">資料來源與授權</h3>
   <div class="table-wrap">
     <table>
       <thead><tr><th>編號</th><th>資料</th><th class="num">規模</th><th>來源與授權</th><th>用途</th></tr></thead>
@@ -570,7 +571,7 @@ python -m volleysplit split data/sample_signups.csv \
   </div>
   <p class="small">欄位說明（資料字典）：<a href="volley-sim/README.md">volley-sim/README.md</a></p>
 
-  <h3>程式</h3>
+  <h3 id="c-code">程式</h3>
   <div class="table-wrap">
     <table>
       <thead><tr><th>資料夾</th><th>語言</th><th>做什麼</th><th>測試與環境</th></tr></thead>
@@ -583,7 +584,7 @@ python -m volleysplit split data/sample_signups.csv \
       </tbody>
     </table>
   </div>
-  <h3>重跑主要結果</h3>
+  <h3 id="c-rerun">重跑主要結果</h3>
   <pre><code>pip install -r requirements.txt
 cd volley-sim && python platform_sim.py && python volley_sim.py && cd ..
 cd python-team-split && python -m volleysplit simulate --reps 1000 && python -m pytest -q && cd ..
@@ -597,7 +598,7 @@ cd r-rating-model && Rscript analysis/06_platform_python.R && Rscript analysis/0
     <h2 id="h-ai">AI 協作</h2>
     <p>我用 Claude（claude.ai 專案，同時開好幾條工作線）。每個重要決定都記下 AI 的建議、我採用或不採用的理由，以及對應的檔案。</p>
   </div>
-  <h3>工具與流程</h3>
+  <h3 id="a-tools">工具與流程</h3>
   <figure class="card">
     <a href="docs/diagrams/01_ai_workflow.png"><img src="docs/diagrams/01_ai_workflow.png" alt="AI 協作流程圖：Define、Plan、Review、Code、Test、Reflect 六個階段，每階段有 AI 的產出、決策點、我的決定和產出物；Test 階段有三次測試失敗後回到實作修正。" loading="lazy"></a>
     <figcaption>六個階段裡 AI 做什麼、我在哪裡做決定、每階段留下什麼。菱形是真的發生過的分岔，橘色虛線框是測試沒過、回頭修正的三次紀錄。用 Mermaid 畫，原始碼：<a href="docs/diagrams/01_ai_workflow.mmd">01_ai_workflow.mmd</a>。點圖可放大。</figcaption>
@@ -611,7 +612,7 @@ cd r-rating-model && Rscript analysis/06_platform_python.R && Rscript analysis/0
       </ul>
     </div>
   </div>
-  <h3>關鍵決策</h3>
+  <h3 id="a-decisions">關鍵決策</h3>
   <div class="table-wrap">
     <table>
       <thead><tr><th>AI 的建議</th><th>我的判斷</th><th>影響</th></tr></thead>
@@ -625,7 +626,7 @@ cd r-rating-model && Rscript analysis/06_platform_python.R && Rscript analysis/0
       </tbody>
     </table>
   </div>
-  <h3>證據檔</h3>
+  <h3 id="a-evidence">證據檔</h3>
   <div class="grid g3">
     <a class="card tight" href="ai-skill/skills/balance-teams/SKILL.md"><h4>AI skill：balance-teams</h4><p class="small muted">分隊平衡檢核；跑 5 次，含髒資料和人數不足兩個邊界案例。</p></a>
     <a class="card tight" href="ai-skill/docs/skill-run-log.md"><h4>Skill 執行與錯誤修正</h4><p class="small muted">測試中發現報告人數和檔案列數不一致，已修正。</p></a>
@@ -650,7 +651,7 @@ cd r-rating-model && Rscript analysis/06_platform_python.R && Rscript analysis/0
     </table>
   </div>
 
-  <h2 class="h-block" style="margin-top:32px">合作歷程</h2>
+  <h2 id="t-history" class="h-block" style="margin-top:32px">合作歷程</h2>
   <figure class="card" style="margin-bottom:16px">
     <a href="docs/diagrams/06_schedule_gantt.png"><img src="docs/diagrams/06_schedule_gantt.png" alt="時程甘特圖：上排是課程期限（11/19 提案到 12/27 個人反思），中間是已完成的工作，下排是進行中與待做的工作。" loading="lazy"></a>
     <figcaption>時程：課程期限、已完成和還要做的事（12/03 更新）。原始碼：<a href="docs/diagrams/06_schedule_gantt.mmd">06_schedule_gantt.mmd</a>。</figcaption>
@@ -668,7 +669,7 @@ cd r-rating-model && Rscript analysis/06_platform_python.R && Rscript analysis/0
       </tbody>
     </table>
   </div>
-  <h3>還沒完成的事</h3>
+  <h3 id="t-todo">還沒完成的事</h3>
   <ul class="small">
     <li>確認性試驗（新種子重跑 1,000 次），12/18。</li>
     <li>書面報告、簡報、影片與字幕。</li>
@@ -693,7 +694,7 @@ cd r-rating-model && Rscript analysis/06_platform_python.R && Rscript analysis/0
     <li><span>R 單館版報告</span><span><a href="r-rating-model/report.html">HTML</a></span></li>
   </ul>
 
-  <h2 class="h-block" style="margin-top:32px">公開與引用</h2>
+  <h2 id="m-cite" class="h-block" style="margin-top:32px">公開與引用</h2>
   <div class="grid g2">
     <div class="card">
       <h4>引用與授權</h4>
@@ -715,7 +716,7 @@ cd r-rating-model && Rscript analysis/06_platform_python.R && Rscript analysis/0
       </ul>
     </div>
   </div>
-  <h3>公開範圍與已知問題</h3>
+  <h3 id="m-scope">公開範圍與已知問題</h3>
   <ul>
     <li>網站、程式與模擬資料全部公開，不含任何真實球員個資。模擬球員一律用代號。</li>
     <li>真實平台的個資設計寫在報告：跨館累積紀錄要球員同意、評分不公開排名、只對球館顯示「是否達門檻」。</li>
@@ -734,5 +735,6 @@ cd r-rating-model && Rscript analysis/06_platform_python.R && Rscript analysis/0
 <script src="assets/data.js"></script>
 <script src="assets/results.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/guide-bot.js" data-base=""></script>
 </body>
 </html>
