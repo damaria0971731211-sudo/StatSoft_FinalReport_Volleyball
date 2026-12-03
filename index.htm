@@ -66,7 +66,7 @@
       <p>沒有真實野場紀錄，所以我用德甲 6,330 局比分驗證模型，再用 4 家模擬球館、150 位模擬球員回答主問題。預試結果：評分和真實實力的排序相關比自報高 <span data-r="sp_diff_reps_short">0.19</span>；用評分分隊，每局平均分差少 0.22 分，方向對，但還沒有穩穩超過 0.2 分的門檻。限制是球員資料都是模擬的，上線前要用試打資料重新校準。</p>
     </div>
     <figure class="card">
-      <h3 class="fig-title">兩項事先訂好的門檻，目前一項過、一項卡在邊緣</h3>
+      <h3 id="k-gate" class="fig-title">兩項事先訂好的門檻，目前一項過、一項卡在邊緣</h3>
       <div class="chart" id="chart-gate"></div>
       <figcaption>點是預試估計，橫線是 95% 區間，虛線是 11/26 事先訂的門檻。整條橫線都在門檻的「達標」那一側才算過。① 用 30 份模擬資料；② 用 1,000 晚配對模擬。</figcaption>
     </figure>
@@ -77,14 +77,14 @@
     <p class="small">門檻在看結果前就訂好（2026-11-26）：① 評分和真實實力的 <span class="term" tabindex="0" data-def="把兩組數字各自排名次，再看名次一不一致。1 代表名次完全相同，0 代表無關。">Spearman 相關</span>比自報至少高 0.05；② 用評分分隊，每局平均分差比用自報分隊至少少 0.2 分。正式判定用沒用過的新種子重跑 1,000 次（第 k 次種子 20261218000＋k）。</p>
   </div>
 
-  <h3>三個痛點</h3>
+  <h3 id="k-pain">三個痛點</h3>
   <div class="grid g3">
     <div class="card tight"><h4>實力不均</h4><p class="small muted">政大野場一晚約 4 到 6 隊、每隊 4 到 6 人。強的人集中在同一隊，比賽就一面倒。</p></div>
     <div class="card tight"><h4>自報不準</h4><p class="small muted">校外球館大多讓人自己選級別。有人報高、有人報低，同場的人都打得不舒服。</p></div>
     <div class="card tight"><h4>紀錄不互通</h4><p class="small muted">在 A 館打過的紀錄到 B 館不算，而且各館說的「中級」也不一樣。</p></div>
   </div>
 
-  <h3>怎麼看這個網站</h3>
+  <h3 id="k-howto">怎麼看這個網站</h3>
   <div class="grid g3 navcards">
     <a class="card" href="#demo"><span class="num">3 分鐘</span><h4>直接玩</h4><p>打開報名平台，切換示範球員，看他的估計程度和區間，再試著報名有門檻的宵夜場。</p></a>
     <a class="card" href="#analysis"><span class="num">10 分鐘</span><h4>看統計怎麼做</h4><p>模型、主結果、和 Elo 等現成方法的比較，以及我怎麼檢查模型有沒有問題。</p></a>
@@ -289,7 +289,7 @@ python -m volleysplit split data/sample_signups.csv \
         <p>誤放對應型一錯誤（H0 為真卻宣稱成立），誤擋對應型二錯誤。</p>
       </details>
 
-      <h4>指標 ②：三種分隊方法的比較</h4>
+      <h4 id="k-methods">指標 ②：三種分隊方法的比較</h4>
       <div class="card">
         <div class="legend" aria-hidden="true"><span><i style="background:var(--series-1)"></i>隨機</span><span><i style="background:var(--series-2)"></i>自報程度蛇形</span><span><i style="background:var(--series-3)"></i>評分最佳化</span></div>
         <div class="grid g3" id="chart-methods"></div>
@@ -314,7 +314,7 @@ python -m volleysplit split data/sample_signups.csv \
       <h3>5　和現成評分方法比：Elo、Glicko 都比不上</h3>
       <p>如果直接拿西洋棋、電競在用的 Elo 或 Glicko 就好，何必自己做模型？我在 30 份模擬資料上比較排序準確度，本專題的模型平均排得最準。最接近的是「Elo 每球版＋自報當起點」，平均還差 <span data-r="b3_best_gap">0.06</span>；在 <span data-r="b3_wins">28／30</span> 份資料裡，本專題都排得比它準。</p>
       <figure class="card">
-        <h4 class="fig-title">排序準確度（和真實實力的 Spearman 相關）</h4>
+        <h4 id="k-rankfig" class="fig-title">排序準確度（和真實實力的 Spearman 相關）</h4>
         <div class="chart" id="chart-baseline"></div>
         <figcaption>30 份模擬資料的平均和 95% 區間。橘色是本專題的兩個版本，灰色是只看自報。沒有用自報當起點的 Elo、Glicko 甚至比只看自報還差：8 週的比賽量，不夠讓它們從零學出每個人的程度。</figcaption>
       </figure>
@@ -337,7 +337,7 @@ python -m volleysplit split data/sample_signups.csv \
     <section class="sub" id="s-checks">
       <h3>6　模型檢查：哪些部分有用、機率準不準、假設對不對</h3>
 
-      <h4>6.1　每個部分各帶來多少預測力</h4>
+      <h4 id="k-ablation">6.1　每個部分各帶來多少預測力</h4>
       <p>把模型拆成四個版本，用沒看過的晚上來比預測。比分是最主要的資訊來源；自報當起點再幫一點；球館效果在這份模擬資料裡沒有額外幫助。</p>
       <figure class="card">
         <div class="chart" id="chart-ablation"></div>
@@ -348,7 +348,7 @@ python -m volleysplit split data/sample_signups.csv \
         <p>M3 和 M4 幾乎一樣（差 <span data-r="b4_m3">0.03（−0.02～0.07）</span>），和第 7 節「跨館」的結果一致：這份模擬資料的自報本來就用全台同一把尺，自報已經替各館對齊。R 自己的模擬（各館各自分級）裡，球館效果就很重要。這是不利結果，照實列出。程式：<code>analysis/09_model_checks.R</code>。</p>
       </details>
 
-      <h4>6.2　機率準不準（校準）</h4>
+      <h4 id="k-calib">6.2　機率準不準（校準）</h4>
       <p>報名門檻靠的是「這個人達標的機率」，所以機率本身要準。模型說 80% 的事，實際上也要發生大約 80%。檢查結果是準的：模型說「實力高於平均的機率 ≥ 0.8」的人，實際上有 <span data-r="b2_hit">94%</span> 真的高於平均（模型平均給 <span data-r="b2_mean">94%</span>）。</p>
       <figure class="card">
         <div class="chart" id="chart-calib"></div>
@@ -359,14 +359,14 @@ python -m volleysplit split data/sample_signups.csv \
         <p>95% 區間涵蓋真實實力的比例是 <span data-r="b2_cov">98%</span>，比 95% 稍高，偏保守。原因見下面的後驗預測檢查。</p>
       </details>
 
-      <h4>6.3　近似算法可靠嗎（完整貝氏 HMC）</h4>
+      <h4 id="k-hmc">6.3　近似算法可靠嗎（完整貝氏 HMC）</h4>
       <p>平台模型為了算得快，用了近似方法。我另外用 R 自己寫 Hamiltonian Monte Carlo，跑完整貝氏當對照。兩者的實力估計相關 <span data-r="b5_cor">0.998</span>，區間寬度差不到 <span data-r="b5_sd">3%</span>，所以近似方法夠用。唯一差比較多的是「各館平均實力的差異」σv：只有 4 家球館，資料很少，完整貝氏的區間是 <span data-r="b5_sv">0.19～1.34</span>，近似方法只給一個點估計 0.35，低估了這個不確定性。</p>
       <details class="stat-detail"><summary>統計細節：HMC 設定與診斷</summary>
         <p>σ、σv 也當未知數抽樣，先驗是半常態(0, 1)。leapfrog 每次 10 到 20 步，質量矩陣用 Laplace 後驗變異數，暖身期用對偶平均把接受率調到 0.8。4 條鏈各 1,000 次暖身、4,000 次抽樣。梯度先用數值微分驗證過。</p>
         <p>診斷：<span data-r="b5_diag">最大 split R-hat 與最小有效樣本數待更新</span>。程式：<code>analysis/10_mcmc_ppc.R</code>。</p>
       </details>
 
-      <h4>6.4　「每一球獨立」這個假設對嗎（後驗預測檢查）</h4>
+      <h4 id="k-ppc">6.4　「每一球獨立」這個假設對嗎（後驗預測檢查）</h4>
       <p>用模型重新「打一次」每一局，看生出來的比分像不像真的。德甲真實資料給出一個清楚的結果：<b>真實比賽比模型以為的更接近</b>。模型預期平均分差 <span data-r="b5_bl_rep">6.36</span> 分，實際只有 <span data-r="b5_bl_obs">5.77</span> 分；懸殊局（差 10 分以上）模型預期 <span data-r="b5_bl_blow_rep">21%</span>，實際 <span data-r="b5_bl_blow_obs">15%</span>。</p>
       <div class="table-wrap"><table id="table-ppc"><thead><tr><th>統計量</th><th class="num">德甲實際</th><th>模型重打（95% 範圍）</th><th class="num">4 館模擬實際</th><th>模型重打（95% 範圍）</th></tr></thead><tbody></tbody></table></div>
       <details class="stat-detail"><summary>統計細節：為什麼比分會比較接近，對結論有什麼影響</summary>
@@ -500,7 +500,7 @@ python -m volleysplit split data/sample_signups.csv \
           <p class="small muted">攻擊效率 =（得分 − 失誤 − 被攔）÷ 攻擊次數。區間假設每次攻擊獨立，同一人的攻擊其實相關，真正的區間會更寬。</p>
         </div>
       </div>
-      <h4>同隊次數最多的組合</h4>
+      <h4 id="k-toppairs">同隊次數最多的組合</h4>
       <div class="table-wrap"><table id="toppairs-table"><thead><tr><th>組合</th><th class="num">同隊局數</th></tr></thead><tbody></tbody></table></div>
     </section>
 
@@ -689,7 +689,7 @@ cd r-rating-model && Rscript analysis/06_platform_python.R && Rscript analysis/0
       </ul>
     </div>
     <div class="card">
-      <h4>方法文獻</h4>
+      <h4 id="m-refs">方法文獻</h4>
       <ul class="small">
         <li>Berger, R. L. (1982). Multiparameter hypothesis testing and acceptance sampling. <i>Technometrics</i>.</li>
         <li>Glickman, M. E. (1999). Parameter estimation in large dynamic paired comparison experiments. <i>JRSS C</i>.</li>
