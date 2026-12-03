@@ -22,6 +22,7 @@
     <nav class="header-links" aria-label="外部連結">
       <a href="https://github.com/damaria0971731211-sudo/StatSoft_FinalReport_Volleyball">GitHub repo</a>
       <a href="platform/index.html">平台示範</a>
+      <a href="platform/gemini/index.html">報名平台</a>
     </nav>
   </div>
 </header>
@@ -95,7 +96,7 @@
 <section class="panel" id="p-demo" aria-labelledby="h-demo">
   <div class="panel-head">
     <h2 id="h-demo">作品展示</h2>
-    <p>兩個可以操作的原型：平台示範（個人檔案、報名、分隊）和瀏覽器分隊工具。資料全部是模擬的。</p>
+    <p>三個可以操作的原型：平台示範（個人檔案、報名、分隊）、瀏覽器分隊工具，以及用 Gemini Canvas 做的報名平台。資料全部是模擬的。</p>
   </div>
 
   <div class="grid g2">
@@ -134,6 +135,24 @@
 python -m volleysplit split data/sample_signups.csv \
   --ratings data/sample_ratings.csv</code></pre>
       <p class="small muted">固定示例的輸出在 <a href="python-team-split/results/demo_night.json">results/demo_night.json</a>。</p>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <figure class="card">
+      <a href="platform/gemini/index.html"><img src="assets/img/platform_gemini.png" alt="Gemini Canvas 版報名平台的分隊結果頁：12 人依估計程度分成 3 隊，下方對照只用自報程度分隊的差距。" loading="lazy"></a>
+      <figcaption>Gemini Canvas 版的分隊結果頁。點圖片可開啟。</figcaption>
+    </figure>
+    <div class="card">
+      <h3 class="h-inline">報名平台（Gemini Canvas 版）</h3>
+      <p class="small muted">同一套想法換成一般球友會看到的報名畫面：首頁、我的檔案、報名、分隊結果、球館五個分頁。版面由 Google Gemini 的 Canvas 依我寫的需求產生，數據沿用本專題的模擬結果。</p>
+      <ol class="small">
+        <li>「我的檔案」切到 P05：一局都沒打，估計只能先用自報程度，區間很寬。</li>
+        <li>「報名」選宵夜場（門檻 0.4）：P05 達標機率約 15%，系統建議改報晚餐場。</li>
+        <li>「分隊結果」：依估計分隊，三隊平均最多差 0.106；只看自報分隊則差 0.252。</li>
+      </ol>
+      <p><a class="btn" href="platform/gemini/index.html">開啟報名平台</a></p>
+      <p class="small muted">提示詞與產出過程記錄在 <a href="ai-log/2026-12-03_gemini_canvas.md">ai-log/2026-12-03_gemini_canvas.md</a>。</p>
     </div>
   </div>
 

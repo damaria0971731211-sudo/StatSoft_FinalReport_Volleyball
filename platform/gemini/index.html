@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>排球野場報名平台｜政大體育館</title>
+  <!-- 載入 Noto Sans TC 字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       設計變數與基礎重置
+       ========================================================= */
+    :root {
+      --primary: #0f2a47;
+      --primary-light: #1b3f66;
+      --primary-soft: #eaf0f6;
+      --accent: #e8590c;
+      --accent-hover: #cf4d08;
+      --accent-soft: #fff3eb;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --success-bg: #ecfdf5;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 10px rgba(15, 42, 71, 0.06);
+      --header-h: 64px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      padding-top: var(--header-h);
+      padding-bottom: 48px;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================
+       上方固定導覽列與分頁
+       ========================================================= */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 12px rgba(15, 42, 71, 0.18);
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 400;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.78);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding: 0 14px;
+      height: 100%;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.18s ease, background-color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-tab.active {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .nav-tab.active::after {
+      content: '';
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 0;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 3px 3px 0 0;
+    }
+
+    /* =========================================================
+       主容器與頁面切換
+       ========================================================= */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 0;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================
+       通用元件：卡片、按鈕、標籤、提示框
+       ========================================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.3;
+    }
+
+    .section-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-navy {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-navy:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border-color: #cbd5e1;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 0.85rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .badge-navy {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge-success {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge-warning {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .badge-muted {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .notice-warning {
+      background: var(--warning-bg);
+      border: 1px solid #fde68a;
+      color: #92400e;
+    }
+
+    .notice-success {
+      background: var(--success-bg);
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+
+    .notice-info {
+      background: var(--primary-soft);
+      border: 1px solid #cbd5e1;
+      color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    /* =========================================================
+       分頁 1：首頁
+       ========================================================= */
+    .hero-card {
+      background: linear-gradient(135deg, var(--primary) 0%, #173a5e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .hero-sub {
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 640px;
+      margin-bottom: 22px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-hero-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-hero-secondary:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .session-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .session-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .session-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .session-time {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .session-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .meta-item-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .meta-item-val {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .progress-bar-wrap {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-bar-fill.accent {
+      background: var(--accent);
+    }
+
+    .info-strip {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .info-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .info-step-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .info-step-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .info-step-text {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       分頁 2：我的檔案
+       ========================================================= */
+    .player-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      gap: 4px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 42, 71, 0.2);
+    }
+
+    .select-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .select-inline select,
+    .form-control {
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .select-inline select:focus,
+    .form-control:focus {
+      border-color: var(--primary);
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .stat-val {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .ci-chart-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px 16px 12px;
+      margin: 16px 0;
+    }
+
+    .ci-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* =========================================================
+       分頁 3：報名
+       ========================================================= */
+    .session-select-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .session-select-card:hover {
+      border-color: #94a3b8;
+    }
+
+    .session-select-card.selected {
+      border-color: var(--accent);
+      background: #fffaf6;
+      box-shadow: 0 0 0 3px rgba(232, 89, 12, 0.12);
+    }
+
+    .prob-card {
+      margin-top: 18px;
+      margin-bottom: 18px;
+    }
+
+    .prob-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .prob-big {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .prob-big.pass {
+      color: var(--success);
+    }
+
+    .prob-big.warn {
+      color: var(--accent);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .form-group .form-control {
+      width: 100%;
+    }
+
+    /* =========================================================
+       分頁 4：分隊結果
+       ========================================================= */
+    .team-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .team-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .team-name {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .team-avg {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      font-size: 0.88rem;
+    }
+
+    .player-row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .player-id {
+      font-weight: 700;
+      color: var(--primary);
+      min-width: 34px;
+    }
+
+    .player-score {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .compare-metric {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .compare-spread {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .mini-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+
+    .mini-bar-label {
+      width: 46px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .mini-bar-track {
+      flex: 1;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-bar-val {
+      width: 56px;
+      text-align: right;
+      font-weight: 600;
+    }
+
+    /* =========================================================
+       分頁 5：球館
+       ========================================================= */
+    .venue-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .venue-table th,
+    .venue-table td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .venue-table th {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: #f8fafc;
+    }
+
+    .venue-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* =========================================================
+       Toast 訊息提示
+       ========================================================= */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 8px 24px rgba(15, 42, 71, 0.25);
+      font-size: 0.9rem;
+      font-weight: 500;
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      max-width: calc(100vw - 40px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================================
+       手機版 RWD 排版
+       ========================================================= */
+    @media (max-width: 768px) {
+      :root {
+        --header-h: 104px;
+      }
+
+      .topbar-inner {
+        height: auto;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px 12px 0;
+        gap: 6px;
+      }
+
+      .brand {
+        padding: 0 4px;
+      }
+
+      .nav-tabs {
+        width: 100%;
+        justify-content: space-between;
+        gap: 0;
+        height: 44px;
+      }
+
+      .nav-tab {
+        flex: 1;
+        padding: 0 4px;
+        font-size: 0.84rem;
+        text-align: center;
+      }
+
+      .nav-tab.active::after {
+        left: 6px;
+        right: 6px;
+      }
+
+      .container {
+        padding: 20px 14px 0;
+      }
+
+      .hero-card {
+        padding: 22px 18px;
+      }
+
+      .hero-title {
+        font-size: 1.4rem;
+      }
+
+      .grid-2,
+      .grid-3,
+      .info-strip,
+      .profile-stats,
+      .form-grid,
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .toast {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================
+       上方固定導覽列
+       ========================================================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="回到首頁">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- 簡潔排球 SVG 圖示 -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 2a14.5 14.5 0 0 0 0 20"></path>
+            <path d="M2 12a14.5 14.5 0 0 0 20 0"></path>
+            <path d="M4.9 6.5a14.5 14.5 0 0 1 14.2 11"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">政大排球野場</div>
+          <div class="brand-sub">跨館程度估計與自動分隊</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="主分頁導覽">
+        <button class="nav-tab active" data-tab="home">首頁</button>
+        <button class="nav-tab" data-tab="profile">我的檔案</button>
+        <button class="nav-tab" data-tab="register">報名</button>
+        <button class="nav-tab" data-tab="teams">分隊結果</button>
+        <button class="nav-tab" data-tab="venues">球館</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- =======================================================
+         分頁 1：首頁
+         ======================================================= -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="hero-card">
+        <span class="hero-tag">政大體育館・野場報名系統</span>
+        <h1 class="hero-title">用打球紀錄估出實際程度，讓每一場野場分隊更平均</h1>
+        <p class="hero-sub">
+          累積各球館出賽紀錄，以統計模型估計個人程度與信賴區間；開團可依門檻審核，報名截止後自動分隊。
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-goto="register">報名今晚的場</button>
+          <button class="btn btn-hero-secondary" data-goto="profile">看我的程度</button>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">今晚場次（政大體育館）</h2>
+          <p class="section-desc">每晚 4～6 隊，每隊 4～6 人，依隊伍數量打 15 分或 20 分制。</p>
+        </div>
+        <span class="badge badge-navy">今日開放報名中</span>
+      </div>
+
+      <div class="grid-2" id="homeSessionsGrid">
+        <!-- 由 JavaScript 動態渲染今晚兩場次卡片 -->
+      </div>
+
+      <div class="info-strip">
+        <div class="info-step">
+          <div class="info-step-num">01 跨館累積</div>
+          <div class="info-step-title">同一份球員檔案</div>
+          <div class="info-step-text">在不同球館打的場次都計入同一份檔案，並自動校正各館強度差異。</div>
+        </div>
+        <div class="info-step">
+          <div class="info-step-num">02 門檻檢核</div>
+          <div class="info-step-title">以達標機率判斷</div>
+          <div class="info-step-text">不只看自報程度，改以估計值與不確定性計算達標機率，減少誤報。</div>
+        </div>
+        <div class="info-step">
+          <div class="info-step-num">03 自動分隊</div>
+          <div class="info-step-title">截止後蛇形配對</div>
+          <div class="info-step-text">依估計程度蛇形分隊並兼顧各隊舉球配置，開打前直接看分隊名單。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         分頁 2：我的檔案
+         ======================================================= -->
+    <section id="tab-profile" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">我的球員檔案</h2>
+          <p class="section-desc">比對自報程度與系統估計值，局數越多，95% 信賴區間越窄。</p>
+        </div>
+      </div>
+
+      <!-- 示範球員切換列 -->
+      <div class="player-switcher">
+        <div class="segmented" role="group" aria-label="示範球員快速切換">
+          <button class="seg-btn active" data-demo-player="P05">示範 A：P05（自報中階・0 局）</button>
+          <button class="seg-btn" data-demo-player="P01">示範 B：P01（自報校隊級・24 局）</button>
+        </div>
+        <div class="select-inline">
+          <label for="profilePlayerSelect">查看其他球員：</label>
+          <select id="profilePlayerSelect"></select>
+        </div>
+      </div>
+
+      <!-- 關鍵數據卡 -->
+      <div class="profile-stats" id="profileStats">
+        <!-- 由 JS 渲染 -->
+      </div>
+
+      <!-- 程度估計與 95% 區間圖 -->
+      <div class="card">
+        <div class="section-header" style="margin-bottom: 8px;">
+          <div>
+            <h3 style="font-size: 1.06rem; color: var(--primary);">系統估計程度與 95% 信賴區間</h3>
+            <p class="section-desc" id="profileIntervalDesc"></p>
+          </div>
+          <span class="badge badge-navy" id="profilePositionBadge"></span>
+        </div>
+
+        <div class="ci-chart-box">
+          <svg id="profileCiSvg" class="ci-svg" viewBox="0 0 680 128" role="img" aria-label="球員程度 95% 信賴區間橫向圖"></svg>
+        </div>
+
+        <div id="profileWarningSlot"></div>
+
+        <div style="margin-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+          <span style="font-size: 0.84rem; color: var(--text-muted);">
+            公式：標準誤 SE = 0.6 / √(1 + 局數 × 0.044)，95% 區間 = 估計值 ± 1.96 × SE
+          </span>
+          <button class="btn btn-primary btn-sm" data-goto="register">以此身分前往報名</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         分頁 3：報名
+         ======================================================= -->
+    <section id="tab-register" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">場次報名</h2>
+          <p class="section-desc">選擇今晚場次，系統會依你的估計程度與區間計算達標機率。</p>
+        </div>
+        <div class="select-inline">
+          <label for="regPlayerSelect">目前檢視球員：</label>
+          <select id="regPlayerSelect"></select>
+        </div>
+      </div>
+
+      <!-- 選擇場次 -->
+      <div class="grid-2" id="regSessionsGrid">
+        <!-- 由 JS 渲染兩個可點選場次 -->
+      </div>
+
+      <!-- 達標機率判斷結果 -->
+      <div class="card prob-card" id="regProbBox">
+        <!-- 由 JS 渲染 -->
+      </div>
+
+      <!-- 報名表單 -->
+      <div class="card">
+        <h3 style="font-size: 1.06rem; color: var(--primary); margin-bottom: 14px;">填寫報名資料</h3>
+        <form id="registerForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="regName">姓名／暱稱</label>
+              <input type="text" id="regName" class="form-control" placeholder="例如：王小明 或 P05" required />
+            </div>
+            <div class="form-group">
+              <label for="regPosition">場上位置</label>
+              <select id="regPosition" class="form-control">
+                <option value="舉球">舉球</option>
+                <option value="攻擊">攻擊</option>
+                <option value="自由">自由</option>
+                <option value="不限">不限</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+            <span style="font-size: 0.85rem; color: var(--text-muted);" id="regFormHint"></span>
+            <button type="submit" class="btn btn-primary" id="regSubmitBtn">送出報名</button>
+          </div>
+        </form>
+
+        <div id="regSuccessArea" style="margin-top: 16px; display: none;"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         分頁 4：分隊結果
+         ======================================================= -->
+    <section id="tab-teams" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">自動分隊結果（12 人分 3 隊）</h2>
+          <p class="section-desc">依系統估計程度蛇形分配，並確保每隊至少一位舉球。</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span class="badge badge-muted tabular" id="draftRoundBadge">第 1 次分隊</span>
+          <button class="btn btn-navy btn-sm" id="redraftBtn">重新分隊</button>
+        </div>
+      </div>
+
+      <!-- 三隊名單 -->
+      <div class="grid-3" id="teamsGrid">
+        <!-- 由 JS 渲染 A / B / C 隊 -->
+      </div>
+
+      <!-- 並排比較：系統估計分隊 vs 只用自報程度分隊 -->
+      <div class="compare-grid" id="compareGrid">
+        <!-- 由 JS 渲染比較卡片 -->
+      </div>
+    </section>
+
+    <!-- =======================================================
+         分頁 5：球館
+         ======================================================= -->
+    <section id="tab-venues" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">球館差異校正（V1～V5）</h2>
+          <p class="section-desc">校正「同樣程度的球員在不同球館看起來不一樣」的場館效果，讓跨館紀錄能在同一把尺上比較。</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 18px;">
+        <h3 style="font-size: 1.05rem; color: var(--primary); margin-bottom: 4px;">各球館估計效果與 95% 信賴區間</h3>
+        <p class="section-desc" style="margin-bottom: 14px;">
+          正值代表該球館整體對戰強度或得分難度略高於平均，負值代表略低於平均；橫線為 95% 信賴區間，虛線為 0 基準線。
+        </p>
+        <div class="ci-chart-box" style="margin: 0;">
+          <svg id="venueForestSvg" class="ci-svg" viewBox="0 0 680 270" role="img" aria-label="五個球館 V1 至 V5 的館別效果與 95% 信賴區間圖"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size: 1.05rem; color: var(--primary); margin-bottom: 12px;">球館校正參數一覽</h3>
+        <div style="overflow-x: auto;">
+          <table class="venue-table">
+            <thead>
+              <tr>
+                <th>球館代號</th>
+                <th>場館名稱（示範）</th>
+                <th>館別效果估計</th>
+                <th>95% 信賴區間</th>
+                <th>校正說明</th>
+              </tr>
+            </thead>
+            <tbody id="venueTableBody">
+              <!-- 由 JS 渲染 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 輕量提示條 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================
+       1. 靜態資料定義（球員、程度對照、場次、球館）
+       ========================================================= */
+    const LEVEL_NAMES = {
+      1: '新手',
+      2: '初階',
+      3: '中階',
+      4: '中高階',
+      5: '校隊級'
+    };
+
+    // 題目指定之 12 位球員資料（外加合理的跨館數供檔案頁展示）
+    const PLAYERS = [
+      { id: 'P01', selfLevel: 5, position: '舉球', est:  1.666, games: 24, venuesVisited: 4 },
+      { id: 'P02', selfLevel: 4, position: '舉球', est:  1.228, games:  6, venuesVisited: 2 },
+      { id: 'P03', selfLevel: 5, position: '自由', est:  1.935, games: 13, venuesVisited: 3 },
+      { id: 'P04', selfLevel: 1, position: '不限', est: -0.923, games: 18, venuesVisited: 3 },
+      { id: 'P05', selfLevel: 3, position: '自由', est: -0.213, games:  0, venuesVisited: 0 },
+      { id: 'P06', selfLevel: 3, position: '舉球', est: -0.629, games: 23, venuesVisited: 4 },
+      { id: 'P07', selfLevel: 4, position: '攻擊', est: -0.122, games: 15, venuesVisited: 3 },
+      { id: 'P08', selfLevel: 5, position: '舉球', est:  0.554, games: 29, venuesVisited: 5 },
+      { id: 'P09', selfLevel: 3, position: '舉球', est:  0.307, games: 20, venuesVisited: 4 },
+      { id: 'P10', selfLevel: 1, position: '不限', est: -0.718, games: 28, venuesVisited: 4 },
+      { id: 'P11', selfLevel: 1, position: '攻擊', est: -0.354, games: 13, venuesVisited: 2 },
+      { id: 'P12', selfLevel: 2, position: '不限', est:  0.619, games: 15, venuesVisited: 3 }
+    ];
+
+    // 今晚政大體育館兩個場次
+    const SESSIONS = [
+      {
+        id: 'dinner',
+        name: '晚餐場',
+        time: '18:00–19:30',
+        venue: '政大體育館 2F',
+        registered: 14,
+        capacity: 24,
+        levelRule: '不限程度（新手友善）',
+        threshold: null,
+        format: '預計 4 隊・20 分制'
+      },
+      {
+        id: 'latenight',
+        name: '宵夜場',
+        time: '22:00–23:30',
+        venue: '政大體育館 2F',
+        registered: 12,
+        capacity: 18,
+        levelRule: '中高階以上（估計 ≥ 0.4）',
+        threshold: 0.4,
+        format: '預計 3～4 隊・15 或 20 分制'
+      }
+    ];
+
+    // 題目指定之五個球館館別效果資料
+    const VENUES = [
+      { id: 'V1', name: '政大體育館', effect:  0.143, low: -0.022, high: 0.309, note: '整體強度略高於跨館平均' },
+      { id: 'V2', name: '文山運動中心', effect: -0.159, low: -0.320, high: 0.002, note: '整體強度略低於跨館平均' },
+      { id: 'V3', name: '大安運動中心', effect:  0.082, low: -0.078, high: 0.242, note: '略高於平均，區間涵蓋 0' },
+      { id: 'V4', name: '信義運動中心', effect: -0.010, low: -0.166, high: 0.145, note: '接近跨館基準線' },
+      { id: 'V5', name: '景美排球館', effect: -0.056, low: -0.228, high: 0.116, note: '接近基準，微幅偏低' }
+    ];
+
+    /* =========================================================
+       2. 統計計算函式
+       ========================================================= */
+    /**
+     * 計算球員估計標準誤：SE = 0.6 / sqrt(1 + games * 0.044)
+     */
+    function calcSE(games) {
+      return 0.6 / Math.sqrt(1 + games * 0.044);
+    }
+
+    /**
+     * 計算 95% 信賴區間
+     */
+    function calcCI(est, games) {
+      const se = calcSE(games);
+      return {
+        se,
+        low: est - 1.96 * se,
+        high: est + 1.96 * se
+      };
+    }
+
+    /**
+     * 標準常態分配累積機率函數 Φ(z)（Abramowitz & Stegun 近似）
+     */
+    function normalCDF(z) {
+      const sign = z < 0 ? -1 : 1;
+      const x = Math.abs(z) / Math.SQRT2;
+      const a1 = 0.254829592;
+      const a2 = -0.284496736;
+      const a3 = 1.421413741;
+      const a4 = -1.453152027;
+      const a5 = 1.061405429;
+      const p = 0.3275911;
+      const t = 1.0 / (1.0 + p * x);
+      const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+      return 0.5 * (1.0 + sign * y);
+    }
+
+    /**
+     * 計算常態分配下 P(估計程度 >= threshold)
+     */
+    function calcPassProb(est, games, threshold) {
+      const se = calcSE(games);
+      const z = (est - threshold) / se;
+      return normalCDF(z);
+    }
+
+    function fmtNum(n, digits = 3) {
+      const fixed = n.toFixed(digits);
+      return n > 0 ? `+${fixed}` : fixed;
+    }
+
+    /* =========================================================
+       3. 應用程式狀態
+       ========================================================= */
+    const state = {
+      activeTab: 'home',
+      selectedPlayerId: 'P05',
+      selectedSessionId: 'latenight',
+      draftRound: 1,
+      lastSystemTeams: [],
+      lastSelfTeams: []
+    };
+
+    function getPlayer(id) {
+      return PLAYERS.find(p => p.id === id) || PLAYERS[0];
+    }
+
+    /* =========================================================
+       4. 導覽切換與 Toast 提示
+       ========================================================= */
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === `tab-${tabName}`);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    /* =========================================================
+       5. 分頁 1：首頁渲染
+       ========================================================= */
+    function renderHome() {
+      const container = document.getElementById('homeSessionsGrid');
+      container.innerHTML = SESSIONS.map(s => {
+        const remaining = Math.max(0, s.capacity - s.registered);
+        const pct = Math.min(100, Math.round((s.registered / s.capacity) * 100));
+        const isLimited = s.threshold !== null;
+        return `
+          <div class="card session-card">
+            <div>
+              <div class="session-top">
+                <div>
+                  <div class="session-name">${s.name}</div>
+                  <div class="session-time">${s.time}・${s.venue}</div>
+                </div>
+                <span class="badge ${isLimited ? 'badge-accent' : 'badge-success'}">
+                  ${isLimited ? '程度門檻' : '不限程度'}
+                </span>
+              </div>
+
+              <div class="session-meta" style="margin-top: 14px;">
+                <div>
+                  <div class="meta-item-label">已報名 / 上限</div>
+                  <div class="meta-item-val tabular">${s.registered} / ${s.capacity} 人</div>
+                </div>
+                <div>
+                  <div class="meta-item-label">剩餘名額</div>
+                  <div class="meta-item-val tabular" style="color: ${remaining <= 6 ? 'var(--accent)' : 'var(--primary)'};">
+                    ${remaining} 名
+                  </div>
+                </div>
+                <div style="grid-column: 1 / -1;">
+                  <div class="meta-item-label">程度限制與賽制</div>
+                  <div class="meta-item-val" style="font-size: 0.9rem;">${s.levelRule}・${s.format}</div>
+                </div>
+              </div>
+
+              <div style="margin-top: 12px;">
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar-fill ${isLimited ? 'accent' : ''}" style="width: ${pct}%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end;">
+              <button class="btn ${isLimited ? 'btn-primary' : 'btn-navy'} btn-sm" data-quick-session="${s.id}">
+                報名${s.name}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-quick-session]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedSessionId = btn.dataset.quickSession;
+          renderRegister();
+          switchTab('register');
+        });
+      });
+    }
+
+    /* =========================================================
+       6. 分頁 2：我的檔案渲染與 95% 信賴區間圖
+       ========================================================= */
+    function renderProfile() {
+      const p = getPlayer(state.selectedPlayerId);
+      const ci = calcCI(p.est, p.games);
+      const levelName = LEVEL_NAMES[p.selfLevel];
+
+      // 同步切換按鈕與下拉選單
+      document.querySelectorAll('[data-demo-player]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.demoPlayer === p.id);
+      });
+      document.getElementById('profilePlayerSelect').value = p.id;
+
+      // 四個關鍵數據方塊
+      document.getElementById('profileStats').innerHTML = `
+        <div class="stat-box">
+          <div class="stat-label">自報程度</div>
+          <div class="stat-val">${levelName}</div>
+          <div class="stat-sub">填報等級 ${p.selfLevel} / 5</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">系統估計程度</div>
+          <div class="stat-val tabular" style="color: var(--accent);">${fmtNum(p.est)}</div>
+          <div class="stat-sub tabular">SE = ${ci.se.toFixed(3)}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">已打局數</div>
+          <div class="stat-val tabular">${p.games} 局</div>
+          <div class="stat-sub">${p.games === 0 ? '尚未累積紀錄' : '持續更新中'}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">去過球館</div>
+          <div class="stat-val tabular">${p.venuesVisited} 館</div>
+          <div class="stat-sub">跨館紀錄已合併</div>
+        </div>
+      `;
+
+      document.getElementById('profilePositionBadge').textContent = `${p.id}・位置：${p.position}`;
+      document.getElementById('profileIntervalDesc').textContent =
+        `估計值 ${fmtNum(p.est)}，95% 信賴區間 [${fmtNum(ci.low)}, ${fmtNum(ci.high)}]，區間寬度 ${(ci.high - ci.low).toFixed(2)}。`;
+
+      // 繪製橫向信賴區間 SVG（範圍 -2.0 到 +3.5）
+      const minX = -2.0;
+      const maxX = 3.5;
+      const padL = 44;
+      const padR = 44;
+      const plotW = 680 - padL - padR;
+      const mapX = val => padL + ((Math.max(minX, Math.min(maxX, val)) - minX) / (maxX - minX)) * plotW;
+
+      const xZero = mapX(0);
+      const xThresh = mapX(0.4);
+      const xLow = mapX(ci.low);
+      const xHigh = mapX(ci.high);
+      const xEst = mapX(p.est);
+
+      const ticks = [-2, -1, 0, 1, 2, 3];
+      const ticksSvg = ticks.map(t => {
+        const tx = mapX(t);
+        return `
+          <line x1="${tx}" y1="84" x2="${tx}" y2="92" stroke="#94a3b8" stroke-width="1" />
+          <text x="${tx}" y="110" text-anchor="middle" font-size="12" fill="#64748b">${t > 0 ? '+' + t : t}</text>
+        `;
+      }).join('');
+
+      document.getElementById('profileCiSvg').innerHTML = `
+        <!-- 座標軸底線 -->
+        <line x1="${padL}" y1="84" x2="${680 - padR}" y2="84" stroke="#cbd5e1" stroke-width="1.5" />
+        ${ticksSvg}
+
+        <!-- 0 基準線 -->
+        <line x1="${xZero}" y1="22" x2="${xZero}" y2="84" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4" />
+        <text x="${xZero}" y="15" text-anchor="middle" font-size="11" fill="#64748b">平均 0.0</text>
+
+        <!-- 宵夜場門檻 0.4 參考線 -->
+        <line x1="${xThresh}" y1="22" x2="${xThresh}" y2="84" stroke="#e8590c" stroke-width="1.5" stroke-dasharray="4 3" />
+        <text x="${xThresh + 4}" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#e8590c">宵夜門檻 0.4</text>
+
+        <!-- 95% 信賴區間橫條 -->
+        <line x1="${xLow}" y1="54" x2="${xHigh}" y2="54" stroke="#0f2a47" stroke-width="6" stroke-linecap="round" opacity="0.25" />
+        <line x1="${xLow}" y1="54" x2="${xHigh}" y2="54" stroke="#0f2a47" stroke-width="2.5" />
+        <line x1="${xLow}" y1="45" x2="${xLow}" y2="63" stroke="#0f2a47" stroke-width="2" />
+        <line x1="${xHigh}" y1="45" x2="${xHigh}" y2="63" stroke="#0f2a47" stroke-width="2" />
+
+        <!-- 估計點 -->
+        <circle cx="${xEst}" cy="54" r="7" fill="#e8590c" stroke="#ffffff" stroke-width="2" />
+        <text x="${xEst}" y="38" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f2a47">${fmtNum(p.est)}</text>
+
+        <!-- 上下限數值標註 -->
+        <text x="${xLow}" y="77" text-anchor="middle" font-size="11" fill="#475569">${ci.low.toFixed(2)}</text>
+        <text x="${xHigh}" y="77" text-anchor="middle" font-size="11" fill="#475569">${ci.high.toFixed(2)}</text>
+      `;
+
+      // 局數不足提示
+      const warnSlot = document.getElementById('profileWarningSlot');
+      if (p.games === 0) {
+        warnSlot.innerHTML = `
+          <div class="notice notice-warning">
+            <strong>還沒有比賽紀錄，目前估計＝自報程度的起點：</strong>
+            <span>資料還不夠，區間較寬（SE = ${ci.se.toFixed(3)}）。多打幾場後，系統會逐步修正並收斂你的實際程度區間。</span>
+          </div>
+        `;
+      } else if (p.games < 10) {
+        warnSlot.innerHTML = `
+          <div class="notice notice-warning">
+            <strong>資料還不夠，區間較寬：</strong>
+            <span>目前僅累積 ${p.games} 局，估計不確定性較高（SE = ${ci.se.toFixed(3)}）。多打幾場後，系統會逐步收斂你的實際程度區間。</span>
+          </div>
+        `;
+      } else {
+        warnSlot.innerHTML = `
+          <div class="notice notice-info">
+            <strong>估計穩定度良好：</strong>
+            <span>已累積 ${p.games} 局跨館紀錄，95% 區間已明顯收斂，可直接用於門檻審核與自動分隊。</span>
+          </div>
+        `;
+      }
+    }
+
+    /* =========================================================
+       7. 分頁 3：報名與達標機率計算
+       ========================================================= */
+    function renderRegister() {
+      const p = getPlayer(state.selectedPlayerId);
+      const session = SESSIONS.find(s => s.id === state.selectedSessionId) || SESSIONS[1];
+
+      document.getElementById('regPlayerSelect').value = p.id;
+
+      // 渲染場次選擇卡片
+      const grid = document.getElementById('regSessionsGrid');
+      grid.innerHTML = SESSIONS.map(s => {
+        const remaining = Math.max(0, s.capacity - s.registered);
+        const isSelected = s.id === session.id;
+        return `
+          <button type="button" class="session-select-card ${isSelected ? 'selected' : ''}" data-select-session="${s.id}">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+              <strong style="font-size: 1.05rem; color: var(--primary);">${s.name}（${s.time}）</strong>
+              <span class="badge ${s.threshold !== null ? 'badge-accent' : 'badge-success'}">
+                ${s.threshold !== null ? '門檻 ≥ 0.4' : '不限程度'}
+              </span>
+            </div>
+            <div style="font-size: 0.86rem; color: var(--text-muted);">
+              已報 ${s.registered}/${s.capacity} 人・剩餘 ${remaining} 名・${s.levelRule}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-select-session]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedSessionId = btn.dataset.selectSession;
+          document.getElementById('regSuccessArea').style.display = 'none';
+          renderRegister();
+        });
+      });
+
+      // 渲染達標機率卡片
+      const probBox = document.getElementById('regProbBox');
+      const submitBtn = document.getElementById('regSubmitBtn');
+      const formHint = document.getElementById('regFormHint');
+
+      if (session.threshold === null) {
+        probBox.innerHTML = `
+          <div class="prob-header">
+            <div>
+              <div style="font-size: 0.84rem; color: var(--text-muted);">資格檢核・${session.name}</div>
+              <div class="prob-big pass">不設門檻，可直接報名</div>
+            </div>
+            <span class="badge badge-success">符合資格</span>
+          </div>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">
+            ${p.id}（估計 ${fmtNum(p.est)}，已打 ${p.games} 局）可報名晚餐場；系統將於報名截止後自動平衡分隊。
+          </p>
+        `;
+        submitBtn.disabled = false;
+        submitBtn.textContent = `送出報名（${session.name}）`;
+        formHint.textContent = `目前以 ${p.id} 身分檢核，可直接送出。`;
+      } else {
+        const prob = calcPassProb(p.est, p.games, session.threshold);
+        const pct = Math.round(prob * 100);
+        const canRegister = pct >= 50;
+        const ci = calcCI(p.est, p.games);
+
+        probBox.innerHTML = `
+          <div class="prob-header">
+            <div>
+              <div style="font-size: 0.84rem; color: var(--text-muted);">宵夜場門檻檢核（系統估計 ≥ ${session.threshold}）</div>
+              <div class="prob-big tabular ${canRegister ? 'pass' : 'warn'}">達標機率約 ${pct}%</div>
+            </div>
+            <span class="badge ${canRegister ? 'badge-success' : 'badge-warning'}">
+              ${canRegister ? '可報名' : '建議改報晚餐場'}
+            </span>
+          </div>
+
+          <div class="progress-bar-wrap" style="margin-bottom: 12px; height: 10px;">
+            <div class="progress-bar-fill ${canRegister ? '' : 'accent'}" style="width: ${pct}%; background: ${canRegister ? 'var(--success)' : 'var(--accent)'};"></div>
+          </div>
+
+          <div class="notice ${canRegister ? 'notice-success' : 'notice-warning'}" style="justify-content: space-between; align-items: center; flex-wrap: wrap;">
+            <span>
+              ${canRegister
+                ? `<strong>你達到門檻的機率約 ${pct}%，可報名。</strong>（目前估計 ${fmtNum(p.est)}，SE = ${ci.se.toFixed(3)}）`
+                : `<strong>目前約 ${pct}%，建議改報晚餐場。</strong>（目前估計 ${fmtNum(p.est)}，距離門檻 0.4 尚有差距）`
+              }
+            </span>
+            ${!canRegister ? `<button type="button" class="btn btn-outline btn-sm" id="switchDinnerBtn">改選晚餐場</button>` : ''}
+          </div>
+        `;
+
+        if (!canRegister) {
+          document.getElementById('switchDinnerBtn').addEventListener('click', () => {
+            state.selectedSessionId = 'dinner';
+            renderRegister();
+          });
+        }
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = canRegister ? `送出報名（${session.name}）` : `仍要送出候補登記（${session.name}）`;
+        formHint.textContent = canRegister
+          ? `已通過 ${session.name} 門檻檢核。`
+          : `未達建議機率（50%），送出後將列入審核／建議改報晚餐場。`;
+      }
+
+      // 同步表單預設值
+      const nameInput = document.getElementById('regName');
+      if (!nameInput.dataset.userEdited) {
+        nameInput.value = p.id;
+      }
+      document.getElementById('regPosition').value = p.position;
+    }
+
+    /* =========================================================
+       8. 分頁 4：分隊演算法與對照渲染
+       ========================================================= */
+    /**
+     * 依指定排序鍵進行 3 隊蛇形分隊（每隊 4 人）
+     * 若 enforceSetter 為 true，會調整讓每隊至少有 1 位舉球
+     */
+    function buildTeams(players, sortFn, enforceSetter = false) {
+      const sorted = [...players].sort(sortFn);
+      const teams = [[], [], []];
+      // 蛇形順序：0,1,2, 2,1,0, 0,1,2, 2,1,0
+      const snakeOrder = [0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0];
+      sorted.forEach((p, idx) => {
+        teams[snakeOrder[idx]].push(p);
+      });
+
+      if (enforceSetter) {
+        // 檢查是否有隊伍缺少舉球，從擁有多位舉球的隊伍中找估計程度最接近的進行交換
+        for (let guard = 0; guard < 6; guard++) {
+          const setterCounts = teams.map(t => t.filter(p => p.position === '舉球').length);
+          const needyIdx = setterCounts.findIndex(c => c === 0);
+          if (needyIdx === -1) break;
+
+          let bestSwap = null;
+          teams.forEach((donorTeam, donorIdx) => {
+            if (setterCounts[donorIdx] < 2) return;
+            donorTeam.forEach((donorP, dPos) => {
+              if (donorP.position !== '舉球') return;
+              teams[needyIdx].forEach((needyP, nPos) => {
+                if (needyP.position === '舉球') return;
+                const diff = Math.abs(donorP.est - needyP.est);
+                if (!bestSwap || diff < bestSwap.diff) {
+                  bestSwap = { donorIdx, dPos, needyIdx, nPos, diff };
+                }
+              });
+            });
+          });
+
+          if (!bestSwap) break;
+          const temp = teams[bestSwap.donorIdx][bestSwap.dPos];
+          teams[bestSwap.donorIdx][bestSwap.dPos] = teams[bestSwap.needyIdx][bestSwap.nPos];
+          teams[bestSwap.needyIdx][bestSwap.nPos] = temp;
+        }
+      }
+
+      return teams;
+    }
+
+    function teamAvgEst(team) {
+      return team.reduce((sum, p) => sum + p.est, 0) / team.length;
+    }
+
+    function maxSpread(teams) {
+      const avgs = teams.map(teamAvgEst);
+      return Math.max(...avgs) - Math.min(...avgs);
+    }
+
+    function runDraft(isRedraft = false) {
+      if (isRedraft) {
+        state.draftRound += 1;
+      }
+
+      // 重新分隊時加入微小擾動（±0.16），在維持實力平均與舉球平衡下產生不同組合
+      const jitterMap = {};
+      PLAYERS.forEach(p => {
+        jitterMap[p.id] = isRedraft ? (Math.random() - 0.5) * 0.32 : 0;
+      });
+
+      // 1. 系統估計分隊（蛇形 + 每隊至少一位舉球）
+      state.lastSystemTeams = buildTeams(
+        PLAYERS,
+        (a, b) => (b.est + jitterMap[b.id]) - (a.est + jitterMap[a.id]),
+        true
+      );
+
+      // 2. 只用自報程度分隊（依自報 1~5 排序蛇形分配，同級依隨機或編號）
+      const selfTie = {};
+      PLAYERS.forEach((p, idx) => {
+        selfTie[p.id] = isRedraft ? Math.random() : idx * 0.01;
+      });
+      state.lastSelfTeams = buildTeams(
+        PLAYERS,
+        (a, b) => (b.selfLevel - a.selfLevel) || (selfTie[a.id] - selfTie[b.id]),
+        false
+      );
+
+      renderTeams();
+    }
+
+    function renderTeams() {
+      const teamLabels = ['A 隊', 'B 隊', 'C 隊'];
+      document.getElementById('draftRoundBadge').textContent = `第 ${state.draftRound} 次分隊`;
+
+      // 渲染系統分隊三張卡片
+      const teamsGrid = document.getElementById('teamsGrid');
+      teamsGrid.innerHTML = state.lastSystemTeams.map((team, idx) => {
+        const avg = teamAvgEst(team);
+        const setters = team.filter(p => p.position === '舉球').length;
+        return `
+          <div class="card team-card">
+            <div class="team-head">
+              <div>
+                <div class="team-name">${teamLabels[idx]}</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">舉球 ${setters} 人・共 ${team.length} 人</div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: 0.74rem; color: var(--text-muted);">估計平均</div>
+                <div class="team-avg tabular">${fmtNum(avg)}</div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              ${team.map(p => `
+                <div class="player-row">
+                  <div class="player-row-left">
+                    <span class="player-id tabular">${p.id}</span>
+                    <span class="badge ${p.position === '舉球' ? 'badge-accent' : 'badge-muted'}">${p.position}</span>
+                    <span style="font-size: 0.78rem; color: var(--text-muted);">自報${LEVEL_NAMES[p.selfLevel]}</span>
+                  </div>
+                  <span class="player-score tabular">${fmtNum(p.est)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 渲染並排比較：系統估計分隊 vs 只用自報程度分隊
+      const sysSpread = maxSpread(state.lastSystemTeams);
+      const selfSpread = maxSpread(state.lastSelfTeams);
+
+      // 條狀圖比例尺（-0.5 到 +1.5 對應 0%～100%）
+      const barPct = val => Math.max(8, Math.min(100, ((val + 0.5) / 2.0) * 100));
+
+      const renderCompareCard = (title, badgeText, badgeClass, teams, spread, barColor) => `
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px;">
+            <h3 style="font-size: 1.02rem; color: var(--primary);">${title}</h3>
+            <span class="badge ${badgeClass}">${badgeText}</span>
+          </div>
+
+          <div class="compare-metric">
+            <span style="font-size: 0.88rem; color: var(--text-muted);">三隊實際程度平均最大差距</span>
+            <span class="compare-spread tabular" style="color: ${barColor};">${spread.toFixed(3)}</span>
+          </div>
+
+          ${teams.map((t, idx) => {
+            const avg = teamAvgEst(t);
+            const setters = t.filter(p => p.position === '舉球').length;
+            return `
+              <div class="mini-bar-row">
+                <span class="mini-bar-label">${teamLabels[idx]}</span>
+                <div class="mini-bar-track">
+                  <div style="width: ${barPct(avg)}%; height: 100%; background: ${barColor}; border-radius: 999px;"></div>
+                </div>
+                <span class="mini-bar-val tabular">${fmtNum(avg)}</span>
+              </div>
+              <div style="font-size: 0.78rem; color: var(--text-muted); margin: -4px 0 10px 56px;">
+                ${t.map(p => p.id).join('、')}（舉球 ${setters}）
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      document.getElementById('compareGrid').innerHTML =
+        renderCompareCard('本平台：系統估計蛇形分隊', '差距較小・含舉球平衡', 'badge-success', state.lastSystemTeams, sysSpread, '#0f2a47') +
+        renderCompareCard('對照組：只用自報程度分隊', '易受誤報影響', 'badge-warning', state.lastSelfTeams, selfSpread, '#e8590c');
+    }
+
+    /* =========================================================
+       9. 分頁 5：球館差異森林圖與表格渲染
+       ========================================================= */
+    function renderVenues() {
+      const svg = document.getElementById('venueForestSvg');
+      const minX = -0.40;
+      const maxX = 0.40;
+      const padL = 136;
+      const padR = 40;
+      const plotW = 680 - padL - padR;
+      const mapX = val => padL + ((val - minX) / (maxX - minX)) * plotW;
+
+      const rowH = 42;
+      const startY = 34;
+      const xZero = mapX(0);
+
+      const ticks = [-0.4, -0.2, 0, 0.2, 0.4];
+      const axisY = startY + VENUES.length * rowH + 4;
+
+      const gridSvg = ticks.map(t => {
+        const tx = mapX(t);
+        return `
+          <line x1="${tx}" y1="18" x2="${tx}" y2="${axisY}" stroke="${t === 0 ? '#94a3b8' : '#e2e8f0'}" stroke-width="${t === 0 ? 1.5 : 1}" stroke-dasharray="${t === 0 ? '4 4' : 'none'}" />
+          <text x="${tx}" y="${axisY + 18}" text-anchor="middle" font-size="12" fill="#64748b">${t > 0 ? '+' + t.toFixed(1) : t.toFixed(1)}</text>
+        `;
+      }).join('');
+
+      const rowsSvg = VENUES.map((v, idx) => {
+        const y = startY + idx * rowH + 12;
+        const xl = mapX(v.low);
+        const xh = mapX(v.high);
+        const xm = mapX(v.effect);
+        const color = v.effect >= 0 ? '#0f2a47' : '#e8590c';
+        return `
+          <text x="12" y="${y + 4}" font-size="13" font-weight="700" fill="#0f2a47">${v.id}</text>
+          <text x="42" y="${y + 4}" font-size="12" fill="#64748b">${v.name}</text>
+
+          <!-- 95% 誤差線 -->
+          <line x1="${xl}" y1="${y}" x2="${xh}" y2="${y}" stroke="${color}" stroke-width="2.5" />
+          <line x1="${xl}" y1="${y - 6}" x2="${xl}" y2="${y + 6}" stroke="${color}" stroke-width="2" />
+          <line x1="${xh}" y1="${y - 6}" x2="${xh}" y2="${y + 6}" stroke="${color}" stroke-width="2" />
+
+          <!-- 點估計 -->
+          <circle cx="${xm}" cy="${y}" r="5.5" fill="${color}" stroke="#ffffff" stroke-width="1.5" />
+          <text x="${xh + 8}" y="${y + 4}" font-size="11.5" font-weight="600" fill="#334155">${fmtNum(v.effect)}</text>
+        `;
+      }).join('');
+
+      svg.innerHTML = `
+        ${gridSvg}
+        <line x1="${padL}" y1="${axisY}" x2="${680 - padR}" y2="${axisY}" stroke="#cbd5e1" stroke-width="1.5" />
+        ${rowsSvg}
+      `;
+
+      document.getElementById('venueTableBody').innerHTML = VENUES.map(v => `
+        <tr>
+          <td><strong style="color: var(--primary);">${v.id}</strong></td>
+          <td>${v.name}</td>
+          <td class="tabular" style="font-weight: 700; color: ${v.effect >= 0 ? 'var(--primary)' : 'var(--accent)'};">${fmtNum(v.effect)}</td>
+          <td class="tabular">[${fmtNum(v.low)}, ${fmtNum(v.high)}]</td>
+          <td style="color: var(--text-muted);">${v.note}</td>
+        </tr>
+      `).join('');
+    }
+
+    /* =========================================================
+       10. 初始化下拉選單與事件綁定
+       ========================================================= */
+    function initSelectors() {
+      const optionsHtml = PLAYERS.map(p =>
+        `<option value="${p.id}">${p.id}（自報${LEVEL_NAMES[p.selfLevel]}・${p.position}・${p.games}局）</option>`
+      ).join('');
+
+      const profSel = document.getElementById('profilePlayerSelect');
+      const regSel = document.getElementById('regPlayerSelect');
+      profSel.innerHTML = optionsHtml;
+      regSel.innerHTML = optionsHtml;
+
+      const onPlayerChange = newId => {
+        state.selectedPlayerId = newId;
+        const nameInput = document.getElementById('regName');
+        delete nameInput.dataset.userEdited;
+        renderProfile();
+        renderRegister();
+      };
+
+      profSel.addEventListener('change', e => onPlayerChange(e.target.value));
+      regSel.addEventListener('change', e => onPlayerChange(e.target.value));
+
+      document.querySelectorAll('[data-demo-player]').forEach(btn => {
+        btn.addEventListener('click', () => onPlayerChange(btn.dataset.demoPlayer));
+      });
+    }
+
+    function bindEvents() {
+      // 上方分頁列
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // 點擊品牌回首頁
+      const brand = document.getElementById('brandHome');
+      brand.addEventListener('click', () => switchTab('home'));
+      brand.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') switchTab('home');
+      });
+
+      // 頁面內快捷導向按鈕
+      document.querySelectorAll('[data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+      });
+
+      // 姓名手動編輯標記
+      document.getElementById('regName').addEventListener('input', e => {
+        e.target.dataset.userEdited = '1';
+      });
+
+      // 報名表單送出（純前端模擬）
+      document.getElementById('registerForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('regName').value.trim();
+        const pos = document.getElementById('regPosition').value;
+        const session = SESSIONS.find(s => s.id === state.selectedSessionId);
+        if (!name || !session) return;
+
+        if (session.registered < session.capacity) {
+          session.registered += 1;
+        }
+        renderHome();
+        renderRegister();
+
+        const successArea = document.getElementById('regSuccessArea');
+        successArea.style.display = 'block';
+        successArea.innerHTML = `
+          <div class="notice notice-success">
+            <div>
+              <strong>報名成功（示範前端送出）：</strong>
+              ${name}（位置：${pos}）已登記 <strong>${session.name}（${session.time}）</strong>。
+              報名截止後系統將依估計程度自動分隊，屆時可至「分隊結果」查看名單。
+            </div>
+          </div>
+        `;
+        showToast(`已成功報名 ${session.name}（${name}）`);
+      });
+
+      // 重新分隊按鈕
+      document.getElementById('redraftBtn').addEventListener('click', () => {
+        runDraft(true);
+        showToast(`已完成第 ${state.draftRound} 次重新分隊`);
+      });
+    }
+
+    // 啟動初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      initSelectors();
+      bindEvents();
+      renderHome();
+      renderProfile();
+      renderRegister();
+      runDraft(false);
+      renderVenues();
+    });
+  </script>
+</body>
+</html>
