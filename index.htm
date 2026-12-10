@@ -55,7 +55,7 @@
     <div class="hero-meta">
       <span>作者：Iris</span>
       <span>資料：德甲真實比分＋模擬球館，不含真實球員</span>
-      <span>最後更新：<span data-r="updated">2026-12-02</span></span>
+      <span>最後更新：<span data-r="updated">2026-12-10</span></span>
     </div>
   </div>
 
@@ -175,7 +175,8 @@
         <li><a href="#s-checks">模型檢查</a></li>
         <li><a href="#s-support">支持分析</a></li>
         <li><a href="#s-players">搭檔與位置</a></li>
-        <li><a href="#s-limits">限制</a></li>
+        <li><a href="#s-limits">效度與限制</a></li>
+        <li><a href="#s-conclusion">結論與下一步</a></li>
         <li><a href="#s-terms">名詞小辭典</a></li>
       </ol>
     </nav>
@@ -301,6 +302,21 @@
         </table>
       </div>
       <p>為什麼實力差縮一半、分差卻只少一點？臨打只打 15 或 20 分，一局球數少，運氣成分大。<a href="#s-checks">第 6 節</a>的後驗預測檢查也看到同一件事：比分本來就很接近，留給分隊改善的空間不大。和隨機分隊比，評分分隊每局少 0.70 分，差距就清楚很多，但主問題比的是現場常用的自報蛇形。</p>
+    
+      <h4 id="s-main-sens">敏感度分析：在什麼條件下，評分分隊才會明顯比較好？（12/10 新增，探索性）</h4>
+      <p>確認性試驗只回答「照事先的設定有沒有過門檻」。這裡改問：換一些假設，結論會不會變？這是探索性分析，<b>不會改變上面的判定</b>，也不是拿來找對自己有利的設定。</p>
+      <p>先確認重現：同樣的種子重跑前 200 份資料，第 1 晚分隊的結果和確認性試驗逐份完全相同。再把每份資料改成評估 8 晚，降低單晚的運氣成分：每份資料的標準差從 1 晚的 1.28 分降到 0.48 分，基準設定的改善是 0.26（0.20～0.33） 分。</p>
+      <figure class="card"><a href="report/figures/fig_sensitivity.png"><img src="report/figures/fig_sensitivity.png" alt="森林圖：左邊分級準確度在 11 種設定下都超過門檻 0.05；右邊分隊改善在全部打 25 分（0.54 分）和得分敏感度 0.7（0.45 分）時明顯超過門檻 0.2，其他設定的區間跨過 0.2。" loading="lazy"></a>
+        <figcaption>藍色是 95% 區間下限達門檻，橘色是沒達到。資料與程式：<a href="sensitivity/">sensitivity/</a>。</figcaption></figure>
+      <details class="stat-detail"><summary>數字表：11 種設定的兩項指標</summary>
+      <div class="table-wrap"><table>
+        <thead><tr><th>設定</th><th class="num">資料份數</th><th class="num">分級：Spearman 差</th><th class="num">分隊：每局分差少幾分</th></tr></thead>
+        <tbody><tr><td>基準（確認性設定，8 晚評估）</td><td class="num">200</td><td class="num">0.18（0.18～0.19）</td><td class="num">0.26（0.20～0.33）</td></tr><tr><td>自報雜訊 0.3</td><td class="num">40</td><td class="num">0.09（0.08～0.09）</td><td class="num">0.23（0.11～0.36）</td></tr><tr><td>自報雜訊 0.9</td><td class="num">40</td><td class="num">0.30（0.29～0.32）</td><td class="num">0.30（0.16～0.44）</td></tr><tr><td>跨館 3%</td><td class="num">40</td><td class="num">0.16（0.14～0.18）</td><td class="num">0.20（0.05～0.35）</td></tr><tr><td>跨館 30%</td><td class="num">40</td><td class="num">0.19（0.18～0.20）</td><td class="num">0.24（0.09～0.39）</td></tr><tr><td>4 週</td><td class="num">40</td><td class="num">0.13（0.12～0.14）</td><td class="num">0.22（0.09～0.37）</td></tr><tr><td>12 週</td><td class="num">40</td><td class="num">0.22（0.20～0.24）</td><td class="num">0.18（0.03～0.32）</td></tr><tr><td>全部打 15 分</td><td class="num">200</td><td class="num">0.18（0.18～0.19）</td><td class="num">0.20（0.15～0.26）</td></tr><tr><td>全部打 25 分</td><td class="num">200</td><td class="num">0.18（0.18～0.19）</td><td class="num">0.54（0.42～0.65）</td></tr><tr><td>敏感度 0.35</td><td class="num">200</td><td class="num">0.18（0.18～0.19）</td><td class="num">0.15（0.10～0.20）</td></tr><tr><td>敏感度 0.7</td><td class="num">200</td><td class="num">0.18（0.18～0.19）</td><td class="num">0.45（0.36～0.54）</td></tr></tbody></table></div>
+      <p>資料產生情境（自報雜訊、跨館比例、累積週數）各產生 40 份新資料，種子 20261210000＋1000×情境編號＋k；目標分與得分敏感度沿用同一批 200 份資料，只改評估方式。</p></details>
+      <ul>
+        <li><b>分級準確度在所有設定都過門檻</b>。自報越不準、累積越久，評分的優勢越大（自報雜訊 0.9 時差 0.30，0.3 時 0.09）。</li>
+        <li><b>分隊改善主要看比賽怎麼打</b>。全部打 25 分時少 0.54 分，全部打 15 分時只少 0.20 分。一局越長，實力差越能反映在比分上。政大野場打 15 或 20 分，剛好在效果偏小的那一端，這就是主問題第二項沒過的主要原因。</li>
+      </ul>
     </section>
 
     <!-- 5 基準 -->
@@ -325,6 +341,19 @@
         <div class="table-wrap"><table id="table-bundes"><thead><tr><th>方法（德甲）</th><th class="num">log loss</th><th class="num">Brier</th><th class="num">命中率</th></tr></thead><tbody></tbody></table></div>
         <p class="small muted">德甲上有一個不利結果：完全不收縮的版本（σ 很大）log loss 比經驗貝氏版還低 0.005。德甲每隊一季打上百局，資料夠多時收縮幫不上忙；臨打的人局數少，收縮才重要。程式：<code>r-rating-model/analysis/08_baselines.R</code>。</p>
       </details>
+    
+      <h4 id="s-baseline-conf">用確認性資料再比一次：7 種做法、100 份資料（12/10 新增）</h4>
+      <p>上面的比較用的是開發期間的 30 份資料。12/10 我改用確認性種子的前 100 份資料重比一次，並多比兩件事：模型拆掉「自報先驗」會怎樣，以及拿各種評分去分隊，隊伍是不是真的比較平均。每份資料前 6 週估評分、後 2 週測試，只用過去預測未來。</p>
+      <figure class="card"><a href="report/figures/fig_model_compare.png"><img src="report/figures/fig_model_compare.png" alt="三個面板比較 7 種做法。排序準確度：主模型 0.827 最高，Elo 0.792，不用自報先驗的版本只有 0.594。預測 log loss：主模型 0.610 最低。分隊後最強減最弱隊強度差：主模型 0.54，自報蛇形 0.77。" loading="lazy"></a>
+        <figcaption>點是 100 份資料的平均，橫線是 95% 區間。資料與程式：<a href="model-compare/">model-compare/</a>。</figcaption></figure>
+      <div class="table-wrap"><table>
+        <thead><tr><th>做法</th><th class="num">Spearman ↑</th><th class="num">log loss ↓</th><th class="num">Brier ↓</th><th class="num">強度差 ↓</th><th class="num">每局分差 ↓</th></tr></thead>
+        <tbody><tr><td>只看自報</td><td class="num">0.669</td><td class="num">0.675</td><td class="num">0.241</td><td class="num">0.73</td><td class="num">5.17</td></tr><tr><td>Glicko-1</td><td class="num">0.709</td><td class="num">0.656</td><td class="num">0.232</td><td class="num">0.69</td><td class="num">5.07</td></tr><tr><td>Elo 每球版</td><td class="num">0.792</td><td class="num">0.616</td><td class="num">0.214</td><td class="num">0.58</td><td class="num">4.94</td></tr><tr><td>線上更新（本專題）</td><td class="num">0.811</td><td class="num">0.614</td><td class="num">0.213</td><td class="num">0.56</td><td class="num">4.98</td></tr><tr><td>BT 無自報先驗</td><td class="num">0.594</td><td class="num">0.621</td><td class="num">0.216</td><td class="num">0.76</td><td class="num">5.23</td></tr><tr><td>BT＋自報先驗</td><td class="num">0.826</td><td class="num">0.610</td><td class="num">0.212</td><td class="num">0.55</td><td class="num">4.98</td></tr><tr><td>BT＋自報＋球館（主模型）</td><td class="num">0.827</td><td class="num">0.610</td><td class="num">0.211</td><td class="num">0.54</td><td class="num">4.97</td></tr><tr><td>自報蛇形（現況分隊）</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">0.77</td><td class="num">5.21</td></tr></tbody></table></div>
+      <ul>
+        <li><b>排序</b>：主模型比 Elo（起點也用自報）高 0.035（0.028～0.042），88% 的資料排得比較準。</li>
+        <li><b>自報不能丟</b>：拿掉自報先驗只剩 0.594，比只看自報（0.669）還差。6 週的比賽量不夠單靠比分排好所有人，評分是用來修正自報，不是取代它。</li>
+        <li><b>分隊</b>：主模型分出來的隊伍，最強減最弱的強度差 0.54，自報蛇形 0.77；每局分差少 0.24（0.14～0.34） 分。和 Elo、線上更新之間的分差就分不出高下了。</li>
+      </ul>
     </section>
 
     <!-- 6 模型檢查 -->
@@ -522,9 +551,19 @@
 
     <!-- 9 限制 -->
     <section class="sub" id="s-limits">
-      <h3>9　限制</h3>
+      <h3>9　效度與限制</h3>
+      <p>結果能推論到多遠，照 Shadish、Cook 與 Campbell（2002）的四種效度整理：每一列是一種可能讓結論出錯的原因、我已經做的處理，以及還沒解決的部分。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>效度</th><th>可能出錯的地方</th><th>已經做的處理</th><th>還存在的風險</th></tr></thead>
+        <tbody>
+          <tr><td>統計結論效度<br><span class="muted">數字本身可不可靠</span></td><td>單晚分差雜訊大；模擬次數不夠；把同一晚的局當成獨立樣本</td><td>1,000 份確認性資料並報蒙地卡羅標準誤；以「晚」為分析單位（A/A 測試）；分隊比較用共同隨機數</td><td>分隊改善的蒙地卡羅標準誤約 0.04 分，和「有沒有超過 0.2」的差距同一量級，所以確認性判定剛好落在門檻附近</td></tr>
+          <tr><td>內部效度<br><span class="muted">差異是不是方法造成的</span></td><td>模擬器和評分模型都是同一人寫的，可能「自己出題自己答」</td><td>評分模型用 logit 線性假設，模擬器用逐球攻防引擎，兩者機制不同；分隊另用第二套引擎交叉驗證；可見資料和真值分開存放</td><td>兩套引擎仍共用同一份 DataVolley 參數；搭檔默契等沒模擬的機制不在檢驗範圍</td></tr>
+          <tr><td>建構效度<br><span class="muted">指標量到想量的東西嗎</span></td><td>「每局分差」只是好不好玩的代理；「真實實力」在真實世界沒有定義</td><td>另外報最強最弱隊的強度差和接近比賽比例；Spearman 只看排名，不受尺度影響</td><td>沒有量球友的滿意度或會不會再報名；作者自測不能代表一般使用者</td></tr>
+          <tr><td>外部效度<br><span class="muted">能不能推到真實野場</span></td><td>公開資料是職業聯賽和青年正式比賽；自報偏誤的大小是假設</td><td>德甲和模擬的分差在實力接近時幾乎一樣（KS 0.03）；敏感度分析改了自報雜訊、跨館比例、累積週數、目標分</td><td>野場程度更分散、人員流動更大；自報偏誤的真實大小要真實資料才估得出來</td></tr>
+        </tbody>
+      </table></div>
+      <h4>其他已知限制</h4>
       <ul>
-        <li>球員和球館都是模擬的。德甲是職業比賽，只借分布形狀和相對差距，不直接當成臨打的數值。</li>
         <li>模型假設每一球獨立，真實比賽的比分比模型以為的更接近（6.4 節）。</li>
         <li>只有 4 家球館，各館平均實力差異的估計很不確定（6.3 節）。</li>
         <li>自報程度換成實力尺度時，用了模擬真值的斜率；真實平台需要試打資料校準。</li>
@@ -532,9 +571,17 @@
       </ul>
     </section>
 
+    <!-- 結論 -->
+    <section class="sub" id="s-conclusion">
+      <h3>10　結論與下一步</h3>
+      <p><b>做到了什麼</b>：跨球館累積比賽結果的評分，在「誰比較強」上明顯勝過自報（Spearman 高 0.19），7 種做法中排第一，機率校準良好；這個優勢在所有敏感度設定都成立。</p>
+      <p><b>主問題為什麼不成立</b>：不是方向錯，是幅度和精度不夠。評分分隊讓隊伍強度差縮小約三成，但野場一局只打 15 或 20 分，換成分差只少約 0.26 分，離門檻 0.2 只有 1.5 個蒙地卡羅標準誤。打 25 分局時改善超過 0.5 分。所以評分分隊值不值得，要看球館打幾分；評分用在報名門檻和個人程度提醒，則不受這個限制。</p>
+      <p><b>下一步</b>：(1) 到 2～3 家球館收真實比分，估自報偏誤的真實大小，並在實際模型上重新校準報名門檻；(2) 模型加入實力隨時間變化；(3) 以「晚」為單位做跨館隨機化實驗，每組約 512 晚，串 20 館約 6～7 週；(4) 除了分差，也量球友滿意度和會不會再報名。</p>
+    </section>
+
     <!-- 10 名詞 -->
     <section class="sub" id="s-terms">
-      <h3>10　名詞小辭典</h3>
+      <h3>11　名詞小辭典</h3>
       <dl class="terms">
         <dt>Spearman 相關</dt><dd>把兩組數字各自排名次，看名次一不一致。1 是完全一致，0 是無關。</dd>
         <dt>95% 區間</dt><dd>估計值可能的範圍。同樣的方法重複做很多次，大約 95% 的區間會包住真值。</dd>
@@ -707,8 +754,8 @@ python -m volleysplit split data/sample_signups.csv \
     <h2 id="h-media">報告與媒體</h2>
   </div>
   <ul class="links card">
-    <li><span>書面報告</span><span><a href="report/Gxx_Report.pdf">PDF</a> · <a href="report/Gxx_Report.docx">Word</a>（12/18 定稿）</span></li>
-    <li><span>簡報</span><span><a href="slides/Gxx_Slides.pdf">PDF</a> · <a href="slides/Gxx_Slides.pptx">PPTX</a>（12/18 定稿）</span></li>
+    <li><span>書面報告</span><span><a href="report/Gxx_Report.pdf">PDF</a> · <a href="report/Gxx_Report.docx">Word</a>（初稿 v0.4，12/10；12/18 定稿）</span></li>
+    <li><span>簡報</span><span>（依報告 v0.4 更新中，12/18 定稿）</span></li>
     <li><span>專題影片（5 到 7 分鐘）</span><span>雲端觀看連結（12/18 定稿）</span></li>
     <li><span>字幕與文字稿</span><span>（12/18 定稿）</span></li>
     <li><span>R 平台版報告</span><span><a href="r-rating-model/platform_report.html">HTML</a></span></li>
@@ -749,7 +796,7 @@ python -m volleysplit split data/sample_signups.csv \
 </main>
 
 <footer>
-  <div class="wrap">115-1 程式設計與統計軟體 期末專題 · 國立政治大學統計學系 · 全部資料為公開資料與模擬資料 · 最後更新 <span data-r="updated">2026-12-02</span></div>
+  <div class="wrap">115-1 程式設計與統計軟體 期末專題 · 國立政治大學統計學系 · 全部資料為公開資料與模擬資料 · 最後更新 <span data-r="updated">2026-12-10</span></div>
 </footer>
 
 <div class="tooltip" id="tooltip" role="tooltip"></div>

@@ -50,6 +50,8 @@ pip install -r requirements.txt
 
 其他分析（德甲樣本外驗證、模擬研究、平台版、第 5、6 題）的指令見各資料夾 README。
 
+12/10 新增：七種評分做法比較見 `model-compare/README.md`；主問題敏感度分析見 `sensitivity/README.md`；書面報告 v0.4 由 `report/src/build_report.py` 產生（圖：`report/src/figs.py`）。
+
 **預期輸出與容差**：步驟 1、2 的 CSV 應與 `SHA256SUMS.txt` 的雜湊完全相同（2026-11-26 已在乾淨環境驗證）。模擬比較的比例類指標，不同平台的浮點差異應小於 0.001。
 
 ## 資料來源與授權
