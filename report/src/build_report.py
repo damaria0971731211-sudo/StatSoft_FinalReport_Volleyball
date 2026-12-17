@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
-"""產生期末報告初稿 G29_Report.docx。執行：python build_report.py（需要 python-docx）。
+"""產生期末報告 G29_Report.docx。執行：python build_report.py --toc（需 soffice、pdftotext，算目錄頁碼）後再跑一次 python build_report.py。
 【...】標記會以黃色底色標示，代表待曾琍婕填寫、待更新或屬於推測的內容。"""
 import re, os
 from docx import Document
 from docx.shared import Pt, Cm, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_COLOR_INDEX, WD_BREAK
 from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.section import WD_SECTION
+from docx.enum.text import WD_TAB_ALIGNMENT
+import subprocess, sys, tempfile, shutil
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
@@ -56,6 +59,10 @@ for name, sz in (("Heading 1", 15), ("Heading 2", 12.5), ("Heading 3", 11)):
     rf.set(qn("w:eastAsia"), CJK); rf.set(qn("w:ascii"), LAT); rf.set(qn("w:hAnsi"), LAT)
     h.paragraph_format.space_before = Pt(10 if name == "Heading 1" else 7)
     h.paragraph_format.space_after = Pt(4)
+    if name == "Heading 1":
+        ppr = h.element.get_or_add_pPr(); bd = OxmlElement("w:pBdr"); b = OxmlElement("w:bottom")
+        for k, v in (("val", "single"), ("sz", "6"), ("space", "2"), ("color", "1F3A5F")): b.set(qn("w:" + k), v)
+        bd.append(b); ppr.append(bd)
 
 TOK = re.compile(r"(【[^】]*】|\*\*[^*]+\*\*)")
 def add_runs(p, text, size=None):
@@ -74,7 +81,12 @@ def P(text, size=None, align=None, indent=True):
     p = doc.add_paragraph()
     if align: p.alignment = align
     add_runs(p, text, size); return p
-def H(text, lvl=1): return doc.add_heading(text, level=lvl)
+HEADS = []; _IN_BODY = [False]
+def H(text, lvl=1):
+    if text.startswith("1　"): _IN_BODY[0] = True
+    if _IN_BODY[0] and lvl <= 2 and not text.startswith("附錄 ") and text != "附錄": HEADS.append((text, lvl))
+    if text == "附錄": HEADS.append((text, 1))
+    return doc.add_heading(text, level=lvl)
 def B(items, style="List Bullet"):
     for t in items:
         p = doc.add_paragraph(style=style); add_runs(p, t)
@@ -91,7 +103,33 @@ def num(caption):
     if not m: return caption
     k = m.group(1); CNT[k] += 1
     tag = f"{k} {CNT[k]}"
-    return tag + "　" + caption[m.end():]
+    return "**" + tag + "**　" + caption[m.end():]
+
+def three_line(t):
+    tblPr = t._element.tblPr; bd = OxmlElement("w:tblBorders")
+    for edge, val, sz in (("top", "single", "12"), ("bottom", "single", "12"), ("left", "nil", "0"), ("right", "nil", "0"),
+                          ("insideH", "single", "2"), ("insideV", "nil", "0")):
+        e = OxmlElement("w:" + edge); e.set(qn("w:val"), val); e.set(qn("w:sz"), sz); e.set(qn("w:space"), "0")
+        e.set(qn("w:color"), "1F3A5F" if edge in ("top", "bottom") else "BFC8D2"); bd.append(e)
+    old = tblPr.find(qn("w:tblBorders"))
+    if old is not None: tblPr.remove(old)
+    tblPr.append(bd)
+
+def cell_border(cell, **edges):
+    tcPr = cell._element.get_or_add_tcPr(); b = OxmlElement("w:tcBorders")
+    for edge, (val, sz, color) in edges.items():
+        e = OxmlElement("w:" + edge); e.set(qn("w:val"), val); e.set(qn("w:sz"), sz); e.set(qn("w:color"), color); b.append(e)
+    tcPr.append(b)
+
+def BOX(title, items):
+    t = doc.add_table(rows=1, cols=1); t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    c = t.cell(0, 0); shade(c, "EEF3F8"); c.width = Cm(16.6)
+    cell_border(c, left=("single", "24", "1F3A5F"), top=("nil", "0", "auto"), bottom=("nil", "0", "auto"), right=("nil", "0", "auto"))
+    p = c.paragraphs[0]; add_runs(p, "**" + title + "**", 10.5); p.runs[0].font.color.rgb = RGBColor(0x1F, 0x3A, 0x5F)
+    for i, it in enumerate(items, 1):
+        q = c.add_paragraph(); add_runs(q, f"**{i}.** " + it, 9.5)
+        q.paragraph_format.left_indent = Cm(0.5); q.paragraph_format.first_line_indent = Cm(-0.5); q.paragraph_format.space_after = Pt(2)
+    doc.add_paragraph().paragraph_format.space_after = Pt(0)
 
 def T(rows, widths=None, caption=None, size=9):
     caption = num(caption)
@@ -100,6 +138,7 @@ def T(rows, widths=None, caption=None, size=9):
         c.paragraph_format.keep_with_next = True
     t = doc.add_table(rows=len(rows), cols=len(rows[0])); t.style = "Table Grid"
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    three_line(t)
     for i, row in enumerate(rows):
         for j, val in enumerate(row):
             cell = t.cell(i, j); cell.text = ""
@@ -107,7 +146,7 @@ def T(rows, widths=None, caption=None, size=9):
             add_runs(p, str(val), size)
             if i == 0:
                 for r in p.runs: r.bold = True
-                shade(cell, "DCE6F0")
+                cell_border(cell, bottom=("single", "6", "1F3A5F"))
             if widths: cell.width = Cm(widths[j])
     doc.add_paragraph().paragraph_format.space_after = Pt(0)
     return t
@@ -117,7 +156,9 @@ def F(path, width_cm, caption):
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.keep_with_next = True
     p.add_run().add_picture(os.path.join(FIG, path), width=Cm(width_cm))
-    c = doc.add_paragraph(); add_runs(c, caption, 9); c.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    c = doc.add_paragraph(); add_runs(c, caption, 8.5); c.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    for _r in c.runs:
+        if not _r.bold and _r.font.highlight_color is None: _r.font.color.rgb = RGBColor(0x44, 0x4B, 0x55)
     c.paragraph_format.space_after = Pt(8)
 
 DEFER = []
@@ -134,7 +175,7 @@ def page_field(par):
             e = OxmlElement("w:instrText"); e.set(qn("xml:space"), "preserve"); e.text = txt; r._element.append(e)
 
 # ---------------- 封面（不計頁數） ----------------
-sec.different_first_page_header_footer = True
+sec.different_first_page_header_footer = False
 for _ in range(5): doc.add_paragraph()
 P("115-1 程式設計與統計軟體　期末專題書面報告", 13, WD_ALIGN_PARAGRAPH.CENTER)
 P("**跨球館排球實力評分與報名平台**", 22, WD_ALIGN_PARAGRAPH.CENTER)
@@ -146,15 +187,45 @@ P("授課教師：吳漢銘　　國立政治大學統計學系", 11, WD_ALIGN_P
 P("版本：定稿候選 v1.0-rc（2026-12-17）　　定稿期限：2026-12-18 23:59", 11, WD_ALIGN_PARAGRAPH.CENTER)
 P("GitHub：github.com/damaria0971731211-sudo/StatSoft_FinalReport_Volleyball【交件版本 tag final-v1.0 與 commit SHA 待補】", 9.5, WD_ALIGN_PARAGRAPH.CENTER)
 doc.add_paragraph()
-doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 
-fp = sec.footer.paragraphs[0]; fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r = fp.add_run("115-1 StatSoft｜G29｜跨球館排球實力評分｜第 "); set_font(r, 9); page_field(fp)
-r = fp.add_run(" 頁"); set_font(r, 9)
+def pgnum(section, fmt, start=1):
+    sp = section._sectPr; e = sp.find(qn("w:pgNumType"))
+    if e is None: e = OxmlElement("w:pgNumType"); sp.append(e)
+    e.set(qn("w:fmt"), fmt); e.set(qn("w:start"), str(start))
 
-# ---------------- 摘要 ----------------
+def head_foot(section):
+    section.different_first_page_header_footer = False
+    section.header.is_linked_to_previous = False; section.footer.is_linked_to_previous = False
+    hp = section.header.paragraphs[0]; hp.text = ""
+    r = hp.add_run("跨球館排球實力評分與報名平台\t\tG29｜115-1 程式設計與統計軟體期末專題"); set_font(r, 8, color="5B6573")
+    ppr = hp._p.get_or_add_pPr(); bd = OxmlElement("w:pBdr"); b = OxmlElement("w:bottom")
+    for k, v in (("val", "single"), ("sz", "4"), ("space", "1"), ("color", "BFC8D2")): b.set(qn("w:" + k), v)
+    bd.append(b); ppr.append(bd)
+    fp = section.footer.paragraphs[0]; fp.text = ""; fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    page_field(fp)
+
+# ---------------- 前置頁：摘要、主要發現、目錄（不計入正文頁數） ----------------
+front = doc.add_section(WD_SECTION.NEW_PAGE); head_foot(front); pgnum(front, "lowerRoman")
 H("摘要")
-P("在政大體育館排球野場（晚餐場、消夜場）與校外球館臨打時，報名者多半自行選填程度，自我認知誤差會讓分隊失衡、比賽一面倒。本專題提出「跨球館實力評分平台」的統計引擎：每位球員一份個人檔案，在不同球館的比賽結果累積起來，以逐球 Bradley–Terry 模型結合「自報程度先驗」與「球館隨機效果」估計實力與 95% 區間，再用於報名門檻與分隊。沒有真實野場紀錄，因此以公開資料校準並驗證模型（DataVolley 範例檔、德國排球甲級聯賽 6,330 局），再以已知真值的 4 館、150 人模擬資料回答主問題：評分是否比自報程度更準確地分級，並讓分隊更均衡。以事先鎖定的新種子重跑 1,000 次：評分與真實實力的 Spearman 比自報高 0.188（95% CI 0.185–0.191），達到門檻；依評分分隊的每局平均分差比自報蛇形少 0.26 分（95% CI 0.18–0.35），方向一致但區間下限未達 0.2 分，因此主問題依事先規則判定**不成立**。與 Elo、Glicko 等 6 種做法比較，主模型的排序與預測都最好；敏感度分析顯示分級優勢在所有情境都成立，分隊改善則主要受比賽長度影響（25 分局時超過 0.5 分），野場的 15／20 分短局正好落在效果偏小的一端。後驗預測檢查發現真實比賽比「每球獨立」的模型更接近，這也支持保守解讀。R 負責評分模型與診斷，Python 負責模擬、門檻、分隊與網頁原型。")
+P("**背景與目的**　政大體育館排球野場與校外球館臨打多由報名者自選程度，自評誤差使分隊失衡、比賽一面倒。本研究檢驗：以跨球館累積的比賽結果估計球員實力，是否比自報程度更準確地分級球員，並使分隊更均衡。")
+P("**資料與方法**　以逐球 Bradley–Terry 模型結合自報程度先驗與球館隨機效果，採經驗貝氏估計實力與 95% 區間（R）；以 Python 實作模擬器、報名門檻與分隊最佳化。DataVolley 範例比賽（127 球）用於校準，德國排球甲級聯賽 6,330 局用於樣本外驗證，4 館、150 人、8 週的模擬資料（真值已知）用於回答主問題。成功門檻於看結果前鎖定：Spearman 至少高 0.05，每局平均分差至少少 0.2 分，以 1,000 份新種子資料的 95% 區間下限判定。")
+P("**結果**　評分與真實實力的 Spearman 比自報高 0.188（95% CI 0.185–0.191），達門檻；依評分分隊的每局平均分差比自報蛇形分隊少 0.263 分（95% CI 0.180–0.345），方向一致但區間下限未達 0.2，主問題依事先規則判定不成立。與 Elo、Glicko 等六種做法比較，主模型的排序與預測均最佳。敏感度分析顯示分隊效果主要取決於比賽長度：25 分局改善 0.54 分，15 分局僅 0.20 分。德甲後驗預測檢查顯示真實比賽比「每球獨立」假設更接近。")
+P("**結論**　跨館評分能可靠地改善分級與報名門檻；分隊均衡的改善在野場短局下幅度小，需以「晚」為單位的跨館實驗確認。")
+P("**關鍵詞**　Bradley–Terry 模型；經驗貝氏；自評偏誤；分隊最佳化；確認性模擬研究", 9.5)
+doc.add_paragraph().paragraph_format.space_after = Pt(0)
+BOX("主要發現", [
+  "**分級成立**：評分的排序準確度比自報高 0.188（Spearman，95% CI 0.185–0.191），遠超事先門檻 0.05；在基準與 10 種敏感度情境下都成立（區間下限皆 ≥ 0.078）。",
+  "**分隊未達門檻**：每局平均分差少 0.263 分，95% 區間下限 0.180 低於門檻 0.2，依事先規則主問題不成立，門檻未事後更改。",
+  "**關鍵在比賽長度**：25 分局時分隊改善 0.54 分，野場常用的 15 分局只有 0.20 分；短局讓實力差來不及反映在比分上。",
+  "**自報仍有價值**：完全不用自報的模型 Spearman 僅 0.594，低於只看自報；自報是有效的先驗，比賽結果用來修正它。",
+])
+H("目錄")
+TOC = {}
+_tp = os.path.join(HERE, "toc_pages.json")
+if os.path.exists(_tp): TOC = json.load(open(_tp, encoding="utf-8"))
+TOC_SLOT = doc.add_paragraph()
+
+body = doc.add_section(WD_SECTION.NEW_PAGE); head_foot(body); pgnum(body, "decimal", 1)
 
 # ---------------- 1 動機與問題 ----------------
 H("1　動機與問題")
@@ -234,14 +305,14 @@ F("fig_platform.png", 10.0, "圖 2　報名平台示範畫面（模擬示範，�
 # ---------------- 5 結果 ----------------
 H("5　結果")
 P("本章先回答主問題（5.1），再用模型比較、敏感度分析與模型診斷說明這個答案有多可靠（5.2–5.4），最後是五項支持分析，解釋評分在平台各功能上的表現與限制（5.5–5.9）。")
-H("5.1　主問題：確認性結果", 2)
+H("5.1　主問題：分級準確度成立，分隊均衡度未達門檻", 2)
 F("fig_conf.png", 12.0, "圖 2　確認性重跑（D3 多館模擬，1,000 份新種子資料，種子 20261218000＋k）。左：每份資料中評分與自報各自和真實實力的 Spearman 之差；右：同一晚名單、同一串比賽亂數下，自報蛇形減評分分隊的每局平均絕對分差（分）。點與文字為 1,000 份的平均與 95% 區間，虛線為事先門檻。來源：confirmatory/。")
 T([["指標", "評分", "自報（蛇形）", "差（95% CI）", "事先門檻", "判定"],
    ["分級準確度：與真實實力的 Spearman", "0.857", "0.669", "＋0.188（0.185～0.191）", "≥ 0.05", "成立"],
    ["分隊均衡度：每局平均絕對分差（分）", "4.96", "5.22", "少 0.263（0.180～0.345）", "至少少 0.2", "方向一致但未達門檻"],
    ["主問題（兩項都須成立）", "", "", "", "", "不成立"]],
   widths=[4.6, 1.5, 1.8, 3.6, 2.0, 3.3], caption="表 4　主問題的確認性判定（D3 模擬 1,000 份，種子 20261218000＋k；門檻與判定規則 2026-11-26 鎖定，未因結果更改。來源：confirmatory/results/summary.json）", size=8.5)
-P("分級準確度在 1,000 份中有 999 份超過 0.05，結論穩定。分隊均衡度只有 49% 的資料差距超過 0.2 分；每份資料只模擬一晚，單晚的分差隨機性很大（右圖分布橫跨 ±4 分）。評分分隊確實把最強與最弱隊的真實強度差從 0.78 縮到 0.53，但野場只打 15 或 20 分，這個改善換算成分差只有約四分之一分，區間下限 0.18 差一點未達門檻。兩項差值的蒙地卡羅標準誤分別為 0.0014 與 0.042：分級的結論遠離門檻，分隊的平均 0.263 則離門檻只有 1.5 個標準誤，1,000 份資料的精度不足以分辨它是否真的超過 0.2（若真值就是 0.263，約需 1,700 份才能讓區間下限過門檻）。依事先規則，本報告不宣稱主問題成立，也不追加重跑；比較合理的解讀是：**評分在「判斷誰比較強」上明顯勝過自報，但「讓比賽更接近」的效果小，需要更多晚的資料才能確認**（5.3 節與 5.8 節）。")
+P("分級準確度在 1,000 份中有 999 份超過 0.05，結論穩定。分隊均衡度只有 49% 的資料差距超過 0.2 分；每份資料只模擬一晚，單晚的分差隨機性很大（右圖分布橫跨 ±4 分）。評分分隊確實把最強與最弱隊的真實強度差從 0.78 縮到 0.53，但野場只打 15 或 20 分，這個改善換算成分差只有約四分之一分，區間下限 0.18 差一點未達門檻。兩項差值的蒙地卡羅標準誤分別為 0.0014 與 0.042：分級的結論遠離門檻，分隊的平均 0.263 則離門檻只有 1.5 個標準誤，1,000 份資料的精度不足以分辨它是否真的超過 0.2（若真值就是 0.263，約需 1,700 份才能讓區間下限過門檻）。依事先規則，本報告不宣稱主問題成立，也不追加重跑；較審慎的解讀是：**評分在「判斷誰比較強」上明顯勝過自報，但「讓比賽更接近」的效果小，需要更多晚的資料才能確認**（5.3 節與 5.8 節）。")
 
 
 def _mci(m, k, d=False, fmt=f3, neg=False):
@@ -258,7 +329,7 @@ MC2_TEXT = (
   f"批次模型之間差距的絕對值小，因為兩週後的單局勝負本身就很難預測（擲硬幣為 0.693）。"
   f"**分隊**：用 B2 分隊，最強與最弱隊的真實強度差 {f2(MC['methods']['B2']['spread']['mean'])}，自報蛇形 {f2(MC['snake']['spread']['mean'])}，Elo {f2(MC['methods']['E']['spread']['mean'])}；"
   f"換成每局分差，B2 比自報蛇形少 {_mci('snake','margin',True,fmt=f2)} 分，但和 Elo、線上更新之間的差異都在雜訊範圍內。"
-  f"整體來說，B2 在三類指標都排第一或並列第一；線上更新（O）排序只差 {f3(MC['diff_vs_B2']['O']['rho']['mean'])}，又不必每局重跑整個模型，適合平台即時顯示，每晚再以 B2 批次重估。"
+  f"綜合三類指標，B2 在三類指標都排第一或並列第一；線上更新（O）排序只差 {f3(MC['diff_vs_B2']['O']['rho']['mean'])}，又不必每局重跑整個模型，適合平台即時顯示，每晚再以 B2 批次重估。"
 )
 
 
@@ -274,7 +345,7 @@ SE_TEXT1 = (
 )
 SE_TEXT2 = (
   f"**分級準確度在所有情境都過門檻**：自報越準，評分的優勢越小（自報雜訊 0.3 時差 {_g('report_sd_0.3','d_rho')}），自報越不準優勢越大（0.9 時 {_g('report_sd_0.9','d_rho')}）；"
-  f"只累積 4 週時差 {_g('weeks_4','d_rho')}，12 週時 {_g('weeks_12','d_rho')}。這符合直覺：自報本身越可靠、比賽資料越少，評分能修正的空間越小。"
+  f"只累積 4 週時差 {_g('weeks_4','d_rho')}，12 週時 {_g('weeks_12','d_rho')}。此結果與預期一致：自報本身越可靠、比賽資料越少，評分能修正的空間越小。"
   f"**分隊均衡度主要取決於比賽怎麼打，而不是資料怎麼來**。評估 8 晚時，基準設定的改善為 {_g('baseline')} 分；單晚評估時每份資料的標準差 {_nc[1]['sd_per_rep']:.2f} 分，8 晚降到 {_nc[8]['sd_per_rep']:.2f} 分，說明 5.1 節的寬區間主要來自單晚雜訊。"
   f"改變自報雜訊、跨館比例與週數，改善落在 {min(_c[n]['margin_gain']['mean'] for n in ('report_sd_0.3','report_sd_0.9','cross_0.03','cross_0.30','weeks_4','weeks_12')):.2f}～{max(_c[n]['margin_gain']['mean'] for n in ('report_sd_0.3','report_sd_0.9','cross_0.03','cross_0.30','weeks_4','weeks_12')):.2f} 分，40 份資料的區間都跨過 0.2。"
   f"影響最大的是比賽長度與得分敏感度：全部打 25 分時改善 {_g('target_25')} 分，k＝0.7 時 {_g('rally_k_0.7')} 分，都明確超過門檻；全部打 15 分時只有 {_g('target_15')} 分，k＝0.35 時 {_g('rally_k_0.35')} 分。"
@@ -285,13 +356,13 @@ SE_TEXT2 = (
 CONCL1 = ("本專題做出一個能跨球館累積比賽結果的實力評分引擎，並用事先鎖定門檻的確認性模擬檢驗它。在「誰比較強」這件事上，評分明顯勝過自報：Spearman 高 0.19，"
           f"在 7 種做法中排第一（比 Elo 高 {f3(MC['diff_vs_B2']['E']['rho']['mean'])}），機率校準良好；在模擬中，用後驗機率設報名門檻能在相同放行率下把誤放率由 24% 降到 17%，但換到實際模型輸出時還沒贏過自報規則，門檻需要重新校準。分級上的優勢在所有敏感度情境都成立。")
 CONCL2 = ("主問題依事先規則判定不成立，原因在幅度與精度，不在方向。評分分隊把最強與最弱隊的真實強度差縮小約三成，但野場一局只打 15 或 20 分，換算成分差只少約 0.26 分，"
-          "離門檻 0.2 只有 1.5 個蒙地卡羅標準誤。敏感度分析指出關鍵在比賽長度：打 25 分局時改善超過 0.5 分。換句話說，評分分隊值不值得，要看球館打幾分、比分多大程度反映實力，"
+          "離門檻 0.2 只有 1.5 個蒙地卡羅標準誤。敏感度分析指出關鍵在比賽長度：打 25 分局時改善超過 0.5 分。因此，評分分隊是否值得採用，要看球館打幾分、比分多大程度反映實力，"
           "這兩件事真實球館都可以先觀察；評分用在報名門檻與個人程度提醒，則不受這個限制。")
 CONCL3 = ("下一步依序是：(1) 到 2–3 家球館蒐集真實比分，估出自報偏誤的真實大小，並在實際使用的評分尺度上重新校準報名門檻；(2) 在模型中加入實力隨時間變化；"
           "(3) 以「晚」為單位做跨館隨機化實驗，依 5.8 節每組約需 512 晚，串連 20 館約 6–7 週；(4) 除了分差，也量測球友的滿意度與再報名意願。")
 
 # ---- 5.2 模型比較 ----
-H("5.2　七種評分做法的比較", 2)
+H("5.2　七種評分做法：主模型的排序與預測皆最佳", 2)
 _m = MC["methods"]; _d = MC["diff_vs_B2"]
 P(f"主問題只拿評分和自報比。如果現成的 Elo 或 Glicko 就夠用，就沒有理由自己建模型，所以圖 4 與表 6 把 3.2 節的 7 種做法放在同一批 {MC['n_reps']} 份資料上比較（確認性種子的前 {MC['n_reps']} 份，前 6 週估評分、後 2 週測試）。")
 F("fig_model_compare.png", 12.5, f"圖 9　七種評分做法在三項指標上的比較。點為 {MC['n_reps']} 份資料的平均，橫線為 bootstrap 95% 區間；右圖虛線為自報蛇形分隊。D3 多館模擬（4 館、150 人、8 週），分隊每份資料評估 {MC['nights_per_rep']} 晚。來源：model-compare/。")
@@ -306,13 +377,13 @@ T(_rows, widths=[4.6, 1.9, 1.9, 1.7, 1.7, 1.8, 2.0],
 P(MC2_TEXT)
 
 # ---- 5.3 敏感度 ----
-H("5.3　主問題的敏感度分析（探索性）", 2)
+H("5.3　敏感度分析：比賽長度決定分隊效果（探索性）", 2)
 P(SE_TEXT1)
 F("fig_sensitivity.png", 12.0, "圖 9　主問題兩項指標在不同假設下的平均與 95% 區間。上方 5 列改變資料產生方式（各 40 份新資料），基準與最後 4 列沿用確認性種子前 200 份、只改評估設定；每份資料評估 8 晚。藍＝區間下限達門檻。探索性分析，不改變 5.1 節的判定。來源：sensitivity/。")
 P(SE_TEXT2)
 
 # ---- 5.4 模型診斷 ----
-H("5.4　模型診斷：元件、校準、近似算法與每球獨立", 2)
+H("5.4　模型診斷：機率校準良好，每球獨立假設略不成立", 2)
 P("**每個元件帶來多少預測力**。依「晚」分組做 5 折交叉驗證（31 份開發用資料，同一晚的局一起留出），以每球 log loss 比較：只看自報比完整模型每 1,000 球多 4.23 的誤差（95% CI 3.92–4.54），只看比分多 0.65（0.55–0.75），加上自報先驗後與完整模型幾乎相同（0.03，−0.02–0.07）。比分是主要資訊，自報先驗補足局數少的人。")
 P("**機率準不準**。留出局的勝率預測 Brier 0.211，依 Murphy [23] 分解為可靠度 0.0005、解析度 0.036、不確定度 0.247；可靠度接近 0，代表誤差主要來自比賽本身的隨機，而不是機率給錯。報名門檻用的「實力高於平均」後驗機率也校準良好：機率 ≥ 0.8 的人實際有 94% 高於平均（模型平均給 94%）。95% 區間涵蓋率 98%，略保守。")
 P("**近似算法夠不夠準**。另以 R 自寫 Hamiltonian Monte Carlo 做完整貝氏（4 條鏈各 4,000 次抽樣，最大 R-hat 1.03、最小有效樣本數 284）。實力點估計與 Laplace 近似的相關為 1.000，後驗標準差比的中位數 0.98，Spearman 與涵蓋率相同。差別只在球館間的變異 σ_v：經驗貝氏給 0.35，完整貝氏的後驗中位數 0.43、95% 區間 0.13–1.19。只有 4 家球館時，這個量本來就估不準，經驗貝氏低估了它的不確定性。")
@@ -320,15 +391,15 @@ P("**每球獨立的假設**。以後驗預測檢查 [22] 檢驗：用德甲上�
 F("fig_crosscheck.png", 10.0, "圖 9　每局分差分布：德甲（2013/14–2018/19，25 分局 5,982 局）與模擬（確認性種子 1,000 份 4 館資料，25 分局 241,784 局）。藍虛線為依真實實力差最接近的 1/3 模擬局。只計打滿目標分的局。來源：crosscheck-bundesliga/。")
 P("**與模擬器交叉驗證**：25 分局平均分差德甲 5.77、模擬 6.71（KS 0.10），模擬的懸殊局較多（分差 ≥ 10：25% 對 15%）。但只看真實實力差最接近的 1/3 模擬局，平均 5.62、懸殊局 14.7%，KS 僅 0.03，分布幾乎與德甲一致。這合理：職業聯賽同級隊伍實力接近，野場隨機湊隊的實力差較大。因此模擬器的逐球機制在「實力接近」時與真實比賽相符，D1 校準的參數不需調整。15 分局（德甲僅 348 局決勝局，有選擇偏誤）只當參考。")
 P("**樣本外預測**。德甲每個球季用上半季估計、預測下半季 3,105 局：命中率 68.5%，log loss 0.585（擲硬幣 0.693），Brier 0.200（擲硬幣 0.250），校準圖貼近對角線。職業隊每隊上半季已打 30 局以上，所以收縮與否差異很小；收縮的價值在資料少時（5.6 節）才出現。")
-H("5.5　支持分析一：各館如何放上同一把尺", 2)
+H("5.5　支持分析一：跑館球員讓各館放上同一把尺", 2)
 P("5.5–5.9 節的圖表放在附錄 D（附圖 1–5、附表 4），正文只摘述結論。")
 FD("fig_bridge.png", 11.0, "附圖 9　跑館球員比例與跨館排名準確度（左：Spearman；右：95% 區間涵蓋率，虛線為名目 95%）。各館自行分級的情境，5 館×40 人、每館 16 晚，每個比例重複 100 次。資料：R 模擬（r-rating-model/analysis/04_platform_venues.R）。")
 P("各館自行分級時，不加球館效果的模型把各館「4 級」當成一樣，跑館 10% 時 Spearman 0.77、涵蓋率只有 84%，**區間過窄，等於對錯誤的估計過度有信心**。加入球館隨機效果後，跑館 5%（每館約 2 人）就升到 0.87、涵蓋率 94%；10% 時 0.88、95%。沒有人跨館時模型無法比較各館，但會誠實地把區間放寬（涵蓋 89%）。因此平台應同時顯示跨館比較的可信度。")
 P("**不利結果（照實呈現）**：在 D3 Python 多館資料上，階層模型**沒有**比單館模型好（跨館 10%：兩者 Spearman 都是 0.86），還把進階館與新手館跟政大的差距估得過大。原因推測是 D3 的自報本來就是「全台同一把尺加自評文化」，自報已部分把各館連起來（相當於附圖 1 研究中「全台同一分級」的情境，兩模型 0.85 對 0.87），再加上逐球引擎與 logit 線性假設不同（此為推測，尚未用分級方式不同的 D3 版本驗證）。所以要不要球館效果取決於各館分級能否互相比較；平台保留階層模型，讓 σ_v 由資料決定。")
-H("5.6　支持分析二：新人要打幾局", 2)
+H("5.6　支持分析二：新人約需 53 局才能定級", 2)
 FD("fig_coldstart.png", 11.0, "附圖 9　左：新人 95% 區間半寬（logit 尺度）隨上場局數縮小，虛線為半寬 0.4（約一個自報級距）與 0.3；右：線上更新區間的實際涵蓋率。400 位模擬新人、每晚約 4.8 局、追蹤 15 晚。資料：R 模擬（analysis/05_cold_start.R）。")
 P("自報準確的新人一開始半寬 0.69，約 53 局（約 11 晚）才縮到 0.4；不填自報要 69 局，所以一個大致誠實的自報約抵 16 局比賽資料。自報錯 2 級的人約 29 局修正一半。線上更新給新人的區間偏窄（自報錯 2 級時涵蓋率只有約 68%），建議架構為「每局線上更新即時顯示＋每晚關館後批次重估覆蓋」，並在等級旁顯示可信度。")
-H("5.7　支持分析三：報名門檻的兩種錯誤", 2)
+H("5.7　支持分析三：後驗門檻降低誤放，但需在實際尺度重校準", 2)
 DEFER_T.append(([["準則", "門檻 q", "正確放行率", "誤放率", "放行者中未達標"],
    ["現況：自報 ≥ 4 就放行", "—", "89.5%", "23.7%", "33.1%"],
    ["Youden（兩種錯誤同樣嚴重）", "0.33", "87.3%", "17.4%", "27.1%"],
@@ -337,10 +408,10 @@ DEFER_T.append(([["準則", "門檻 q", "正確放行率", "誤放率", "放行�
   dict(widths=[5.4, 1.8, 2.6, 2.2, 3.4], caption="附表 9　三種選門檻準則的比較（門檻 θ ≥ 0.4；40,000 位模擬報名者；率為占達標者或未達標者的比例。來源：python-team-split/results/threshold.json）")))
 FD("fig_threshold.png", 9.0, "附圖 9　放行門檻 q 與誤放率（型一）、誤擋率（型二）；點線為現況「自報 ≥4 就放行」。門檻 θ ≥ 0.4；40,000 位模擬報名者，局數分布取自 R 模型 80 人。資料：Python 模擬（python-team-split/analysis/q5_q6.py）。")
 P("只看自報時，放行者有三分之一其實未達標；後驗規則在幾乎相同的正確放行率下把誤放率由 23.7% 降到 17.4%，整體 AUC 0.93。成本準則選到 0.68，與理論值 2/(1＋2)＝0.67 一致。門檻多嚴是價值判斷，統計負責把取捨量化。三段式規則（P ≥ 0.8 放行、≤ 0.2 擋下、中間給試打名額）下，約 152 局後才有 80% 的人可被判定，這正是需要跨館累積的理由。**但換到 R 模型的實際輸出（80 人，27 人達標）時結果不同**：R 評分換算的達標機率 AUC 0.94（bootstrap 95% CI 0.87–0.99），自報 0.90，排序較好但區間重疊；直接套用模擬選出的 q＝0.33，抓到 23/27 位達標者、誤放 12 人，自報 ≥ 4 同樣抓到 23 人、誤放 10 人，**沒有贏過自報規則**。可能原因是 R 的 θ 經過收縮與置中，換算後尺度和模擬中的後驗不同；且只有 80 人，差 2 人在誤差範圍內。結論是：**評分的排序較準，但門檻必須在實際使用的模型上重新校準**，不能直接沿用模擬選出的 q。R 尺度上的重新校準本學期沒有完成，列為下一步（7.2 節）。")
-H("5.8　支持分析四：真實球館要試幾晚才看得出差異", 2)
+H("5.8　支持分析四：單一球館一學期無法驗證分隊效果", 2)
 FD("fig_effect.png", 9.0, "附圖 9　評分最佳化分隊減對照方法的每局平均分差（分）與 bootstrap 95% 信賴區間。藍：同一晚配對（只有模擬做得到）；橘：不同晚（真實實驗）。1,000 晚模擬。資料：python-team-split/results/design.json。")
 P("評分分隊對隨機分隊的效果中等（d＝0.52），α＝0.05、檢定力 80% 時每組約 64 晚，單館約 16 週；對自報蛇形效果小（d＝0.17），每組約 512 晚（已用 ANCOVA 調整隊數與人數，省約 20%），單館約 128 週，串連 20 館約 6–7 週。**單一球館一學期證明不了「評分分隊比自報蛇形好」，這是跨館平台在統計上的價值。** A/A 測試顯示同一晚各局並不獨立（隨機分隊 ICC 0.05），若以「局」為分析單位，名目 5% 的檢定實際假陽性 7–8%（偽重複），以「晚」為單位則回到約 5%。")
-H("5.9　支持分析五：自報偏誤與搭檔", 2)
+H("5.9　支持分析五：個人自報偏誤可偵測，搭檔默契訊號太弱", 2)
 P("**自報偏誤**：R 平台模型（不用自報先驗，避免循環論證）算出的「每人高估多少」與真值相關 0.88，個人層級可作為平台提醒（例如「你的自報比比賽結果高 1 級」）；性別、球齡、球館文化等群體效果在 150 人時大多不顯著，是檢定力不足。正式檢定（self-report-bias/）把比分估出的實力切成官方 5 級（級寬依德甲同聯賽實力差定為 0.249 logit），再與自報比較：自報平均比官方級高 **0.55 級**（bootstrap 95% CI 0.35–0.76），53% 報高、25% 報低（Wilcoxon 符號等級 p＝3×10⁻⁷），加權 kappa 0.34；官方 3 級的人有 54% 自稱 4 級以上。換用德甲各季最窄到最寬的級寬，平均差距都在 0.53–0.59 級。重產 50 份資料檢定力 100%，在無偏誤的 50 份資料中誤報 4%。「誰在高估」則需約 600 人才有 80% 檢定力偵測性別差。這是痛點「自報程度失準」的統計證據，但偏誤大小是模擬設定的，不能當成真實世界的估計。")
 FD("fig_selfreport.png", 6.0, "附圖 9　自報級（縱軸）與由比分估出的官方級（橫軸）交叉表，格內為人數。D3 模擬，150 人、8 週（2026-09-14 起）。來源：self-report-bias/。")
 P("**搭檔默契**：單館模擬研究中，即使 32 晚，估計默契與真值的相關也只有 0.18；兩人同隊局數太少、訊號被 4–6 人平均稀釋。因此「跟誰很合」只當探索性指標，不作為分隊依據。")
@@ -473,5 +544,35 @@ for _rows, _kw in DEFER_T:
 
 doc.core_properties.author = "曾琍婕"
 doc.core_properties.title = "跨球館排球實力評分與報名平台（G29 期末報告）"
+def fill_toc():
+    anchor = TOC_SLOT._p
+    for txt, lvl in HEADS:
+        q = doc.add_paragraph(); q.paragraph_format.tab_stops.add_tab_stop(Cm(16.8), WD_TAB_ALIGNMENT.RIGHT, 1)
+        q.paragraph_format.space_after = Pt(1 if lvl == 2 else 3); q.paragraph_format.left_indent = Cm(0 if lvl == 1 else 0.7)
+        q.paragraph_format.line_spacing = 1.0
+        r = q.add_run(f"{txt}\t{TOC.get(txt, '')}"); set_font(r, 9.5 if lvl == 1 else 9, bold=(lvl == 1))
+        anchor.addprevious(q._p)
+    anchor.getparent().remove(anchor)
+fill_toc()
+doc.core_properties.subject = "115-1 程式設計與統計軟體期末專題"
 doc.save(OUT)
 print("saved", OUT)
+
+def _norm(x): return re.sub(r"\s+", "", x)
+if "--toc" in sys.argv:
+    tmp = tempfile.mkdtemp()
+    subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", tmp, OUT], check=True, capture_output=True)
+    pdf = os.path.join(tmp, os.path.basename(OUT)[:-4] + "pdf")
+    n = int(re.search(r"Pages:\s+(\d+)", subprocess.run(["pdfinfo", pdf], capture_output=True, text=True).stdout).group(1))
+    pages = [subprocess.run(["pdftotext", "-f", str(i), "-l", str(i), pdf, "-"], capture_output=True, text=True).stdout for i in range(1, n + 1)]
+    lines = [_norm(pg) for pg in pages]
+    key = _norm(HEADS[0][0] + HEADS[1][0])
+    first = next(i for i, L in enumerate(lines) if key in L)
+    out = {}; cur = first
+    for txt, lvl in HEADS:
+        body_txt = _norm(txt.split("　", 1)[-1])
+        for i in range(cur, n):
+            if _norm(txt) in lines[i] or body_txt in lines[i]:
+                out[txt] = str(i - first + 1); cur = i; break
+    json.dump(out, open(os.path.join(HERE, "toc_pages.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    print("toc pages written; rebuild without --toc to apply"); shutil.rmtree(tmp)
