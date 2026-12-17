@@ -16,7 +16,7 @@ const SECS = ["題目與動機", "資料與方法", "展示與成果", "驗證�
 const TOTAL = 15;
 
 const pres = new pptxgen();
-pres.layout = "LAYOUT_WIDE"; pres.title = "跨球館排球實力評分與報名平台"; pres.author = "Iris";
+pres.layout = "LAYOUT_WIDE"; pres.title = "跨球館排球實力評分與報名平台"; pres.author = "曾琍婕";
 pres.theme = { headFontFace: FONT, bodyFontFace: FONT };
 let n = 0;
 const T = (s, text, o = {}) => s.addText(text, Object.assign({ isTextBox: true, lang: LANG, margin: 0, fontFace: FONT, fontSize: 24, color: c.ink, valign: "top", objectName: o.name || "t" + (++n) }, o));
@@ -93,8 +93,8 @@ const tick = (s, ic, x, y) => s.addImage({ data: ic, x, y, w: 0.4, h: 0.4, objec
   T(s, "115-1 程式設計與統計軟體｜期末專題", { x: M + 0.1, y: 1.1, w: 8, h: 0.5, bold: true, color: c.accentInk });
   rect(s, M + 0.1, 4.15, 0.9, 0.07, c.accent);
   T(s, "用大家在各球館打過的比賽，估出比「自己填的程度」更準的實力，拿來設報名門檻和分隊。", { x: M + 0.1, y: 4.4, w: 7.7, h: 1.3 });
-  T(s, "Iris（一人一組）｜第 29 組（G29）", { x: M + 0.1, y: 6.1, w: 7.7, h: 0.5, color: c.muted });
-  N[1] = "大家好，我是第 29 組的 Iris，這組只有我一個人。題目是跨球館排球實力評分與報名平台。先說明，影片裡的球員和比賽都是模擬的。";
+  T(s, "曾琍婕（一人一組）｜第 29 組（G29）", { x: M + 0.1, y: 6.1, w: 7.7, h: 0.5, color: c.muted });
+  N[1] = "大家好，我是第 29 組的曾琍婕，這組只有我一個人。題目是跨球館排球實力評分與報名平台。先說明，影片裡的球員和比賽都是模擬的。";
 
   // ===== 2 動機與主問題 =====
   s = page(0, 2, "只看自報程度報名，放行的人約三分之一其實不夠格", "python-team-split/results/threshold.json（模擬：自報 ≥ 4 級放行時，放行者中未達門檻的比例 33.1%）");

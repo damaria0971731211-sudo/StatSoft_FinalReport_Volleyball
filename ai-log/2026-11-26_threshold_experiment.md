@@ -3,13 +3,13 @@
 | 欄位 | 內容 |
 |---|---|
 | 工具／模型 | Claude Code 雲端工作階段（Anthropic Claude Opus 5.5），未呼叫付費 API |
-| 起因 | Iris：「跟統計的關聯好像就顯現不出來…希望你可以給我一些想法」→ 協調者提出「6 個問題 6 種統計方法」，本工作線負責第 5、6 題 |
+| 起因 | 曾琍婕：「跟統計的關聯好像就顯現不出來…希望你可以給我一些想法」→ 協調者提出「6 個問題 6 種統計方法」，本工作線負責第 5、6 題 |
 | 輸入 | `python-team-split/`（既有分隊原型與 1000 晚模擬）、`r-rating-model/output/ratings_volley_sim.csv`、`volley-sim/truth/players_truth.csv` |
 | 產出 | `volleysplit/threshold.py`、`volleysplit/design.py`、`analysis/q5_q6.py`、`tests/test_threshold_design.py`、`figures/q5_*.png q6_*.png`、`results/threshold.json design.json`、`docs/Q5_Q6_結果說明.md` |
 
 ## 流程階段
 
-| 階段 | 內容 | 人工決策點（Iris 填） |
+| 階段 | 內容 | 人工決策點（曾琍婕填） |
 |---|---|---|
 | Define | Q5：把誤放／誤擋定義成型一／型二錯誤（H0＝未達標）。Q6：真實野場一晚只能用一種方法 → 以「晚」為單位的兩獨立樣本實驗 | 誤放當型一是否合理：＿＿ |
 | Plan | Q5 用常態共軛貝氏更新（自報當先驗）；每局資訊量從 R 模型標準誤校準（1/se² ≈ 1.43 + 0.044×局數）。Q6 用現有 sim_runs.csv 算效果大小，公式＋模擬檢定力，加 A/A 測試 | ＿＿ |

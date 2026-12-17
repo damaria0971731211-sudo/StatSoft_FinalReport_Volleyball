@@ -48,8 +48,8 @@ DEFAULT_CONFIG = {
     "weeks": 6,                          # 假設
     "weekdays": [0, 1, 2, 3],            # 週一到週四（0=週一）；假設
     "sessions": {                        # 假設：時段長度與可用場地
-        "dinner": {"start": "18:00", "minutes": 90, "courts": 1},   # Iris 確認：18:00–19:30
-        "late":   {"start": "22:00", "minutes": 90, "courts": 1},   # Iris 確認：22:00–23:30
+        "dinner": {"start": "18:00", "minutes": 90, "courts": 1},   # 曾琍婕確認：18:00–19:30
+        "late":   {"start": "22:00", "minutes": 90, "courts": 1},   # 曾琍婕確認：22:00–23:30
     },
     # ---- 球員母體 ----
     "n_pool": 80,                        # 假設：常來野場的人數
@@ -57,7 +57,7 @@ DEFAULT_CONFIG = {
     "attend_beta": [2.0, 6.0],           # 假設：每人每場出席機率 ~ Beta(2,6)，平均 0.25
     "session_pref_late": 0.5,            # 假設：偏好消夜場的比例
     "pref_strength": 0.75,               # 假設：在偏好時段出現的權重
-    "turnout_min": 16, "turnout_max": 36,  # 依 Iris 描述：一晚 4~6 隊、每隊 4~6 人
+    "turnout_min": 16, "turnout_max": 36,  # 依曾琍婕描述：一晚 4~6 隊、每隊 4~6 人
     "team_size_target": 6,
     # ---- 自報程度（1~5 級） ----
     "self_report_noise_sd": 0.6,         # 假設：自評誤差
@@ -84,7 +84,7 @@ DEFAULT_CONFIG = {
     "seconds_per_rally": 29,             # datavolley：相鄰兩分間隔中位數（秒）
     "seconds_between_games": 120,        # 假設：換隊、熱身
     # ---- 賽制 ----
-    # Iris 確認：依隊伍數量打 15 或 20 分。哪個隊數打幾分是假設：隊多→打短一點讓大家輪得到
+    # 曾琍婕確認：依隊伍數量打 15 或 20 分。哪個隊數打幾分是假設：隊多→打短一點讓大家輪得到
     "target_by_teams": {"2": 20, "3": 20, "4": 20, "5": 15, "6": 15},
     "target_points": 20,                 # 未對應到隊數時的預設
     "short_target_points": 15,           # 假設：剩餘時間不夠打完整局時改打 15 分
