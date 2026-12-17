@@ -378,7 +378,7 @@
         <figcaption>預測「A 隊贏這局」的機率（橫軸，分 10 組）和實際贏的比例（縱軸）。點越靠近對角線越準。31 份模擬資料的留出局，直線是 95% 區間。</figcaption>
       </figure>
       <details class="stat-detail"><summary>統計細節：Brier 分數分解與區間涵蓋率</summary>
-        <p>Brier 分數 <span data-r="b2_brier">0.215</span> 依 Murphy（1973）拆成：可靠度 <span data-r="b2_rel">0.001</span>（越小越好，代表機率準）、解析度 <span data-r="b2_res">0.036</span>（越大越好，代表分得出強弱）、不確定度 <span data-r="b2_unc">0.250</span>（資料本身的難度）。可靠度很小，代表誤差主要來自比賽本身的隨機，不是機率給錯。</p>
+        <p>Brier 分數 <span data-r="b2_brier">0.211</span> 依 Murphy（1973）拆成：可靠度 <span data-r="b2_rel">0.001</span>（越小越好，代表機率準）、解析度 <span data-r="b2_res">0.036</span>（越大越好，代表分得出強弱）、不確定度 <span data-r="b2_unc">0.247</span>（資料本身的難度）。可靠度很小，代表誤差主要來自比賽本身的隨機，不是機率給錯。</p>
         <p>95% 區間涵蓋真實實力的比例是 <span data-r="b2_cov">98%</span>，比 95% 稍高，偏保守。原因見下面的後驗預測檢查。</p>
       </details>
 
@@ -754,7 +754,7 @@ python -m volleysplit split data/sample_signups.csv \
     <h2 id="h-media">報告與媒體</h2>
   </div>
   <ul class="links card">
-    <li><span>書面報告</span><span><a href="report/G29_Report.pdf">PDF</a> · <a href="report/G29_Report.docx">Word</a>（初稿 v0.4，12/10；12/18 定稿）</span></li>
+    <li><span>書面報告</span><span><a href="report/G29_Report.pdf">PDF</a> · <a href="report/G29_Report.docx">Word</a>（定稿候選 v1.0-rc，12/17；12/18 定稿）</span></li>
     <li><span>簡報與講稿</span><span><a href="slides/G29_Slides.pdf">PDF</a> · <a href="slides/G29_Slides.pptx">PPTX</a> · <a href="slides/講稿.md">講稿</a>（14 張，12/17；12/18 定稿）</span></li>
     <li><span>專題影片（5 到 7 分鐘）</span><span><!-- VIDEO_LINK -->雲端觀看連結（錄影後補上，12/18 定稿）<!-- /VIDEO_LINK --></span></li>
     <li><span>字幕與文字稿</span><span><a href="slides/G29_subtitles_draft.srt">SRT 初稿</a> · <a href="slides/G29_transcript.txt">文字稿</a>（錄影後對齊時間，12/18 定稿）</span></li>
