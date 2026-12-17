@@ -74,3 +74,13 @@ pip install -r requirements.txt
 - 主問題的確認性試驗（種子 20261218000 + k，k = 1…1000）已於 2026-12-03 完成，程式與結果在 `confirmatory/`：分級準確度成立，分隊均衡度方向一致但未達門檻，主問題照事先規則判定不成立。德甲×模擬分差交叉驗證在 `crosscheck-bundesliga/`。
 - 報告、簡報、影片尚未完成。
 - 交件版本將打 tag `final-v1.0`（2026-12-18）。
+
+## 上傳學校伺服器（StatSoft115 FTP）
+
+學校伺服器規定檔名只能用英文、數字、底線，所以 repo 不改名，另外產生一份上傳用副本：
+
+```
+python tools/build_school_site.py --group 07 --video <雲端硬碟觀看連結> --zip dist/school_site.zip
+```
+
+副本裡 `-` 改成 `_`、中文檔名改成英文、`Gxx` 換成組別，所有相對連結跟著改；對照表在副本的 `RENAMED_FILES.csv`。把 `dist/school_site/` 裡的所有東西（不要多包一層）用 FileZilla 傳到本組資料夾。

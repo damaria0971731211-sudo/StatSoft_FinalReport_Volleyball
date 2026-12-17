@@ -21,3 +21,6 @@ Thumbs.db
 
 # 私密資料不放公開 repo（反思、互評、同意書）
 private/
+
+# 上傳學校伺服器用的輸出
+dist/
