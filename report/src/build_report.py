@@ -185,7 +185,7 @@ P("組別：G29（第 29 組）　　成員：金融三　113302005　曾琍婕"
 P("成果路線：生活與研究工具路線（含模擬）", 11, WD_ALIGN_PARAGRAPH.CENTER)
 P("授課教師：吳漢銘　　國立政治大學統計學系", 11, WD_ALIGN_PARAGRAPH.CENTER)
 P("版本：定稿候選 v1.0-rc（2026-12-17）　　定稿期限：2026-12-18 23:59", 11, WD_ALIGN_PARAGRAPH.CENTER)
-P("GitHub：github.com/damaria0971731211-sudo/StatSoft_FinalReport_Volleyball（交件版本 tag final-v1.0；內容 commit 4c6c2ca）", 9.5, WD_ALIGN_PARAGRAPH.CENTER)
+P("GitHub：github.com/damaria0971731211-sudo/StatSoft_FinalReport_Volleyball（交件版本 tag final-v1.0；內容 commit 18060da）", 9.5, WD_ALIGN_PARAGRAPH.CENTER)
 doc.add_paragraph()
 
 def pgnum(section, fmt, start=1):
@@ -532,7 +532,7 @@ T([["內容", "位置（repo 相對路徑）"],
    ["Prompt 原文與評分", "ai-log/prompt-quality-review.md；gemini-canvas/01_提示詞.md、04_第三輪提示詞.md；mermaid/ChatGPT_提示詞與步驟.md；各工作線 ai-log/2026-*.md"],
    ["資料檔雜湊", "SHA256SUMS.txt"],
    ["本報告原始碼", "report/src/build_report.py（產生本 docx）"],
-   ["交件版本", "GitHub tag final-v1.0（內容 commit 4c6c2ca；tag 所在 commit 只多了本行版本號）"]],
+   ["交件版本", "GitHub tag final-v1.0（內容 commit 18060da；tag 所在 commit 只多了本行版本號）"]],
   widths=[6.0, 10.6], caption="附表 3　檔案與重現入口（資料字典、測試、prompt 與版本）", size=8.5)
 
 H("附錄 D　支持分析圖（對應 5.5–5.9 節）", 2)
