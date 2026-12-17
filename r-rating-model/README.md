@@ -55,7 +55,8 @@ Rscript -e 'rmarkdown::render("report.Rmd")'
 # 平台版
 R_REPS=100 Rscript analysis/04_platform_venues.R   # 約 7 分鐘
 N_NEW=400 Rscript analysis/05_cold_start.R          # 約 20 秒
-# 06 需要 Python 跨館資料：python platform_sim.py --cross 0 / 0.3 --out ...，路徑用 PLAT_CROSS0 / PLAT_CROSS10 / PLAT_CROSS30 指定
+# 06 需要 Python 跨館資料（預設路徑，也可用 PLAT_CROSS0 / PLAT_CROSS10 / PLAT_CROSS30 改）：
+(cd ../volley-sim && python platform_sim.py --cross 0 --out platform_cross0 && python platform_sim.py --cross 0.3 --out platform_cross30)
 Rscript analysis/06_platform_python.R
 Rscript -e 'rmarkdown::render("platform_report.Rmd")'
 # 12/02 加深分析：先產生 30 份重複資料（種子 20261202001–030）

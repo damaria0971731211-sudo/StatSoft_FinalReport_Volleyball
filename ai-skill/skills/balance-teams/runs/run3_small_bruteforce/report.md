@@ -1,6 +1,6 @@
 # 分隊報告：OK
 
-- 名單：`examples/small_8_players.csv`，8 人，要求 2 隊，seed=115
+- 名單：`examples/small_8_players.csv`，資料 8 列，通過 ID 檢查 8 人，要求 2 隊，seed=115
 
 ## 各隊
 

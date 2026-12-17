@@ -24,3 +24,27 @@ private/
 
 # 上傳學校伺服器用的輸出
 dist/
+
+# 機密：金鑰、帳密、連線設定一律不進 repo（學校 FTP 帳密只在 FileZilla 裡）
+.env
+.env.*
+.Renviron
+*.pem
+*.key
+*.p12
+credentials*.json
+secrets*
+sitemanager.xml
+filezilla*.xml
+recentservers.xml
+
+# renv 本機快取（renv.lock 要留著）
+renv/cache/
+.Rprofile.local
+
+# 重跑時產生的暫存
+rerun/
+
+# 06_platform_python.R 用的跨館比例資料（可重跑產生）
+volley-sim/platform_cross0/
+volley-sim/platform_cross30/

@@ -29,7 +29,12 @@
 ## 環境
 
 - **Python 3.13**，套件見 `requirements.txt`（已鎖版本）
-- **R 4.3.3**，套件 `Matrix`、`ggplot2`、`rmarkdown`、`knitr`；版本見 `r-rating-model/renv.lock` 與 `r-rating-model/sessionInfo.txt`
+- **R 4.3.3**，套件 `Matrix`、`ggplot2`、`rmarkdown`、`knitr`、`MASS`、`jsonlite`、`scales`；版本鎖在根目錄 `renv.lock`（與 `r-rating-model/renv.lock` 相同），環境紀錄見 `r-rating-model/sessionInfo.txt`
+
+```r
+# R 套件（在 repo 根目錄開 R）
+install.packages("renv"); renv::restore()
+```
 
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows：.venv\Scripts\activate
@@ -38,13 +43,13 @@ pip install -r requirements.txt
 
 ## 重跑順序
 
-所有隨機過程都有固定種子，同一環境下輸出相同。
+所有隨機過程都有固定種子，同一環境下輸出相同。Windows 請用 PowerShell 7 或 Git Bash（舊版 Windows PowerShell 5 不支援 `&&`，可以把每列拆成 `cd`、執行、`cd ..` 三行）。
 
 | 步驟 | 指令（在 repo 根目錄執行） | 輸出 | 時間 |
 |---|---|---|---|
 | 1 單館模擬資料 | `cd volley-sim && python volley_sim.py && cd ..` | `volley-sim/data/`、`truth/` | 數秒 |
 | 2 平台模擬資料 | `cd volley-sim && python platform_sim.py && cd ..` | `volley-sim/platform/` | 約 12 秒 |
-| 3 R 實力評分 | `cd r-rating-model && VOLLEY_SIM_DIR=../volley-sim Rscript analysis/03_volley_sim.R && cd ..` | `r-rating-model/output/ratings_volley_sim.csv` | 約 10 秒 |
+| 3 R 實力評分 | `cd r-rating-model && Rscript analysis/03_volley_sim.R && cd ..` | `r-rating-model/output/ratings_volley_sim.csv` | 約 10 秒 |
 | 4 分隊方法比較 | `cd python-team-split && python -m volleysplit simulate --reps 1000 && cd ..` | `python-team-split/results/summary.json`（實測與 repo 內相同） | 約 20 秒 |
 | 5 測試 | `cd python-team-split && python -m pytest -q && cd ..` | 60 項通過 | 約 7 秒 |
 
@@ -64,15 +69,22 @@ pip install -r requirements.txt
 
 網站使用 [Pyodide](https://pyodide.org/)（MPL-2.0）與 Noto Sans TC 字型（SIL OFL）。
 
-## AI 使用
+## AI 使用揭露
 
-本專題使用 Claude（claude.ai 專案）協助規劃、寫程式與整理文件；每項建議的採納或拒絕理由記錄在 `ai-log/00_階段大綱.md`。AI skill 見 `ai-skill/skills/balance-teams/SKILL.md`。
+本專題使用 Claude（claude.ai 專案，模型 Claude Opus 5.5）協助規劃、查資料、寫程式與測試、起草文件；網站報名平台頁另用 Google Gemini Canvas 產生初版。題目、資料選擇、成功門檻與最後判斷由作者決定，每項 AI 建議的採納或拒絕理由記在 `ai-log/`。
 
-## 已知問題
+| 指引要求 | 位置 |
+|---|---|
+| AI agent workflow（Define→Plan→Review→Code→Test→Reflect） | `ai-skill/docs/agent-workflow-template.md` |
+| AI skill（SKILL.md）跑 2 次以上、含邊界案例 | `ai-skill/skills/balance-teams/SKILL.md`（同一份也在 `.claude/skills/`）；5 次執行紀錄 `ai-skill/docs/skill-run-log.md`，輸出在 `runs/` |
+| Vibe coding 迭代紀錄 | `ai-log/vibe-coding-flowchart.md`（流程圖 4 輪迭代）、`ai-log/2026-12-03_gemini_canvas.md`（報名平台頁） |
+| AI 協作總覽與使用揭露表 | `ai-log/00_階段大綱.md` |
 
-- 教師網頁樣版尚未公布。
+## 已知問題與狀態
+
 - 主問題的確認性試驗（種子 20261218000 + k，k = 1…1000）已於 2026-12-03 完成，程式與結果在 `confirmatory/`：分級準確度成立，分隊均衡度方向一致但未達門檻，主問題照事先規則判定不成立。德甲×模擬分差交叉驗證在 `crosscheck-bundesliga/`。
-- 報告、簡報、影片尚未完成。
+- 書面報告在 `report/`（`G29_Report.docx`、`.pdf`），簡報與講稿在 `slides/`；影片連結待補。
+- 每次推送到 main 都會由 GitHub Actions（`.github/workflows/reproduce.yml`）在乾淨的 Ubuntu 從零重跑上面 1–5 步並比對雜湊。2026-12-17 另從乾淨 clone 手動重跑一次，紀錄在 `repro/2026-12-17_clean_clone_rerun.md`。
 - 交件版本將打 tag `final-v1.0`（2026-12-18）。
 
 ## 上傳學校伺服器（StatSoft115 FTP）
@@ -80,7 +92,7 @@ pip install -r requirements.txt
 學校伺服器規定檔名只能用英文、數字、底線，所以 repo 不改名，另外產生一份上傳用副本：
 
 ```
-python tools/build_school_site.py --group 07 --video <雲端硬碟觀看連結> --zip dist/school_site.zip
+python tools/build_school_site.py --group 29 --video <雲端硬碟觀看連結> --zip dist/school_site.zip
 ```
 
 副本裡 `-` 改成 `_`、中文檔名改成英文、`Gxx` 換成組別，所有相對連結跟著改；對照表在副本的 `RENAMED_FILES.csv`。把 `dist/school_site/` 裡的所有東西（不要多包一層）用 FileZilla 傳到本組資料夾。

@@ -2,6 +2,7 @@
   "roster": "examples/small_8_players.csv",
   "teams_requested": 2,
   "seed": 115,
+  "n_rows": 8,
   "n_players": 8,
   "errors": [],
   "warnings": [],

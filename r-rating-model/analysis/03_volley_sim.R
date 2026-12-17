@@ -5,7 +5,7 @@
 # 輸出 ratings / pairs CSV，給 Python 分隊原型當輸入。
 # =============================================================================
 source("R/rating_model.R"); source("R/read_volley_sim.R")
-SIM_DIR <- Sys.getenv("VOLLEY_SIM_DIR", "/mnt/project-files/volley-sim")
+SIM_DIR <- Sys.getenv("VOLLEY_SIM_DIR", "../volley-sim")
 vs <- read_volley_sim(SIM_DIR)
 
 fits <- list(

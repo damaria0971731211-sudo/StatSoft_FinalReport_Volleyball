@@ -6,9 +6,9 @@
 # 0% 與 30% 的資料由 python platform_sim.py --cross 0 / 0.3 產生（種子相同）
 # =============================================================================
 source("R/rating_model.R"); source("R/platform_model.R"); source("R/read_platform_sim.R")
-DIRS <- c("0%" = Sys.getenv("PLAT_CROSS0", "/tmp/claude-0/psim/cross0"),
-          "10%" = Sys.getenv("PLAT_CROSS10", "/mnt/project-files/volley-sim/platform"),
-          "30%" = Sys.getenv("PLAT_CROSS30", "/tmp/claude-0/psim/cross0.3"))
+DIRS <- c("0%" = Sys.getenv("PLAT_CROSS0", "../volley-sim/platform_cross0"),
+          "10%" = Sys.getenv("PLAT_CROSS10", "../volley-sim/platform"),
+          "30%" = Sys.getenv("PLAT_CROSS30", "../volley-sim/platform_cross30"))
 
 venue_means <- function(r, truth_p) {
   m <- merge(r, truth_p)
