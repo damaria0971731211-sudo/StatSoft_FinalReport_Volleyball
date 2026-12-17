@@ -34,6 +34,14 @@ EXCLUDE_FILES = {'.gitignore', '.nojekyll', 'index.html'}  # index.html 只是�
 
 # 中文檔名的英文名稱
 CJK_RENAME = {
+    'S1_平台首頁.png': 'S1_platform_home.png',
+    'S2_示範A_P05.png': 'S2_demo_A_P05.png',
+    'S3_示範B_P01.png': 'S3_demo_B_P01.png',
+    'S4_報名_宵夜場.png': 'S4_signup_late_night.png',
+    'S5_分隊比較.png': 'S5_team_split_compare.png',
+    'S6_球館校正.png': 'S6_venue_calibration.png',
+    'S7_成果網站首頁.png': 'S7_site_home.png',
+    '影片分鏡腳本.md': 'video_storyboard.md',
     '00_階段大綱.md': '00_stage_outline.md',
     '講稿.md': 'speaker_script.md',
     'Q5_Q6_結果說明.md': 'Q5_Q6_results.md',
