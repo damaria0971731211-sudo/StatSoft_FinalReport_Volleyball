@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""產生期末報告初稿 Gxx_Report.docx。執行：python build_report.py（需要 python-docx）。
+"""產生期末報告初稿 G29_Report.docx。執行：python build_report.py（需要 python-docx）。
 【...】標記會以黃色底色標示，代表待 Iris 填寫、待更新或屬於推測的內容。"""
 import re, os
 from docx import Document
@@ -12,7 +12,7 @@ from docx.oxml import OxmlElement
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FIG = os.path.join(ROOT, "figures")
-OUT = os.path.join(ROOT, "Gxx_Report.docx")
+OUT = os.path.join(ROOT, "G29_Report.docx")
 CJK = "Microsoft JhengHei"   # Windows 有；其他系統會自動替代
 LAT = "Calibri"
 
@@ -135,7 +135,7 @@ P("115-1 程式設計與統計軟體　期末專題書面報告", 13, WD_ALIGN_P
 P("**跨球館排球實力評分與報名平台**", 22, WD_ALIGN_PARAGRAPH.CENTER)
 P("用累積比賽結果校正自報程度，支援報名門檻與分隊", 13, WD_ALIGN_PARAGRAPH.CENTER)
 doc.add_paragraph()
-P("組別：【待填 Gxx】　　成員：Iris（1 人組）【學號不公開；公開署名待確認】", 11, WD_ALIGN_PARAGRAPH.CENTER)
+P("組別：G29（第 29 組）　　成員：Iris（1 人組）【學號不公開；公開署名待確認】", 11, WD_ALIGN_PARAGRAPH.CENTER)
 P("成果路線：生活與研究工具路線（含模擬）【老師尚未回覆核定】", 11, WD_ALIGN_PARAGRAPH.CENTER)
 P("授課教師：吳漢銘　　國立政治大學統計學系", 11, WD_ALIGN_PARAGRAPH.CENTER)
 P("版本：初稿 v0.4（2026-12-10 加入模型比較、敏感度分析、效度與結論）　　定稿期限：2026-12-18 23:59", 11, WD_ALIGN_PARAGRAPH.CENTER)
@@ -145,7 +145,7 @@ P("**閱讀說明（定稿前刪除）**：黃底【…】是待處理的地方�
 doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 
 fp = sec.footer.paragraphs[0]; fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r = fp.add_run("115-1 StatSoft｜Gxx｜跨球館排球實力評分｜第 "); set_font(r, 9); page_field(fp)
+r = fp.add_run("115-1 StatSoft｜G29｜跨球館排球實力評分｜第 "); set_font(r, 9); page_field(fp)
 r = fp.add_run(" 頁"); set_font(r, 9)
 
 # ---------------- 摘要 ----------------
@@ -451,7 +451,7 @@ T([["內容", "位置（repo 相對路徑）"],
    ["確認性重跑與德甲交叉驗證", "confirmatory/、crosscheck-bundesliga/"],
    ["本報告原始碼", "report/src/build_report.py（產生本 docx）"]],
   widths=[6.0, 10.6], size=8.5)
-P("**定稿前待辦（本頁可刪）**：老師核定回覆；組別編號；作者自測結果；所有【待 Iris 填】；中文檔名改英文；同版 PDF。", 9.5)
+P("**定稿前待辦（本頁可刪）**：老師核定回覆；作者自測結果；所有【待 Iris 填】；中文檔名改英文；同版 PDF。", 9.5)
 
 doc.save(OUT)
 print("saved", OUT)
