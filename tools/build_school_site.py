@@ -37,6 +37,8 @@ CJK_RENAME = {
     '00_階段大綱.md': '00_stage_outline.md',
     '講稿.md': 'speaker_script.md',
     'Q5_Q6_結果說明.md': 'Q5_Q6_results.md',
+    '樣張_A_網站同款淺色.png': 'sample_A_light.png',
+    '樣張_B_深色舞台.png': 'sample_B_dark.png',
 }
 
 TEXT_EXT = {'.htm', '.html', '.js', '.css', '.md', '.json', '.csv', '.txt', '.srt',
