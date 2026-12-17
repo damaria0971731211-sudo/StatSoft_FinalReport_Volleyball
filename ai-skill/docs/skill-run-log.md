@@ -1,7 +1,7 @@
 # balance-teams 技能執行紀錄
 
 技能文件：`skills/balance-teams/SKILL.md`
-執行者：Claude Code（AI agent，依 SKILL.md 步驟執行）；審查者：曾琍婕（待填）
+執行者：Claude Code（AI agent，依 SKILL.md 步驟執行）；審查者：曾琍婕（2026-12-02 看過輸出檔，同意下表判定）
 執行日期：2026-11-26（台北時間上午 11:50 左右）
 環境：Python 3.13，只用標準函式庫，未連網、未安裝套件
 資料：全部為模擬名單（`examples/`），無真實個資
@@ -12,11 +12,11 @@
 
 | 編號 | 類型 | 輸入與預期 | 實際結果與證據 | 判定（AI 初判／曾琍婕確認） |
 |---|---|---|---|---|
-| T01 | 正常 | `normal_roster.csv`，26 人、5 隊、seed 115。預期：狀態 OK；人數 6/5/5/5/5；每隊至少 1 位舉球員（名單有 5 位）；平均實力全距明顯小於隨機分隊中位數 | OK；人數 6/5/5/5/5；每隊 1 位舉球員；全距 0.074，隨機中位數 2.02、第 5 百分位 1.024；2000 次隨機分隊沒有一次同樣平衡。另有 1 則尺度混用警告（5 人只有 level）。證據：`runs/run1_normal/` | 通過／＿＿ |
-| T01b | 正常（換 seed） | 同 T01，seed 2。預期：全距與 T01 相近，結論不因 seed 改變 | 全距 0.074，隨機中位數 2.03。證據：`runs/run1b_normal_seed2/` | 通過／＿＿ |
-| T02 | 邊界／異常 | `edge_dirty_roster.csv`（9 列）：重複 ID P02、P05 level 空白、P06 level=7、P07 level=「三」、P08 position=SETTER。預期：STOP、結束碼 1、不產生 `teams.csv`、四項錯誤逐列列出、SETTER 給警告 | 第一次：STOP、結束碼 1、無 `teams.csv`、四項錯誤與一則警告都正確，**但報告寫「8 人」**，實際檔案有 9 列（見 D01）。修正後重跑：寫「資料 9 列，通過 ID 檢查 8 人」。證據：`runs/run2_edge_dirty_before_fix/`、`runs/run2_edge_dirty/` | 修正前失敗，修正後通過／＿＿ |
-| T03 | 獨立答案 | `small_8_players.csv`，8 人、2 隊，加 `--verify-bruteforce`。手算預期：總實力 48，可分成兩隊各 24 且各有舉球員，最佳全距 = 0 | 全距 0.0；窮舉最佳 0.0，`match: True`。腳本分法 {A3,A2,A5,A8} / {A4,A1,A6,A7}，與手算例子不同，但兩隊實力和都是 24。證據：`runs/run3_small_bruteforce/` | 通過／＿＿ |
-| T04 | 邊界 | `normal_roster.csv` 要求 7 隊。預期：26 < 7×4=28，STOP 並建議可行隊數 6 | STOP、結束碼 1，訊息「報名 26 人不夠分成 7 隊…可改成 6 隊」。證據：`runs/run4_edge_too_few_players/` | 通過／＿＿ |
+| T01 | 正常 | `normal_roster.csv`，26 人、5 隊、seed 115。預期：狀態 OK；人數 6/5/5/5/5；每隊至少 1 位舉球員（名單有 5 位）；平均實力全距明顯小於隨機分隊中位數 | OK；人數 6/5/5/5/5；每隊 1 位舉球員；全距 0.074，隨機中位數 2.02、第 5 百分位 1.024；2000 次隨機分隊沒有一次同樣平衡。另有 1 則尺度混用警告（5 人只有 level）。證據：`runs/run1_normal/` | 通過／確認 |
+| T01b | 正常（換 seed） | 同 T01，seed 2。預期：全距與 T01 相近，結論不因 seed 改變 | 全距 0.074，隨機中位數 2.03。證據：`runs/run1b_normal_seed2/` | 通過／確認 |
+| T02 | 邊界／異常 | `edge_dirty_roster.csv`（9 列）：重複 ID P02、P05 level 空白、P06 level=7、P07 level=「三」、P08 position=SETTER。預期：STOP、結束碼 1、不產生 `teams.csv`、四項錯誤逐列列出、SETTER 給警告 | 第一次：STOP、結束碼 1、無 `teams.csv`、四項錯誤與一則警告都正確，**但報告寫「8 人」**，實際檔案有 9 列（見 D01）。修正後重跑：寫「資料 9 列，通過 ID 檢查 8 人」。證據：`runs/run2_edge_dirty_before_fix/`、`runs/run2_edge_dirty/` | 修正前失敗，修正後通過／確認 |
+| T03 | 獨立答案 | `small_8_players.csv`，8 人、2 隊，加 `--verify-bruteforce`。手算預期：總實力 48，可分成兩隊各 24 且各有舉球員，最佳全距 = 0 | 全距 0.0；窮舉最佳 0.0，`match: True`。腳本分法 {A3,A2,A5,A8} / {A4,A1,A6,A7}，與手算例子不同，但兩隊實力和都是 24。證據：`runs/run3_small_bruteforce/` | 通過／確認 |
+| T04 | 邊界 | `normal_roster.csv` 要求 7 隊。預期：26 < 7×4=28，STOP 並建議可行隊數 6 | STOP、結束碼 1，訊息「報名 26 人不夠分成 7 隊…可改成 6 隊」。證據：`runs/run4_edge_too_few_players/` | 通過／確認 |
 
 ## 除錯紀錄
 
