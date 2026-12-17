@@ -288,7 +288,7 @@ const tick = (s, ic, x, y) => s.addImage({ data: ic, x, y, w: 0.4, h: 0.4, objec
   // ===== 15 參考 =====
   s = page(4, 15, "參考資料與授權", "完整 23 筆參考資料見書面報告 G29_Report；AI 使用紀錄見 repo 的 ai-log/");
   T(s, ["Bradley & Terry (1952). Biometrika 39, 324–345.", "Elo (1978). The Rating of Chessplayers. Arco.", "Glickman (1999). JRSS-C 48, 377–394.",
-        "Morris et al. (2019). Stat Med 38, 2074–2102.", "Ferrante & Fonseca (2014). JQAS 10, 1–15.", "吳漢銘（2026）。期末專題指引 v1.1。"]
+        "Morris et al. (2019). Stat Med 38, 2074–2102.", "Ferrante & Fonseca (2014). JQAS 10(2), 91–98.", "吳漢銘（2026）。期末專題指引 v1.1。"]
     .map((t, k, a) => ({ text: t, options: { bullet: true, breakLine: k < a.length - 1 } })), { x: M, y: 2.0, w: 7.6, h: 4.6, fontSize: 20, paraSpaceAfter: 10, name: "refList" });
   vline(s, 8.55, 2.0, 4.5);
   T(s, "資料與軟體授權", { x: 8.9, y: 2.0, w: 3.8, h: 0.5, bold: true, color: c.brand });
