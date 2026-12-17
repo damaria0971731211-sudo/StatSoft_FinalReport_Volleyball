@@ -1,6 +1,8 @@
 檔名,用途,版本,公開或受限,相對路徑或穩定連結
 index.htm,網站首頁,v0.1,公開,index.htm
 assets/style.css,網站樣式,v0.1,公開,assets/style.css
-slides/Gxx_Slides.pptx,錄影報告簡報（14 張）,v2 12/17,公開,slides/Gxx_Slides.pptx
-slides/Gxx_Slides.pdf,簡報 PDF,v2 12/17,公開,slides/Gxx_Slides.pdf
-slides/講稿.md,錄影講稿與時間估計,v2 12/17,公開,slides/講稿.md
+slides/Gxx_Slides.pptx,錄影報告簡報（14 張）,v3 12/17,公開,slides/Gxx_Slides.pptx
+slides/Gxx_Slides.pdf,簡報 PDF,v3 12/17,公開,slides/Gxx_Slides.pdf
+slides/講稿.md,錄影講稿與時間估計,v3 12/17,公開,slides/講稿.md
+slides/Gxx_subtitles_draft.srt,字幕初稿（時間待錄影後對齊）,v3 12/17,公開,slides/Gxx_subtitles_draft.srt
+slides/Gxx_transcript.txt,影片文字稿,v3 12/17,公開,slides/Gxx_transcript.txt
