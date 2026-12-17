@@ -59,6 +59,11 @@ function todo(s, text, o) {
   s.addShape(pres.shapes.RECTANGLE, { x: o.x, y: o.y, w: o.w, h: o.h, fill: { color: c.todo }, line: { color: "D9B400", width: 1.5, dashType: "dash" }, objectName: "deco" + (++n) });
   T(s, text, { x: o.x + 0.3, y: o.y, w: o.w - 0.6, h: o.h, bold: true, color: c.todoInk, valign: "middle", name: "todo" + (++n) });
 }
+function quote(s, text, o) {
+  rect(s, o.x, o.y, o.w, o.h, c.soft);
+  rect(s, o.x, o.y, 0.1, o.h, c.accent);
+  T(s, text, { x: o.x + 0.35, y: o.y, w: o.w - 0.55, h: o.h, valign: "middle", color: c.brand, bold: !!o.bold });
+}
 function demoTag(s, text) {
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: W - M - 3.3, y: 0.9, w: 3.3, h: 0.6, rectRadius: 0.3, fill: { color: c.accent }, line: { color: c.accent, width: 0 }, objectName: "deco" + (++n) });
   T(s, text, { x: W - M - 3.3, y: 0.9, w: 3.3, h: 0.6, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
@@ -80,12 +85,12 @@ const check = (s, ic, x, y) => s.addImage({ data: ic, x, y, w: 0.42, h: 0.42, ob
   T(s, "115-1 程式設計與統計軟體｜期末專題", { x: M, y: 1.1, w: 8, h: 0.5, bold: true, color: c.accentInk });
   T(s, "用大家在各球館打過的比賽，估出比「自己填的程度」更準的實力，拿來設報名門檻和分隊。", { x: M, y: 4.2, w: 7.7, h: 1.3 });
   T(s, "Iris（一人一組）｜第 29 組（G29）", { x: M, y: 6.0, w: 7.7, h: 0.5, color: c.muted });
-  N[1] = "大家好，我是 Iris，這組只有我一個人。題目是「跨球館排球實力評分與報名平台」。影片裡的球員和比賽都是模擬出來的，不是真人。";
+  N[1] = "大家好，我是 Iris，這組只有我一個人。題目是「跨球館排球實力評分與報名平台」。影片裡的球員和比賽都是模擬的，不是真人。";
 
   // ===== 2 痛點與主問題 =====
   s = page(0, "分隊常常一面倒，問題出在「自己填的程度」");
   [["實力不均", "強的人擠在同一隊"], ["自報不準", "有人填高、有人填低"], ["紀錄不互通", "換一家球館就重來"]].forEach(([h, b], i) => numbered(s, M, 2.0 + i * 1.25, 6.0, i + 1, h, b));
-  todo(s, "【待 Iris 填】一句親身例子", { x: M, y: 5.9, w: 6.0, h: 0.8 });
+  quote(s, "「標了程度，來的人還是差很多」", { x: M, y: 5.75, w: 6.2, h: 0.95, bold: true });
   rect(s, 7.3, 2.0, W - M - 7.3, 4.7, c.brand);
   T(s, "我想回答的問題", { x: 7.65, y: 2.25, w: 4.7, h: 0.5, bold: true, color: "F7D774" });
   T(s, "用比賽結果估的實力，會不會比自己填的更準？分隊會不會更平均？", { x: 7.65, y: 2.85, w: 4.7, h: 1.9, fontSize: 28, bold: true, color: "FFFFFF" });
@@ -93,7 +98,7 @@ const check = (s, ic, x, y) => s.addImage({ data: ic, x, y, w: 0.42, h: 0.42, ob
   T(s, [{ text: "事先訂好的標準", options: { bold: true, color: "F7D774", breakLine: true } },
         { text: "排名準度至少 +0.05", options: { color: "FFFFFF", breakLine: true } },
         { text: "每局分差至少少 0.2 分", options: { color: "FFFFFF" } }], { x: 7.65, y: 5.1, w: 4.7, h: 1.5 });
-  N[2] = "打過野場的人應該都遇過：強的人全擠在同一隊，比賽一面倒。【待 Iris 填：一句親身例子】原因是程度多半是自己填的，有人填高、有人填低，換一家球館又要重來。所以我想問：用大家打過的比賽來估實力，會不會比自己填的更準，分隊也更平均？我事先訂好兩個標準，超過才算數。";
+  N[2] = "我很常去外面報名臨打，也常在學校體育館打球，常常發現：明明場次標了程度，來的人程度還是差很多。就算有程度分類，大家還是常誤會自己的程度，強的人擠在同一隊，比賽就一面倒。所以我想做一個網站，把報名、分隊和數據統計放在一起，讓球場的程度分配更平均，比賽有更多來回。我的問題是：用大家打過的比賽來估實力，會不會比自己填的更準，分隊也更平均？";
 
   // ===== 3 資料 =====
   s = page(1, "沒人知道真正實力，所以用三份資料", "D1 openvolley/datavolley（MIT）；D2 volleystat（CC0）；D3 自行產生（volley-sim/）");
@@ -176,7 +181,7 @@ const check = (s, ic, x, y) => s.addImage({ data: ic, x, y, w: 0.42, h: 0.42, ob
   s.addShape(pres.shapes.LINE, { x: M + hw + 0.3, y: 2.0, w: 0, h: 4.5, line: { color: c.line, width: 1.5 }, objectName: "deco" + (++n) });
   T(s, "模型", { x: rx10, y: 2.0, w: hw, h: 0.5, fontSize: 28, bold: true, color: c.brand });
   [["德甲預測命中約七成", I.ok], ["機率給得準", I.ok], ["沒過：真實比賽比模型更接近", I.no]].forEach(([t, ic], i) => { check(s, ic, rx10, 2.75 + i * 1.05); T(s, t, { x: rx10 + 0.6, y: 2.72 + i * 1.05, w: hw - 0.6, h: 0.9, bold: ic === I.no, color: ic === I.no ? c.accentInk : c.ink }); });
-  N[10] = "結果可不可信，我分兩部分檢查。程式部分，有 60 個自動測試，同樣的設定重跑，結果完全一樣，GitHub 也會在一台乾淨的電腦上從頭跑一次。模型部分，用德國聯賽的上半季預測下半季，命中率大約七成，給出的機率也很準。也有一項沒通過：真實比賽比模型想的更接近，所以分隊的結果我比較保守看待。";
+  N[10] = "結果可不可信，我分兩部分檢查。程式部分，有 60 個自動測試，同樣的設定重跑，結果完全一樣，GitHub 也會在乾淨的電腦上從頭跑一次。模型部分，用德國聯賽上半季預測下半季，命中率大約七成。有一項沒通過：真實比賽比模型想的更接近，所以分隊的結果我比較保守看待。";
 
   // ===== 11 AI 協作 =====
   s = page(3, "AI 寫程式，方向由我決定", "ai-log/00_階段大綱.md；.claude/skills/balance-teams/");
@@ -196,7 +201,7 @@ const check = (s, ic, x, y) => s.addImage({ data: ic, x, y, w: 0.42, h: 0.42, ob
   T(s, [{ text: "balance-teams：分隊前先檢查名單", options: { bullet: true, breakLine: true } },
         { text: "測了 5 次，含 2 種錯誤名單", options: { bullet: true, breakLine: true } },
         { text: "名單有錯就停下來說明", options: { bullet: true } }], { x: rx10, y: 4.0, w: hw, h: 2.6, paraSpaceAfter: 8 });
-  N[11] = "這個專題我是和 AI 一起做的，照老師要求的六個步驟進行。程式大多是 AI 寫的，但方向是我決定的。例如 AI 建議我去現場記錄比分，我覺得不實際，改用公開資料加模擬；NCAA 的網站禁止抓資料，所以改用德國聯賽；還有，我先把成功標準訂好，才去看結果。我也做了一個可以重複使用的 AI 技能，叫 balance-teams，分隊前會先檢查名單有沒有錯，總共測了五次。";
+  N[11] = "這個專題我和 AI 一起做，照老師要求的六個步驟進行。例如 AI 建議我去現場記錄比分，我覺得不實際，改用公開資料加模擬；NCAA 網站禁止抓資料，所以改用德國聯賽；我也先把成功標準訂好，才去看結果。另外我做了一個可以重複使用的 AI 技能，叫 balance-teams，分隊前會先檢查名單有沒有錯，總共測了五次。";
 
   // ===== 12 修正示例 =====
   s = page(3, "抓到錯誤的例子：少算了一個人", "ai-skill/skills/balance-teams/runs/D01_fix.diff、ai-skill/docs/skill-run-log.md");
@@ -208,8 +213,8 @@ const check = (s, ic, x, y) => s.addImage({ data: ic, x, y, w: 0.42, h: 0.42, ob
     T(s, b, { x, y: 3.0, w: c3, h: 1.6 });
     if (i < 2) s.addImage({ data: I.arrow, x: x + c3 + 0.22, y: 2.35, w: 0.46, h: 0.46, objectName: "deco" + (++n), altText: "" });
   });
-  todo(s, "【待 Iris 填：Reflect】一兩句自己的反思", { x: M, y: 5.2, w: W - 2 * M, h: 1.1 });
-  N[12] = "舉一個抓到錯誤的例子。這個分隊技能第一次跑的時候，報告寫 8 個人，但名單其實有 9 行，重複的那個人被它默默跳過了。修正之後，它會老實列出原本幾行、通過幾個人、擋掉哪一行。我自己也拿一份 8 人名單手算，兩隊實力加起來都是 24，和工具算的一樣。【待 Iris 填：Reflect，一兩句】";
+  quote(s, [{ text: "我的反思　", options: { bold: true, color: c.accentInk } }, { text: "技術交給 AI，想法和確認是我；我改最多的是風格和細節。", options: {} }], { x: M, y: 5.0, w: W - 2 * M, h: 1.3 });
+  N[12] = "舉一個抓到錯誤的例子。這個分隊技能第一次跑，報告寫 8 個人，名單其實有 9 行，重複的那個人被默默跳過。修正之後，它會列出原本幾行、通過幾人、擋掉哪一行。我也自己手算一份 8 人名單，兩隊加起來都是 24，和工具一樣。回頭看整個專題，比較技術性的部分，像寫程式、跑模擬、做網站，大多是 AI 幫我完成的。我負責提出想法，最後也由我確認結果。我自己判斷和修正最多的，是整體風格和內容細節，像這份簡報和講稿，我就要求改得更白話、不要有 AI 感。";
 
   // ===== 13 結論 =====
   s = page(4, "排名做得到，分隊還要真實資料來證明");
