@@ -153,7 +153,7 @@
       a: ['確認性試驗（新種子重跑 1,000 次）12/03 已做完。12/17 前完成測試版，12/18 定稿交件。書面報告、簡報和影片也是 12/18 定稿。'],
       links: [['合作歷程', 'index.htm#t-history'], ['還沒完成的事', 'index.htm#t-todo']], rel: ['report', 'result'] },
     { id: 'report', label: '報告和簡報', kw: ['報告'], ex: '報告在哪 簡報 影片',
-      a: ['書面報告、簡報、影片和字幕都放在「報告與引用」。簡報已依老師規範更新成 14 張，附錄影講稿、字幕初稿與文字稿；影片 12/18 定稿。R 的平台版和單館版 HTML 報告現在就可以看。'],
+      a: ['書面報告、簡報、影片和字幕都放在「報告與引用」。簡報已依老師規範更新成 14 張主投影片加參考資料，附錄影講稿、影片分鏡腳本、字幕初稿與文字稿；影片 12/18 定稿。R 的平台版和單館版 HTML 報告現在就可以看。'],
       links: [['報告與媒體', 'index.htm#media'], ['R 平台版報告', 'r-rating-model/platform_report.html']], rel: ['cite', 'progress'] },
     { id: 'cite', label: '引用與授權', kw: ['引用', '授權'], ex: '資料授權 引用文獻 參考資料',
       a: ['D1 datavolley 是 MIT，D2 volleystat 是 CC0，瀏覽器跑 Python 用的 Pyodide 是 MPL-2.0。方法文獻有 Berger 1982、Glickman 1999、Hoffman & Gelman 2014、Murphy 1973。'],

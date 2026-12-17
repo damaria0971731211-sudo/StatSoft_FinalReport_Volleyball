@@ -14,6 +14,9 @@ SMALL_OK = ("src", "foot", "refList")   # 來源行、頁尾、參考資料（�
 TABLE_ALT = {"tableAssume": "模型假設與檢查方式對照表：每球獨立用德甲後驗預測檢查；隊伍等於個人平均用逐球模擬器交叉驗證；自報偏誤大小用敏感度分析；近似算法用自寫 HMC 比對。"}
 
 src = sys.argv[1]; tmp = src + ".tmp"
+import json, os
+_tj = os.path.join(os.path.dirname(os.path.abspath(src)), "tables.json")
+TBL = {int(k): v for k, v in json.load(open(_tj, encoding="utf-8")).items()} if os.path.exists(_tj) else {}
 zin = zipfile.ZipFile(src); zout = zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED)
 problems, n_slides = [], 0
 for it in zin.infolist():
@@ -32,6 +35,11 @@ for it in zin.infolist():
                 dd = etree.SubElement(e, "{%s}decorative" % ADEC); dd.set("val", "1")
             elif name in TABLE_ALT and not c.get("descr"):
                 c.set("descr", TABLE_ALT[name])
+        alts = list(TBL.get(k, []))
+        for gf in root.iter("{%s}graphicFrame" % NS["p"]):
+            if gf.find(".//a:tbl", NS) is not None:
+                cc = gf.find(".//p:cNvPr", NS)
+                if not (cc.get("descr") or "").strip() and alts: cc.set("descr", alts.pop(0))
         # 檢查
         titles = [sp for sp in root.iter("{%s}sp" % NS["p"]) if sp.find(".//p:ph[@type='title']", NS) is not None]
         if not titles or not "".join(titles[0].itertext()).strip():
