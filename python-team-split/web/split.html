@@ -1,106 +1,545 @@
-<!doctype html>
-<html lang="zh-Hant">
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>野場分隊試用</title>
+<title>野場分隊工具｜跨球館排球實力評分平台</title>
+<meta name="description" content="貼上一晚的報名名單，同時用隨機、自報程度蛇形、評分最佳化三種方法分隊，比較各隊強弱差距。Python 分隊程式在瀏覽器裡執行。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root { --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#ddd9d0; --card:#fff; --accent:#c2410c; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#171716; --fg:#ecebe6; --muted:#a3a29b; --line:#3a3936; --card:#21201e; --accent:#fb923c; } }
-:root[data-theme="dark"] { --bg:#171716; --fg:#ecebe6; --muted:#a3a29b; --line:#3a3936; --card:#21201e; --accent:#fb923c; }
-* { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,"Noto Sans TC","PingFang TC",sans-serif; }
-main { max-width:960px; margin:0 auto; padding:24px 16px 48px; }
-h1 { font-size:1.6rem; margin:0 0 4px; }
-p.lead { color:var(--muted); margin:0 0 20px; }
-textarea { width:100%; height:200px; font:13px/1.4 ui-monospace,monospace; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:10px; }
-.row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:12px 0; }
-select, button, input { font:inherit; padding:6px 10px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--fg); }
-button { background:var(--accent); color:#fff; border:none; cursor:pointer; }
-button:disabled { opacity:.5; cursor:wait; }
-.teams { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
-.team { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; }
-.team h3 { margin:0 0 4px; font-size:1.05rem; }
-.team .meta { color:var(--muted); font-size:.85rem; margin-bottom:6px; }
-.team ul { margin:0; padding-left:1.1em; }
-#status { color:var(--muted); font-size:.9rem; }
-pre { white-space:pre-wrap; color:var(--muted); }
+/* 色彩與字型沿用網站 assets/style.css */
+:root {
+  color-scheme: light;
+  --bg: #f5f6f8; --surface: #ffffff; --surface-2: #f0f2f5;
+  --text: #16191d; --text-2: #4d5662; --text-3: #79828e;
+  --border: #e1e4e8; --grid: #e9ebef;
+  --brand: #0f2a47; --brand-2: #173a60; --on-brand: #ffffff; --on-brand-2: #b8c7d9;
+  --accent: #e8590c; --accent-soft: #fff0e6; --link: #1f5fbf;
+  --m-random: #257de0; --m-snake: #f47230; --m-opt: #00b894;
+  --good: #0a7a32; --warn-bg: #fff7d6; --warn-text: #7a5800;
+  --lv1: #e3ecf7; --lv2: #c3d7ef; --lv3: #8fb5e3; --lv4: #4f86c9; --lv5: #1d4f8f;
+  --lv-ink-lo: #16304f; --lv-ink-hi: #ffffff;
+  --shadow: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #101317; --surface: #181c21; --surface-2: #20252c;
+    --text: #e8ebef; --text-2: #b3bbc5; --text-3: #8a939e;
+    --border: #2c323a; --grid: #262b32;
+    --brand: #0b1d31; --brand-2: #12283f; --on-brand: #f2f5f8; --on-brand-2: #9fb2c8;
+    --accent: #ff8a3d; --accent-soft: #2c1c10; --link: #8ab4ff;
+    --m-random: #338ced; --m-snake: #e76624; --m-opt: #00a888;
+    --good: #3fbf6a; --warn-bg: #2b2410; --warn-text: #f0d27a;
+    --lv1: #1d2a3a; --lv2: #22395a; --lv3: #2c5287; --lv4: #3e6fb3; --lv5: #6d9ce0;
+    --lv-ink-lo: #d6e2f2; --lv-ink-hi: #0b1522;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; font-size: 16px; line-height: 1.7; }
+a { color: var(--link); text-underline-offset: 2px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.6; margin: 8px 0 0; }
+pre code { background: none; padding: 0; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+.muted { color: var(--text-3); }
+.small { font-size: 14px; }
+
+/* 頁首 */
+.site-header { background: var(--brand); color: var(--on-brand); }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; padding-bottom: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--on-brand); text-decoration: none; font-weight: 700; letter-spacing: .02em; }
+.brand svg { flex: none; }
+.brand small { display: block; font-weight: 400; font-size: 12px; color: var(--on-brand-2); letter-spacing: 0; line-height: 1.3; }
+.brand span { line-height: 1.3; }
+.header-links { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.header-links a { color: var(--on-brand); text-decoration: none; font-size: 14px; padding: 6px 12px; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; white-space: nowrap; }
+.header-links a:hover { background: rgba(255,255,255,.1); }
+.subbar { background: var(--brand-2); color: var(--on-brand-2); font-size: 13px; }
+.subbar .wrap { padding-top: 8px; padding-bottom: 8px; }
+.subbar a { color: var(--on-brand); text-decoration: none; }
+
+/* 標題區 */
+.hero { padding: 32px 0 8px; }
+.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--accent); margin: 0 0 4px; }
+.hero h1 { font-size: clamp(26px, 4vw, 34px); margin: 0 0 8px; line-height: 1.3; }
+.hero .lead { color: var(--text-2); margin: 0; max-width: 800px; }
+.methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+.method { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); border-top: 4px solid var(--c); }
+.method h3 { margin: 0 0 2px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.method p { margin: 0; font-size: 14px; color: var(--text-2); }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; display: inline-block; }
+
+/* 卡片與表單 */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: var(--shadow); min-width: 0; }
+.step { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 18px; }
+.step b { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: var(--on-brand); font-size: 14px; flex: none; }
+.setup { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr); gap: 16px; margin-top: 24px; align-items: start; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: none; color: var(--text-2); padding: 5px 14px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(16,24,40,.12); }
+.linkbtn { font: inherit; font-size: 14px; background: none; border: 0; color: var(--link); cursor: pointer; padding: 4px 2px; margin-left: 8px; }
+.roster-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--text-2); margin: 0 0 10px; }
+.roster-meta b { color: var(--text); font-variant-numeric: tabular-nums; }
+.table-wrap { max-height: 372px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 6px 12px; text-align: left; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--surface-2); font-weight: 600; color: var(--text-2); font-size: 13px; z-index: 1; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr:last-child td { border-bottom: 0; }
+textarea { width: 100%; height: 320px; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; resize: vertical; }
+.field { display: grid; gap: 4px; margin-bottom: 14px; }
+.field label { font-size: 14px; font-weight: 600; }
+.field .hint { font-size: 13px; color: var(--text-3); line-height: 1.55; }
+select, input[type=number] { font: inherit; font-size: 15px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); width: 100%; }
+.primary { font: inherit; font-weight: 700; width: 100%; padding: 12px 16px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer; font-size: 16px; }
+.primary:hover:not(:disabled) { filter: brightness(1.06); }
+.primary:disabled { opacity: .55; cursor: progress; }
+.status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); margin-top: 10px; }
+.status i { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); flex: none; }
+.status.loading i { background: var(--accent); animation: pulse 1s infinite alternate; }
+.status.ready i { background: var(--good); }
+.status.error i { background: #d1242f; }
+@keyframes pulse { from { opacity: .3; } to { opacity: 1; } }
+.alert { background: var(--warn-bg); color: var(--warn-text); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-top: 12px; white-space: pre-wrap; }
+.alert:empty { display: none; }
+.side-note { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--grid); font-size: 13px; color: var(--text-3); line-height: 1.6; }
+
+/* 程度標籤 */
+.lv { display: inline-flex; align-items: center; gap: 6px; }
+.lv i, .chip i { display: inline-grid; place-items: center; border-radius: 5px; font-style: normal; font-weight: 700; }
+.lv i { width: 20px; height: 20px; font-size: 12px; }
+.lv1 { background: var(--lv1); color: var(--lv-ink-lo); } .lv2 { background: var(--lv2); color: var(--lv-ink-lo); }
+.lv3 { background: var(--lv3); color: var(--lv-ink-lo); } .lv4 { background: var(--lv4); color: var(--lv-ink-hi); }
+.lv5 { background: var(--lv5); color: var(--lv-ink-hi); }
+.pos-set { color: var(--accent); font-weight: 600; }
+
+/* 結果 */
+.results { margin-top: 36px; scroll-margin-top: 12px; }
+.results[hidden] { display: none; }
+.results > h2 { font-size: 24px; margin: 0 0 4px; }
+.headline { color: var(--text-2); margin: 0 0 18px; max-width: 860px; }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.kpi { position: relative; border-top: 4px solid var(--c); }
+.kpi h3 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.kpi .big { font-size: 36px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kpi dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--grid); font-size: 14px; }
+.kpi dt { color: var(--text-3); }
+.kpi dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.badge { position: absolute; top: 16px; right: 16px; font-size: 12px; font-weight: 700; color: var(--good); border: 1px solid currentColor; border-radius: 999px; padding: 0 8px; }
+.chart-card { margin-top: 12px; }
+.chart-card h3 { margin: 0; font-size: 16px; }
+.chart-card .sub { margin: 2px 0 8px; font-size: 13px; color: var(--text-3); }
+#chart svg { display: block; width: 100%; height: auto; }
+#chart text { font-family: inherit; fill: var(--text-2); }
+.boards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.board-head { display: flex; align-items: center; gap: 8px; font-weight: 700; margin: 0 0 10px; padding-bottom: 8px; border-bottom: 3px solid var(--c); }
+.board-head span { margin-left: auto; font-weight: 500; font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.team { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: var(--surface); box-shadow: var(--shadow); }
+.team-top { display: flex; align-items: baseline; gap: 8px; }
+.team-top b { font-size: 15px; }
+.team-top .s { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; }
+.team-sub { font-size: 12px; color: var(--text-3); margin: 0 0 6px; }
+.bar { position: relative; height: 6px; background: var(--surface-2); border-radius: 3px; margin: 4px 0 8px; }
+.bar::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--text-3); opacity: .6; }
+.bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--c); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; border-radius: 6px; padding: 2px 7px 2px 3px; background: var(--surface-2); font-variant-numeric: tabular-nums; }
+.chip i { width: 17px; height: 17px; border-radius: 4px; font-size: 11px; }
+.chip.set { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--text-2); margin-top: 6px; align-items: center; }
+.legend .chip { background: none; padding: 0; }
+.legend .chip.set { background: var(--surface-2); padding: 2px 8px; }
+.notes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
+.notes h3 { margin: 0 0 6px; font-size: 16px; }
+.notes p, .notes li { font-size: 14px; color: var(--text-2); }
+.notes ul { padding-left: 1.2em; margin: 6px 0 0; }
+.notes li + li { margin-top: 6px; }
+footer { margin-top: 40px; padding: 20px 0 32px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-3); }
+
+@media (max-width: 960px) {
+  .setup, .notes { grid-template-columns: 1fr; }
+  .boards { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .methods, .kpis { grid-template-columns: 1fr; }
+  .site-header .wrap { flex-direction: column; align-items: flex-start; }
+  .header-links { justify-content: flex-start; }
+}
 </style>
 </head>
 <body>
-<main>
-<h1>野場分隊試用</h1>
-<p class="lead">在瀏覽器裡直接跑 Python 分隊程式（Pyodide）。名單只用代號。欄位：code,self_level(1~5),session,position(舉球/攻擊/自由/不限)[,rating,n_games]</p>
-<textarea id="csv"></textarea>
-<div class="row">
-  <label>場次 <select id="session"><option>晚餐場</option><option>消夜場</option></select></label>
-  <label>方法 <select id="method"><option value="balanced">評分最佳化</option><option value="snake">自報程度蛇形</option><option value="random">隨機</option></select></label>
-  <label>隊數 <input id="teams" type="number" min="2" max="6" placeholder="自動" style="width:5em"></label>
-  <label>亂數種子 <input id="seed" type="number" value="1" style="width:5em"></label>
-  <button id="go" disabled>分隊</button>
-  <span id="status">載入 Python 中…</span>
-</div>
-<div id="out" class="teams"></div>
-<pre id="err"></pre>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../index.htm">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 2c-3 6-3 14 0 28M3.5 10c6 1 13 6 15.5 20M28.5 10c-7-1-14 3-19 15" fill="none" stroke="#ff8a3d" stroke-width="2"/></svg>
+      <span>跨球館排球實力評分平台<small>115-1 程式設計與統計軟體 · G29</small></span>
+    </a>
+    <nav class="header-links" aria-label="外部連結">
+      <a href="../../index.htm#c-split">回成果網站</a>
+      <a href="../../platform/gemini/index.html">報名平台</a>
+      <a href="https://github.com/damaria0971731211-sudo/StatSoft_FinalReport_Volleyball/tree/main/python-team-split">原始碼</a>
+    </nav>
+  </div>
+</header>
+<div class="subbar"><div class="wrap"><a href="../../index.htm#code">程式與資料</a>　／　分隊工具</div></div>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">PYTHON 分隊程式 · 瀏覽器版</p>
+    <h1>同一份名單，三種分法擺在一起看</h1>
+    <p class="lead">選好場次，按一次就用三種方法各分一次隊。三種結果都用同一把尺量：各隊的估計強度，看最強和最弱那隊差多少。這頁跑的就是 <code>volleysplit</code> 套件本身，和在電腦上執行的是同一份程式碼。</p>
+    <div class="methods">
+      <div class="method" style="--c:var(--m-random)"><h3><i class="dot"></i>隨機</h3><p>名單洗牌後依序切成幾隊，不看程度，當作對照組。</p></div>
+      <div class="method" style="--c:var(--m-snake)"><h3><i class="dot"></i>自報程度蛇形</h3><p>照每個人自己填的 1 到 5 級由高到低，像選秀一樣 1→N、N→1 輪流發人。現在多數野場的做法。</p></div>
+      <div class="method" style="--c:var(--m-opt)"><h3><i class="dot"></i>評分最佳化</h3><p>改用比賽紀錄算出的綜合分數排序，再兩兩換人，換到強度差不能再縮小為止，也盡量讓每隊都有舉球。</p></div>
+    </div>
+  </section>
+
+  <section class="setup">
+    <div class="card">
+      <h2 class="step"><b>1</b>今晚的名單</h2>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="場次">
+          <button type="button" data-session="晚餐場" aria-pressed="true">晚餐場 18:00</button>
+          <button type="button" data-session="消夜場" aria-pressed="false">宵夜場 22:00</button>
+        </div>
+        <div>
+          <button type="button" class="linkbtn" id="toggle-edit">改成貼上名單</button>
+          <button type="button" class="linkbtn" id="reset">換回範例</button>
+        </div>
+      </div>
+      <p class="roster-meta" id="roster-meta"></p>
+      <div id="view-table" class="table-wrap">
+        <table>
+          <thead><tr><th>代號</th><th>自報程度</th><th>位置</th><th class="num">模型評分</th><th class="num">比賽局數</th></tr></thead>
+          <tbody id="roster-body"></tbody>
+        </table>
+      </div>
+      <div id="view-edit" hidden>
+        <textarea id="csv" spellcheck="false" aria-label="報名名單 CSV"></textarea>
+        <p class="small muted" style="margin:6px 0 0">每行一人，欄位依序是 <code>code,self_level,session,position,rating,n_games</code>。後兩欄可以空著，空著就只看自報程度。位置填舉球、攻擊、自由或不限；場次填晚餐場或消夜場。改完按「表格檢視」確認。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="step"><b>2</b>設定並分隊</h2>
+      <div class="field">
+        <label for="teams">隊數</label>
+        <select id="teams">
+          <option value="">自動（每隊 4～6 人）</option>
+          <option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="seed">亂數種子</label>
+        <input id="seed" type="number" value="1" min="1" step="1">
+        <span class="hint">隨機分隊和同分排序會用到。換個數字就是另一種抽法；數字不變，結果就不變。</span>
+      </div>
+      <button class="primary" id="go" disabled>三種方法一起分隊</button>
+      <div class="status loading" id="status" role="status"><i></i><span>正在載入 Python，第一次約 20～40 秒</span></div>
+      <div class="alert" id="err"></div>
+      <p class="side-note">範例名單是 40 位模擬報名者，其中 23 人有比賽紀錄和 R 評分模型算出的評分。名單只用代號，資料不會離開你的瀏覽器。</p>
+    </div>
+  </section>
+
+  <section class="results" id="results" hidden aria-live="polite">
+    <h2>分隊結果比較</h2>
+    <p class="headline" id="headline"></p>
+    <div class="kpis" id="kpis"></div>
+    <div class="card chart-card">
+      <h3>各隊估計強度</h3>
+      <p class="sub">每個點是一隊；橫線越短，最強和最弱的隊越接近。0 是全體平均。</p>
+      <div id="chart"></div>
+    </div>
+    <div class="boards" id="boards"></div>
+    <div class="legend">
+      <span>自報程度</span>
+      <span class="chip"><i class="lv1">1</i>新手</span><span class="chip"><i class="lv2">2</i>初階</span><span class="chip"><i class="lv3">3</i>中階</span><span class="chip"><i class="lv4">4</i>中高階</span><span class="chip"><i class="lv5">5</i>校隊級</span>
+      <span class="chip set">橘框＝報名舉球</span>
+      <span>隊內依綜合分數由高到低排列，滑鼠移到代號上可看細節。</span>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div class="card">
+      <h3>數字怎麼來</h3>
+      <ul>
+        <li><b>綜合分數</b>：有比賽紀錄的人，把 R 評分模型的結果和自報程度加權平均，打得越多越相信模型。權重是 局數 ÷（局數 + 8）；沒有紀錄的人只看自報程度。</li>
+        <li><b>隊伍強度</b>：隊員綜合分數的平均，不滿 6 人時每少一人扣 0.15。三種方法都用這把尺量。</li>
+        <li><b>最強隊每球勝率</b>：把最強和最弱兩隊的強度差，代入本專題模擬器的每球得分公式（敏感度 0.5）換算。50% 就是勢均力敵。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>一晚的結果不代表長期</h3>
+      <p>單一晚的名單運氣成分大。整體比較來自模擬 1,000 晚：每局平均分差隨機 5.53 分、自報蛇形 5.05 分、評分最佳化 4.83 分，詳見<a href="../../index.htm#s-main">統計分析</a>。</p>
+      <p style="margin-bottom:0">載入不了（例如離線）時，可以在電腦上跑同一份程式：</p>
+      <pre><code>cd python-team-split
+python -m volleysplit split data/sample_signups.csv \
+  --ratings data/sample_ratings.csv</code></pre>
+    </div>
+  </section>
+
+  <footer>資料全部是模擬的。Python 透過 <a href="https://pyodide.org/">Pyodide</a> 0.26.4 在瀏覽器執行。</footer>
 </main>
+
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
-// 範例名單：網站部署時把 volleysplit/ 與 data/ 放在這個頁面的上一層
-const BASE = new URL("../", location.href);
-const FILES = ["__init__.py", "registration.py", "teaming.py", "simulate.py"];
-let py;
-async function boot() {
-  try {
-    const sample = await fetch(new URL("data/sample_signups.csv", BASE)).then(r => r.ok ? r.text() : "");
-    document.getElementById("csv").value = sample;
-  } catch (e) {}
-  py = await loadPyodide();
-  py.FS.mkdirTree("/app/volleysplit");
-  for (const f of FILES) {
-    const src = await fetch(new URL("volleysplit/" + f, BASE)).then(r => r.text());
-    py.FS.writeFile("/app/volleysplit/" + f, src);
+(function () {
+  'use strict';
+  // 網站部署時 volleysplit/ 與 data/ 放在這個頁面的上一層
+  var BASE = new URL('../', location.href);
+  var FILES = ['__init__.py', 'registration.py', 'teaming.py', 'simulate.py'];
+  var METHODS = [
+    { key: 'random', name: '隨機', color: 'var(--m-random)' },
+    { key: 'snake', name: '自報程度蛇形', color: 'var(--m-snake)' },
+    { key: 'balanced', name: '評分最佳化', color: 'var(--m-opt)' }
+  ];
+  var LEVEL = { 1: '新手', 2: '初階', 3: '中階', 4: '中高階', 5: '校隊級' };
+  var $ = function (id) { return document.getElementById(id); };
+  var py = null, sampleText = '', session = '晚餐場', editing = false;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
   }
-  py.runPython("import sys; sys.path.insert(0, '/app')");
-  document.getElementById("go").disabled = false;
-  document.getElementById("status").textContent = "Python 已就緒";
-}
-const runner = `
-import csv, io, json, random
-from volleysplit.registration import Player, Registry
-from volleysplit.teaming import METHODS, METHOD_KEYS, choose_n_teams, describe
-def run(text, session, method, n_teams, seed):
-    reg = Registry(session, capacity=36)
-    for row in csv.DictReader(io.StringIO(text.strip())):
-        if (row.get("session") or "晚餐場").strip() != session: continue
-        r = row.get("rating") or None
-        reg.sign_up(Player(row["code"].strip(), int(row["self_level"]), session,
-                           (row.get("position") or "不限").strip(),
-                           float(r) if r else None, int(row.get("n_games") or 0)))
-    k = int(n_teams) if n_teams else choose_n_teams(len(reg.confirmed))
-    teams = METHODS[METHOD_KEYS[method]](reg.confirmed, k, random.Random(int(seed)))
-    return json.dumps({"teams": describe(teams), "waitlist": [p.code for p in reg.waitlist]}, ensure_ascii=False)
-`;
-document.getElementById("go").onclick = () => {
-  const err = document.getElementById("err"); err.textContent = "";
-  try {
-    py.runPython(runner);
-    const res = JSON.parse(py.globals.get("run")(
-      document.getElementById("csv").value, document.getElementById("session").value,
-      document.getElementById("method").value, document.getElementById("teams").value,
-      document.getElementById("seed").value || 1));
-    const out = document.getElementById("out"); out.innerHTML = "";
-    for (const t of res.teams) {
-      const d = document.createElement("div"); d.className = "team";
-      d.innerHTML = `<h3></h3><div class="meta"></div><ul></ul>`;
-      d.querySelector("h3").textContent = t.team;
-      d.querySelector(".meta").textContent = `${t.size} 人｜舉球 ${t.setters}｜自報平均 ${t.mean_self_level}｜估計強度 ${t.strength_est >= 0 ? "+" : ""}${t.strength_est}`;
-      for (const m of t.members) { const li = document.createElement("li"); li.textContent = m; d.querySelector("ul").appendChild(li); }
-      out.appendChild(d);
+  function setStatus(kind, text) { var s = $('status'); s.className = 'status ' + kind; s.lastElementChild.textContent = text; }
+  function sign(v) { return (v > 0.0049 ? '+' : v < -0.0049 ? '−' : '') + Math.abs(v).toFixed(2); }
+
+  // ---- 名單：解析 CSV 做表格預覽（真正的檢查交給 Python） ----
+  function parseCSV(text) {
+    var lines = text.trim().split(/\r?\n/).filter(function (l) { return l.trim(); });
+    if (!lines.length) return [];
+    var head = lines[0].split(',').map(function (h) { return h.trim(); });
+    return lines.slice(1).map(function (l) {
+      var c = l.split(','), o = {};
+      head.forEach(function (h, i) { o[h] = (c[i] || '').trim(); });
+      return o;
+    });
+  }
+  function renderRoster() {
+    var rows = parseCSV($('csv').value).filter(function (r) { return (r.session || '晚餐場') === session; });
+    var body = $('roster-body'); body.innerHTML = '';
+    var setters = 0, rated = 0;
+    rows.forEach(function (r) {
+      var tr = el('tr'), lv = parseInt(r.self_level, 10);
+      tr.appendChild(el('td', null, r.code));
+      var td = el('td'), s = el('span', 'lv');
+      s.appendChild(el('i', 'lv' + lv, String(lv))); s.appendChild(document.createTextNode(LEVEL[lv] || '？'));
+      td.appendChild(s); tr.appendChild(td);
+      var pos = r.position || '不限';
+      tr.appendChild(el('td', pos === '舉球' ? 'pos-set' : null, pos));
+      var has = r.rating && +r.n_games > 0;
+      tr.appendChild(el('td', 'num', has ? sign(parseFloat(r.rating)) : '—'));
+      tr.appendChild(el('td', 'num', has ? r.n_games : '—'));
+      if (pos === '舉球') setters++;
+      if (has) rated++;
+      body.appendChild(tr);
+    });
+    var meta = $('roster-meta'); meta.innerHTML = '';
+    [['報名', rows.length], ['報舉球', setters], ['有比賽紀錄', rated], ['沒有紀錄、只看自報', rows.length - rated]]
+      .forEach(function (kv) { var s = el('span', null, kv[0] + ' '); s.appendChild(el('b', null, String(kv[1]))); s.appendChild(document.createTextNode(' 人')); meta.appendChild(s); });
+  }
+  function setEditing(on) {
+    editing = on;
+    $('view-edit').hidden = !on; $('view-table').hidden = on;
+    $('toggle-edit').textContent = on ? '表格檢視' : '改成貼上名單';
+    if (!on) renderRoster();
+  }
+
+  // 範例：報名名單合併 R 模型評分（等同命令列的 --ratings）
+  async function loadSample() {
+    var get = function (p) { return fetch(new URL(p, BASE)).then(function (r) { return r.ok ? r.text() : ''; }); };
+    var signups = await get('data/sample_signups.csv'), ratings = await get('data/sample_ratings.csv');
+    var R = {}; parseCSV(ratings).forEach(function (r) { R[r.code] = r; });
+    var out = ['code,self_level,session,position,rating,n_games'];
+    parseCSV(signups).forEach(function (r) {
+      var x = R[r.code] || {};
+      out.push([r.code, r.self_level, r.session, r.position, x.rating || '', x.n_games || ''].join(','));
+    });
+    return out.join('\n');
+  }
+
+  // ---- Python：三種方法各分一次，回傳 JSON（分隊本身全用 volleysplit 的函式） ----
+  var RUNNER = [
+    'import csv, io, json, random',
+    'from volleysplit.registration import Player, Registry, blended_rating',
+    'from volleysplit.teaming import METHODS, METHOD_KEYS, choose_n_teams, describe',
+    'def run_all(text, session, n_teams, seed):',
+    '    reg = Registry(session, capacity=36)',
+    '    for row in csv.DictReader(io.StringIO(text.strip())):',
+    '        if (row.get("session") or "晚餐場").strip() != session: continue',
+    '        r = (row.get("rating") or "").strip()',
+    '        reg.sign_up(Player(row["code"].strip(), int(row["self_level"]), session,',
+    '                           (row.get("position") or "不限").strip(),',
+    '                           float(r) if r else None, int((row.get("n_games") or "0").strip() or 0)))',
+    '    ps = reg.confirmed',
+    '    k = int(n_teams) if n_teams else choose_n_teams(len(ps))',
+    '    info = {p.code: {"lv": p.self_level, "set": p.position == "舉球", "b": round(blended_rating(p), 2)} for p in ps}',
+    '    out = {"n": len(ps), "k": k, "info": info, "waitlist": [p.code for p in reg.waitlist], "methods": {}}',
+    '    for key in ("random", "snake", "balanced"):',
+    '        teams = METHODS[METHOD_KEYS[key]](ps, k, random.Random(int(seed)))',
+    '        out["methods"][key] = describe(teams)',
+    '    return json.dumps(out, ensure_ascii=False)'
+  ].join('\n');
+
+  async function boot() {
+    try { sampleText = await loadSample(); } catch (e) { sampleText = ''; }
+    $('csv').value = sampleText; renderRoster();
+    py = await loadPyodide();
+    py.FS.mkdirTree('/app/volleysplit');
+    for (var i = 0; i < FILES.length; i++) {
+      var src = await fetch(new URL('volleysplit/' + FILES[i], BASE)).then(function (r) { return r.text(); });
+      py.FS.writeFile('/app/volleysplit/' + FILES[i], src);
     }
-    if (res.waitlist.length) err.textContent = "候補：" + res.waitlist.join("、");
-  } catch (e) { err.textContent = String(e.message || e).split("\n").slice(-2).join("\n"); }
-};
-boot().catch(e => { document.getElementById("status").textContent = "載入失敗：" + e; });
+    py.runPython("import sys; sys.path.insert(0, '/app')");
+    py.runPython(RUNNER);
+    $('go').disabled = false;
+    setStatus('ready', 'Python 已就緒，可以分隊');
+  }
+
+  function stats(teams) {
+    var s = teams.map(function (t) { return t.strength_est; });
+    var spread = Math.max.apply(null, s) - Math.min.apply(null, s);
+    return {
+      spread: spread,
+      // 模擬器 simulate.play_set 的每球得分機率：1 / (1 + e^(−0.5 × 強度差))
+      pwin: 1 / (1 + Math.exp(-0.5 * spread)),
+      withSetter: teams.filter(function (t) { return t.setters > 0; }).length
+    };
+  }
+
+  function render(res) {
+    var S = {}, best = null;
+    METHODS.forEach(function (m) { S[m.key] = stats(res.methods[m.key]); });
+    METHODS.forEach(function (m) { if (!best || S[m.key].spread < S[best].spread - 1e-9) best = m.key; });
+
+    var o = S.balanced, sn = S.snake, rd = S.random;
+    $('headline').textContent = res.n + ' 人分成 ' + res.k + ' 隊。最強和最弱兩隊的強度差：隨機 ' + rd.spread.toFixed(2) +
+      '，自報蛇形 ' + sn.spread.toFixed(2) + '，評分最佳化 ' + o.spread.toFixed(2) + '。' +
+      (o.spread < sn.spread - 0.005 ? '同一份名單，改看比賽紀錄之後，差距少了 ' + (sn.spread - o.spread).toFixed(2) + '。'
+        : '這份名單上評分最佳化和自報蛇形結果相近，多半是因為大部分人還沒有比賽紀錄，只能看自報程度。') +
+      (res.waitlist.length ? '超過 36 人的部分列為候補：' + res.waitlist.join('、') + '。' : '');
+
+    var kpis = $('kpis'); kpis.innerHTML = '';
+    METHODS.forEach(function (m) {
+      var st = S[m.key], c = el('div', 'card kpi'); c.style.setProperty('--c', m.color);
+      var h = el('h3'); h.appendChild(el('i', 'dot')); h.appendChild(document.createTextNode(m.name)); c.appendChild(h);
+      if (m.key === best) c.appendChild(el('span', 'badge', '最平均'));
+      c.appendChild(el('div', 'small muted', '最強與最弱隊的強度差'));
+      c.appendChild(el('div', 'big', st.spread.toFixed(2)));
+      var dl = el('dl');
+      [['最強隊每球勝率', (st.pwin * 100).toFixed(1) + '%'], ['有舉球員的隊', st.withSetter + ' ／ ' + res.k + ' 隊']]
+        .forEach(function (kv) { dl.appendChild(el('dt', null, kv[0])); dl.appendChild(el('dd', null, kv[1])); });
+      c.appendChild(dl); kpis.appendChild(c);
+    });
+
+    drawChart(res);
+
+    var boards = $('boards'); boards.innerHTML = '';
+    var lim = 0;
+    METHODS.forEach(function (m) { res.methods[m.key].forEach(function (t) { lim = Math.max(lim, Math.abs(t.strength_est)); }); });
+    lim = Math.max(0.5, Math.ceil(lim * 4) / 4);
+    METHODS.forEach(function (m) {
+      var col = el('div'); col.style.setProperty('--c', m.color);
+      var hd = el('div', 'board-head'); hd.appendChild(el('i', 'dot')); hd.appendChild(document.createTextNode(m.name));
+      hd.appendChild(el('span', null, '強度差 ' + S[m.key].spread.toFixed(2))); col.appendChild(hd);
+      res.methods[m.key].forEach(function (t) {
+        var card = el('div', 'team');
+        var top = el('div', 'team-top'); top.appendChild(el('b', null, t.team));
+        top.appendChild(el('span', 'small muted', t.size + ' 人'));
+        top.appendChild(el('span', 's', sign(t.strength_est))); card.appendChild(top);
+        var bar = el('div', 'bar'), fill = el('i'), v = t.strength_est / lim * 50;
+        fill.style.left = (v >= 0 ? 50 : 50 + v) + '%'; fill.style.width = Math.max(Math.abs(v), 0.6) + '%';
+        bar.appendChild(fill); card.appendChild(bar);
+        card.appendChild(el('p', 'team-sub', '自報平均 ' + t.mean_self_level.toFixed(2) + '　·　舉球 ' + t.setters + ' 人'));
+        var chips = el('div', 'chips');
+        t.members.slice().sort(function (a, b) { return res.info[b].b - res.info[a].b; }).forEach(function (code) {
+          var p = res.info[code], ch = el('span', 'chip' + (p.set ? ' set' : ''));
+          ch.title = code + '｜自報 ' + p.lv + ' 級（' + LEVEL[p.lv] + '）｜綜合分數 ' + sign(p.b) + (p.set ? '｜舉球' : '');
+          ch.appendChild(el('i', 'lv' + p.lv, String(p.lv))); ch.appendChild(document.createTextNode(code));
+          chips.appendChild(ch);
+        });
+        card.appendChild(chips); col.appendChild(card);
+      });
+      boards.appendChild(col);
+    });
+    $('results').hidden = false;
+  }
+
+  function drawChart(res) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var W = 760, L = 112, R = 70, rowH = 50, T = 10, H = T + rowH * 3 + 40;
+    var all = [];
+    METHODS.forEach(function (m) { res.methods[m.key].forEach(function (t) { all.push(t.strength_est); }); });
+    var lo = Math.min(-0.5, Math.floor(Math.min.apply(null, all) * 4) / 4), hi = Math.max(0.5, Math.ceil(Math.max.apply(null, all) * 4) / 4);
+    var x = function (v) { return L + (v - lo) / (hi - lo) * (W - L - R); };
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', '三種方法各隊估計強度的點圖');
+    function add(tag, attrs, text) {
+      var n = document.createElementNS(NS, tag);
+      for (var k in attrs) n.setAttribute(k, attrs[k]);
+      if (text != null) n.textContent = text;
+      svg.appendChild(n); return n;
+    }
+    var step = (hi - lo) > 2 ? 0.5 : 0.25;
+    for (var v = lo; v <= hi + 1e-9; v += step) {
+      var gx = x(v), zero = Math.abs(v) < 1e-9;
+      add('line', { x1: gx, x2: gx, y1: T, y2: T + rowH * 3, stroke: zero ? 'var(--text-3)' : 'var(--grid)', 'stroke-width': 1, 'stroke-dasharray': zero ? '3 3' : '' });
+      add('text', { x: gx, y: T + rowH * 3 + 18, 'text-anchor': 'middle', 'font-size': 12 }, zero ? '0' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(2));
+    }
+    METHODS.forEach(function (m, i) {
+      var cy = T + rowH * i + rowH / 2, s = res.methods[m.key].map(function (t) { return t.strength_est; });
+      var mn = Math.min.apply(null, s), mx = Math.max.apply(null, s);
+      add('text', { x: L - 14, y: cy + 5, 'text-anchor': 'end', 'font-size': 14, 'font-weight': 600, style: 'fill:var(--text)' }, m.name);
+      add('line', { x1: x(mn), x2: x(mx), y1: cy, y2: cy, stroke: m.color, 'stroke-width': 4, 'stroke-linecap': 'round', opacity: 0.35 });
+      res.methods[m.key].forEach(function (t) {
+        var c = add('circle', { cx: x(t.strength_est), cy: cy, r: 7, fill: m.color, stroke: 'var(--surface)', 'stroke-width': 2 });
+        var tt = document.createElementNS(NS, 'title'); tt.textContent = m.name + ' ' + t.team + '：' + sign(t.strength_est); c.appendChild(tt);
+      });
+      add('text', { x: x(mx) + 14, y: cy + 4, 'font-size': 12, style: 'fill:var(--text-2)' }, '差 ' + (mx - mn).toFixed(2));
+    });
+    add('text', { x: L, y: H - 2, 'font-size': 12 }, '← 較弱');
+    add('text', { x: W - R, y: H - 2, 'font-size': 12, 'text-anchor': 'end' }, '較強 →');
+    var box = $('chart'); box.innerHTML = ''; box.appendChild(svg);
+  }
+
+  function go() {
+    $('err').textContent = '';
+    if (editing) setEditing(false);
+    try {
+      var out = py.globals.get('run_all')($('csv').value, session, $('teams').value, parseInt($('seed').value, 10) || 1);
+      render(JSON.parse(out));
+      $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) {
+      var msg = String(e.message || e).split('\n').filter(Boolean);
+      $('err').textContent = '沒辦法分隊：' + msg[msg.length - 1];
+    }
+  }
+
+  document.querySelectorAll('.seg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      session = b.dataset.session;
+      document.querySelectorAll('.seg button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      renderRoster();
+      if (!$('results').hidden && py) go();
+    });
+  });
+  $('toggle-edit').addEventListener('click', function () { setEditing(!editing); });
+  $('reset').addEventListener('click', function () { $('csv').value = sampleText; setEditing(false); });
+  $('go').addEventListener('click', go);
+  boot().catch(function (e) { setStatus('error', '載入失敗：' + e + '。可以改用頁面下方的指令在電腦上跑。'); });
+})();
 </script>
 </body>
 </html>

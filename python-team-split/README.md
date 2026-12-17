@@ -89,4 +89,4 @@ web/split.html 瀏覽器試用頁
 
 ## 放上 GitHub Pages
 
-把 `volleysplit/`、`data/`、`web/` 放在網站根目錄下同一層，開 `web/split.html` 即可（頁面會讀 `../volleysplit/*.py` 和 `../data/sample_signups.csv`）。Pyodide 從 jsDelivr 載入，第一次約需數秒。結果圖表可以直接讀 `results/summary.json`、`results/scenarios.json`。
+把 `volleysplit/`、`data/`、`web/` 放在網站根目錄下同一層，開 `web/split.html` 即可（頁面會讀 `../volleysplit/*.py`、`../data/sample_signups.csv` 和 `../data/sample_ratings.csv`，同一份名單用三種方法各分一次並排比較）。Pyodide 從 jsDelivr 載入，第一次約需數秒。結果圖表可以直接讀 `results/summary.json`、`results/scenarios.json`。

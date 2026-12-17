@@ -636,27 +636,36 @@ cd python-team-split && python -m volleysplit simulate --reps 1000 && python -m 
 cd r-rating-model && Rscript analysis/06_platform_python.R && Rscript analysis/08_baselines.R && cd ..</code></pre>
   <p class="note">完整步驟與每步時間見 <a href="README.md">README</a>。GitHub repo：<a href="https://github.com/damaria0971731211-sudo/StatSoft_FinalReport_Volleyball">StatSoft_FinalReport_Volleyball</a>。交件版本 tag 是 <code>final-v1.0</code>（定稿時建立）。</p>
 
-  <h3 id="c-split">分隊程式的瀏覽器版</h3>
-  <p class="small muted">報名平台裡的分組是網頁直接算的；這裡是同一套 Python 分隊程式，可以貼自己的名單試。</p>
-  <div class="grid g2">
+  <h3 id="c-split">分隊工具：三種方法並排比較</h3>
+  <p class="small muted">報名平台裡的分組是網頁直接算的；這個工具跑的是 Python 分隊程式本身（<code>volleysplit</code>），可以換場次、換隊數，也可以貼自己的名單。</p>
+  <div class="split-tool">
+    <figure class="card split-shot">
+      <a href="python-team-split/web/split.html"><img src="assets/img/split_tool.png" alt="分隊工具的結果畫面：同一份 30 人晚餐場名單分成 5 隊，最強與最弱隊的強度差隨機 0.44、自報程度蛇形 0.47、評分最佳化 0.01，下方點圖顯示三種方法各隊強度的分布。" loading="lazy"></a>
+      <figcaption>範例晚餐場 30 人分 5 隊的結果。點圖片可開啟工具。</figcaption>
+    </figure>
     <div class="card">
-      <h3 id="d-split" class="h-inline">瀏覽器分隊工具</h3>
-      <p class="small muted">Python 分隊程式透過 Pyodide 在瀏覽器裡執行，第一次載入約 20 到 40 秒。</p>
+      <h3 id="d-split" class="h-inline">怎麼用</h3>
       <ol class="small">
-        <li>等上方狀態顯示載入完成。</li>
-        <li>貼上今晚的報名名單（代號、自評程度、位置），或用內建範例。</li>
-        <li>選分隊方法和隊數，按「分隊」，看各隊名單和預估實力差。</li>
+        <li>開啟後等狀態顯示「Python 已就緒」。第一次要下載 Pyodide，約 20 到 40 秒。</li>
+        <li>選晚餐場或宵夜場。範例名單已經帶入，要換成自己的名單就按「改成貼上名單」。</li>
+        <li>按「三種方法一起分隊」，看三種分法的強弱差、點圖和每隊名單。</li>
       </ol>
-      <p><a class="btn" href="python-team-split/web/split.html">開啟分隊工具</a></p>
+      <table class="mini">
+        <thead><tr><th>方法</th><th>依據</th></tr></thead>
+        <tbody>
+          <tr><td><span class="mdot" style="--c:var(--series-1)"></span>隨機</td><td>洗牌後切隊，當對照組</td></tr>
+          <tr><td><span class="mdot" style="--c:var(--series-2)"></span>自報程度蛇形</td><td>自填 1 到 5 級，輪流發人</td></tr>
+          <tr><td><span class="mdot" style="--c:var(--series-3)"></span>評分最佳化</td><td>比賽紀錄算出的綜合分數，兩兩換人縮小差距</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:14px"><a class="btn" href="python-team-split/web/split.html">開啟分隊工具</a></p>
     </div>
-    <div class="card">
-      <h3 id="d-offline" class="h-inline">打不開時</h3>
-      <p class="small muted">工具要從網路載入 Pyodide。離線時可以直接在電腦上跑同一份程式：</p>
-      <pre><code>cd python-team-split
-python -m volleysplit split data/sample_signups.csv \
-  --ratings data/sample_ratings.csv</code></pre>
-      <p class="small muted">固定示例的輸出在 <a href="python-team-split/results/demo_night.json">results/demo_night.json</a>。</p>
-    </div>
+  </div>
+  <div class="card tight" style="margin-top:16px">
+    <h3 id="d-offline" class="h-inline">打不開時</h3>
+    <p class="small muted" style="margin:0">工具要從網路載入 Pyodide。離線時可以在電腦上跑同一份程式，固定示例的輸出在 <a href="python-team-split/results/demo_night.json">results/demo_night.json</a>。</p>
+    <pre><code>cd python-team-split
+python -m volleysplit split data/sample_signups.csv --ratings data/sample_ratings.csv</code></pre>
   </div>
 
 </section>
