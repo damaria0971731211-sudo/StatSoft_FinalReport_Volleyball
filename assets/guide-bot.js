@@ -153,7 +153,7 @@
       a: ['確認性試驗（新種子重跑 1,000 次）12/03 已做完，12/10 報告升級，skill 與測試回報也完成了。12/17 正在做完整測試版，12/18 定稿交件；剩下錄影、字幕和作者自測。'],
       links: [['合作歷程', 'index.htm#t-history'], ['還沒完成的事', 'index.htm#t-todo']], rel: ['report', 'result'] },
     { id: 'report', label: '報告和簡報', kw: ['報告'], ex: '報告在哪 簡報 影片',
-      a: ['書面報告、簡報、影片和字幕都放在「報告與引用」。簡報已依老師規範更新成 14 張主投影片加參考資料，附錄影講稿、影片分鏡腳本、字幕初稿與文字稿；影片 12/18 定稿。R 的平台版和單館版 HTML 報告現在就可以看。'],
+      a: ['書面報告、簡報、影片和字幕都放在「報告與引用」。簡報已依老師規範更新成 14 張主投影片加參考資料，附錄影講稿、影片分鏡腳本、字幕初稿與文字稿；影片已上傳雲端。R 的平台版和單館版 HTML 報告現在就可以看。'],
       links: [['報告與媒體', 'index.htm#media'], ['R 平台版報告', 'r-rating-model/platform_report.html']], rel: ['cite', 'progress'] },
     { id: 'cite', label: '引用與授權', kw: ['引用', '授權'], ex: '資料授權 引用文獻 參考資料',
       a: ['D1 datavolley 是 MIT，D2 volleystat 是 CC0，瀏覽器跑 Python 用的 Pyodide 是 MPL-2.0。方法文獻有 Berger 1982、Glickman 1999、Hoffman & Gelman 2014、Murphy 1973。'],
@@ -446,8 +446,8 @@
       a: ['可以透過 GitHub repo 聯絡我（曾琍婕）。'],
       links: [['GitHub repo', REPO]], rel: ['team', 'code'] },
     { id: 'video', label: '有影片嗎', kw: ['影片', 'video', 'youtube', '字幕'], ex: '有影片嗎 字幕',
-      a: ['有，專題影片 5 到 7 分鐘，附字幕和文字稿，12/18 定稿後放上雲端連結。'],
-      links: [['報告與媒體', 'index.htm#media']], rel: ['report', 'progress'] },
+      a: ['有，專題影片 5 到 7 分鐘，放在 Google 雲端，附字幕和文字稿。'],
+      links: [['觀看影片', 'https://drive.google.com/file/d/1XaTJrgTQ4gSU6jYa77Zb7MKOyvNvyAKH/view?usp=sharing'], ['報告與媒體', 'index.htm#media']], rel: ['report', 'progress'] },
   ];
   var BY_ID = {};
   KB.forEach(function (e) { BY_ID[e.id] = e; });
