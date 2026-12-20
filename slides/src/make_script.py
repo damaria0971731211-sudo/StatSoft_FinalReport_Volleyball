@@ -20,7 +20,7 @@ dur = {k: round(nchar(spoken(N[k])) / CPS) + EXTRA.get(k, 0) for k in N}
 fmt = lambda s: f"{int(s)//60}:{int(s)%60:02d}"
 
 # 講稿.md
-lines = ["# 錄影講稿（G29_Slides，15 張）", "",
+lines = ["# 錄影講稿（G09_Slides，15 張）", "",
          "> 依老師「專題影片要求」的五段時間分配排列，用白話寫給沒修過統計的人也聽得懂。錄影前請順過一遍，改成你習慣的說法（老師要求用自己的話解釋，不逐字念稿）。",
          "> 粗體【切到網頁…】是切換畫面的時機。第 2 張親身例子與第 12 張反思取自曾琍婕的原話，只順過句子。",
          f"> 秒數以每秒約 {CPS} 字估算，切換畫面另加幾秒。講稿也在 pptx 每張的備註欄。", ""]
@@ -60,7 +60,7 @@ for k in sorted(N):
         d = span * max(nchar(c), 6) / total
         srt.append(f"{idx}\n{ts(t)} --> {ts(t + d - 0.05)}\n{c}\n"); idx += 1; t += d
     txt.append(f"[{k}] " + text)
-open(os.path.join(OUT, "G29_subtitles_draft.srt"), "w", encoding="utf-8").write("\n".join(srt))
-open(os.path.join(OUT, "G29_transcript.txt"), "w", encoding="utf-8").write("\n\n".join(txt) + "\n")
+open(os.path.join(OUT, "G09_subtitles_draft.srt"), "w", encoding="utf-8").write("\n".join(srt))
+open(os.path.join(OUT, "G09_transcript.txt"), "w", encoding="utf-8").write("\n\n".join(txt) + "\n")
 print("total", fmt(t))
 for name, ks, target in SEG: print(name, target, sum(dur[k] for k in ks), "秒")

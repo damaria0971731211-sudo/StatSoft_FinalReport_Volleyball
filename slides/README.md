@@ -2,12 +2,12 @@
 
 | 檔案 | 用途 |
 |---|---|
-| `G29_Slides.pptx`／`G29_Slides.pdf` | 14 張主投影片＋1 張參考資料，16:9，五段結構；講稿在每張備註欄 |
+| `G09_Slides.pptx`／`G09_Slides.pdf` | 14 張主投影片＋1 張參考資料，16:9，五段結構；講稿在每張備註欄 |
 | `講稿.md` | 依影片五段時間分配排列，標出切到網頁的時機；估計全長約 6 分 44 秒，白話口語 |
 | `影片分鏡腳本.md` | 錄影用：錄前準備、事先開好的分頁、每一段的時間／畫面／滑鼠操作／口白、出狀況怎麼辦、錄完交件 |
 | `storyboard/` | 網頁示範每一步的截圖（S＝報名平台與成果網站，T＝分隊工具），錄影時對照用 |
-| `G29_subtitles_draft.srt` | 字幕初稿（UTF-8，時間是估計值，錄完要依實際聲音對齊） |
-| `G29_transcript.txt` | 純文字稿（老師要求另交文字稿或 SRT） |
+| `G09_subtitles_draft.srt` | 字幕初稿（UTF-8，時間是估計值，錄完要依實際聲音對齊） |
+| `G09_transcript.txt` | 純文字稿（老師要求另交文字稿或 SRT） |
 
 ## 版型（v5）
 
@@ -30,9 +30,9 @@
 
 ```
 npm install pptxgenjs react-icons react react-dom sharp
-NODE_PATH=$(pwd)/node_modules node src/build.js out/G29_Slides.pptx   # 也會寫出 notes.json、tables.json
-python3 src/patch.py out/G29_Slides.pptx          # 中文字型設為微軟正黑體
-python3 src/check_slides.py out/G29_Slides.pptx   # 裝飾標記、表格替代文字、無障礙與字級檢查
+NODE_PATH=$(pwd)/node_modules node src/build.js out/G09_Slides.pptx   # 也會寫出 notes.json、tables.json
+python3 src/patch.py out/G09_Slides.pptx          # 中文字型設為微軟正黑體
+python3 src/check_slides.py out/G09_Slides.pptx   # 裝飾標記、表格替代文字、無障礙與字級檢查
 python3 src/make_script.py out/notes.json .       # 講稿、SRT 初稿、文字稿
 python3 src/make_storyboard.py out/notes.json .   # 影片分鏡腳本
 # 圖表（讀 repo 的 results/*.json；REPO 環境變數指定 repo 路徑）：

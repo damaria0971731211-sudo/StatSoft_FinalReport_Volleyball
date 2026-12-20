@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""產生期末報告 G29_Report.docx。執行：python build_report.py --toc（需 soffice、pdftotext，算目錄頁碼）後再跑一次 python build_report.py。
+"""產生期末報告 G09_Report.docx。執行：python build_report.py --toc（需 soffice、pdftotext，算目錄頁碼）後再跑一次 python build_report.py。
 【...】標記會以黃色底色標示，代表待曾琍婕填寫、待更新或屬於推測的內容。"""
 import re, os
 from docx import Document
@@ -15,7 +15,7 @@ from docx.oxml import OxmlElement
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FIG = os.path.join(ROOT, "figures")
-OUT = os.path.join(ROOT, "G29_Report.docx")
+OUT = os.path.join(ROOT, "G09_Report.docx")
 CJK = "Microsoft JhengHei"   # Windows 有；其他系統會自動替代
 LAT = "Calibri"
 
@@ -181,7 +181,7 @@ P("115-1 程式設計與統計軟體　期末專題書面報告", 13, WD_ALIGN_P
 P("**跨球館排球實力評分與報名平台**", 22, WD_ALIGN_PARAGRAPH.CENTER)
 P("用累積比賽結果校正自報程度，支援報名門檻與分隊", 13, WD_ALIGN_PARAGRAPH.CENTER)
 doc.add_paragraph()
-P("組別：G29（第 29 組）　　成員：金融三　113302005　曾琍婕", 11, WD_ALIGN_PARAGRAPH.CENTER)
+P("組別：G09（第 09 組）　　成員：金融三　113302005　曾琍婕", 11, WD_ALIGN_PARAGRAPH.CENTER)
 P("成果路線：生活與研究工具路線（含模擬）", 11, WD_ALIGN_PARAGRAPH.CENTER)
 P("授課教師：吳漢銘　　國立政治大學統計學系", 11, WD_ALIGN_PARAGRAPH.CENTER)
 P("版本：定稿候選 v1.0-rc（2026-12-17）　　定稿期限：2026-12-18 23:59", 11, WD_ALIGN_PARAGRAPH.CENTER)
@@ -197,7 +197,7 @@ def head_foot(section):
     section.different_first_page_header_footer = False
     section.header.is_linked_to_previous = False; section.footer.is_linked_to_previous = False
     hp = section.header.paragraphs[0]; hp.text = ""
-    r = hp.add_run("跨球館排球實力評分與報名平台\t\tG29｜115-1 程式設計與統計軟體期末專題"); set_font(r, 8, color="5B6573")
+    r = hp.add_run("跨球館排球實力評分與報名平台\t\tG09｜115-1 程式設計與統計軟體期末專題"); set_font(r, 8, color="5B6573")
     ppr = hp._p.get_or_add_pPr(); bd = OxmlElement("w:pBdr"); b = OxmlElement("w:bottom")
     for k, v in (("val", "single"), ("sz", "4"), ("space", "1"), ("color", "BFC8D2")): b.set(qn("w:" + k), v)
     bd.append(b); ppr.append(bd)
@@ -542,7 +542,7 @@ for _rows, _kw in DEFER_T:
     T(_rows, **_kw)
 
 doc.core_properties.author = "曾琍婕"
-doc.core_properties.title = "跨球館排球實力評分與報名平台（G29 期末報告）"
+doc.core_properties.title = "跨球館排球實力評分與報名平台（G09 期末報告）"
 def fill_toc():
     anchor = TOC_SLOT._p
     for txt, lvl in HEADS:

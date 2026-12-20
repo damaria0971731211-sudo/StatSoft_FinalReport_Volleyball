@@ -37,7 +37,7 @@ pres.defineSlideMaster({ title: "COVER", background: { color: c.bg }, objects: [
 function page(sec, idx, titleText, source) {
   const s = pres.addSlide({ masterName: "PAGE" });
   s.addText(titleText, { placeholder: "title" });
-  T(s, "G29｜跨球館排球實力評分", { x: M, y: 0, w: 3.3, h: 0.55, fontSize: 14, bold: true, color: "FFFFFF", valign: "middle", name: "foot" + (++n) });
+  T(s, "G09｜跨球館排球實力評分", { x: M, y: 0, w: 3.3, h: 0.55, fontSize: 14, bold: true, color: "FFFFFF", valign: "middle", name: "foot" + (++n) });
   const x0 = 4.1, sw = (W - M - x0) / 5;
   SECS.forEach((name, i) => {
     const x = x0 + i * sw, cur = i === sec, done = i < sec;
@@ -93,8 +93,8 @@ const tick = (s, ic, x, y) => s.addImage({ data: ic, x, y, w: 0.4, h: 0.4, objec
   T(s, "115-1 程式設計與統計軟體｜期末專題", { x: M + 0.1, y: 1.1, w: 8, h: 0.5, bold: true, color: c.accentInk });
   rect(s, M + 0.1, 4.15, 0.9, 0.07, c.accent);
   T(s, "用大家在各球館打過的比賽，估出比「自己填的程度」更準的實力，拿來設報名門檻和分隊。", { x: M + 0.1, y: 4.4, w: 7.7, h: 1.3 });
-  T(s, "曾琍婕｜第 29 組（G29）", { x: M + 0.1, y: 6.1, w: 7.7, h: 0.5, color: c.muted });
-  N[1] = "大家好，我是第 29 組的曾琍婕。題目是跨球館排球實力評分與報名平台。先說明，影片裡的球員和比賽都是模擬的。";
+  T(s, "曾琍婕｜第 09 組（G09）", { x: M + 0.1, y: 6.1, w: 7.7, h: 0.5, color: c.muted });
+  N[1] = "大家好，我是第 09 組的曾琍婕。題目是跨球館排球實力評分與報名平台。先說明，影片裡的球員和比賽都是模擬的。";
 
   // ===== 2 動機與主問題 =====
   s = page(0, 2, "只看自報程度報名，放行的人約三分之一其實不夠格", "python-team-split/results/threshold.json（模擬：自報 ≥ 4 級放行時，放行者中未達門檻的比例 33.1%）");
@@ -291,7 +291,7 @@ const tick = (s, ic, x, y) => s.addImage({ data: ic, x, y, w: 0.4, h: 0.4, objec
   N[14] = "要在真實球館證明分隊有效，需要多少資料？算起來每種分法要 512 晚，一家球館要兩年多，所以平台一定要跨館，二十家一起收，大約六到七週。下一步我想先到兩三家球館收真實比分，也問問大家打得開不開心。【切到成果網站首頁，停約 5 秒】程式、報告和平台都放在這個網站。所有決定都由我負責。【切回簡報】";
 
   // ===== 15 參考 =====
-  s = page(4, 15, "參考資料與授權", "完整 23 筆參考資料見書面報告 G29_Report；AI 使用紀錄見 repo 的 ai-log/");
+  s = page(4, 15, "參考資料與授權", "完整 23 筆參考資料見書面報告 G09_Report；AI 使用紀錄見 repo 的 ai-log/");
   T(s, ["Bradley & Terry (1952). Biometrika 39, 324–345.", "Elo (1978). The Rating of Chessplayers. Arco.", "Glickman (1999). JRSS-C 48, 377–394.",
         "Morris et al. (2019). Stat Med 38, 2074–2102.", "Ferrante & Fonseca (2014). JQAS 10(2), 91–98.", "吳漢銘（2026）。期末專題指引 v1.1。"]
     .map((t, k, a) => ({ text: t, options: { bullet: true, breakLine: k < a.length - 1 } })), { x: M, y: 2.0, w: 7.6, h: 4.6, fontSize: 20, paraSpaceAfter: 10, name: "refList" });

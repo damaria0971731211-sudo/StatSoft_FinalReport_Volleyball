@@ -1,0 +1,8 @@
+檔名,用途,版本,公開或受限,相對路徑或穩定連結
+index.htm,網站首頁,v0.1,公開,index.htm
+assets/style.css,網站樣式,v0.1,公開,assets/style.css
+slides/G09_Slides.pptx,錄影報告簡報（14 張）,v4 12/17,公開,slides/G09_Slides.pptx
+slides/G09_Slides.pdf,簡報 PDF,v4 12/17,公開,slides/G09_Slides.pdf
+slides/講稿.md,錄影講稿與時間估計,v4 12/17,公開,slides/講稿.md
+slides/G09_subtitles_draft.srt,字幕初稿（時間待錄影後對齊）,v4 12/17,公開,slides/G09_subtitles_draft.srt
+slides/G09_transcript.txt,影片文字稿,v4 12/17,公開,slides/G09_transcript.txt

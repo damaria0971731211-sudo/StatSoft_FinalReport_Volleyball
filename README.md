@@ -1,6 +1,6 @@
 # 野場排球實力評分與分隊（StatSoft 期末專題）
 
-115-1 程式設計與統計軟體（國立政治大學統計學系）期末專題 · 作者：曾琍婕 · 組別：G29（第 29 組）
+115-1 程式設計與統計軟體（國立政治大學統計學系）期末專題 · 作者：曾琍婕 · 組別：G09（第 09 組）
 
 **成果網站**：<https://damaria0971731211-sudo.github.io/StatSoft_FinalReport_Volleyball/>
 
@@ -83,7 +83,7 @@ pip install -r requirements.txt
 ## 已知問題與狀態
 
 - 主問題的確認性試驗（種子 20261218000 + k，k = 1…1000）已於 2026-12-03 完成，程式與結果在 `confirmatory/`：分級準確度成立，分隊均衡度方向一致但未達門檻，主問題照事先規則判定不成立。德甲×模擬分差交叉驗證在 `crosscheck-bundesliga/`。
-- 書面報告在 `report/`（`G29_Report.docx`、`.pdf`），簡報與講稿在 `slides/`；影片連結待補。
+- 書面報告在 `report/`（`G09_Report.docx`、`.pdf`），簡報與講稿在 `slides/`；影片連結待補。
 - 每次推送到 main 都會由 GitHub Actions（`.github/workflows/reproduce.yml`）在乾淨的 Ubuntu 從零重跑上面 1–5 步並比對雜湊。2026-12-17 另從乾淨 clone 手動重跑一次，紀錄在 `repro/2026-12-17_clean_clone_rerun.md`。
 - 交件版本將打 tag `final-v1.0`（2026-12-18）。
 
@@ -92,7 +92,7 @@ pip install -r requirements.txt
 學校伺服器規定檔名只能用英文、數字、底線，所以 repo 不改名，另外產生一份上傳用副本：
 
 ```
-python tools/build_school_site.py --group 29 --video <雲端硬碟觀看連結> --zip dist/school_site.zip
+python tools/build_school_site.py --group 09 --video <雲端硬碟觀看連結> --zip dist/school_site.zip
 ```
 
 副本裡 `-` 改成 `_`、中文檔名改成英文、`Gxx` 換成組別，所有相對連結跟著改；對照表在副本的 `RENAMED_FILES.csv`。把 `dist/school_site/` 裡的所有東西（不要多包一層）用 FileZilla 傳到本組資料夾。
