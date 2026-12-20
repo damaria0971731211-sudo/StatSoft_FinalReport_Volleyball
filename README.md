@@ -85,7 +85,7 @@ pip install -r requirements.txt
 - 主問題的確認性試驗（種子 20261218000 + k，k = 1…1000）已於 2026-12-03 完成，程式與結果在 `confirmatory/`：分級準確度成立，分隊均衡度方向一致但未達門檻，主問題照事先規則判定不成立。德甲×模擬分差交叉驗證在 `crosscheck-bundesliga/`。
 - 書面報告在 `report/`（`G09_Report.docx`、`.pdf`），簡報與講稿在 `slides/`；專題影片：[Google 雲端觀看](https://drive.google.com/file/d/1XaTJrgTQ4gSU6jYa77Zb7MKOyvNvyAKH/view?usp=sharing)。
 - 每次推送到 main 都會由 GitHub Actions（`.github/workflows/reproduce.yml`）在乾淨的 Ubuntu 從零重跑上面 1–5 步並比對雜湊。2026-12-17 另從乾淨 clone 手動重跑一次，紀錄在 `repro/2026-12-17_clean_clone_rerun.md`。
-- 交件版本將打 tag `final-v1.0`（2026-12-18）。
+- 交件版本：tag `final-v1.0`（2026-12-20 定稿）。
 
 ## 上傳學校伺服器（StatSoft115 FTP）
 
